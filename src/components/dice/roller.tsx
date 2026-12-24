@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 
-import { scoreForPlayer, type Roll, type Ruleset } from "../dice/engine";
-import { MAX_POOL, type RollRequest } from "../roller/request";
+import { scoreForPlayer, type Roll, type Ruleset } from "@/dice/engine";
+import { MAX_POOL, type RollRequest } from "@/roller/request";
+import { Stepper } from "@/components/ui/stepper";
 import { Actions, Counts, Dice, Outcome, toggleDie } from "./roll-view";
-import { Stepper } from "./stepper";
 
 export function Roller() {
   const [pool, setPool] = useState(5);

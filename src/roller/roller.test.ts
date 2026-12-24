@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from "vitest";
 
-import { DiceRuleError, scoreForPlayer, type D10, type Roll } from "../dice/engine";
+import { DiceRuleError, scoreForPlayer, type D10, type Roll } from "@/dice/engine";
 import { applyRollRequest, BadRequestError, MAX_POOL } from "./request";
 import { countFaces, faceSymbol, totalSkulls } from "./symbols";
 

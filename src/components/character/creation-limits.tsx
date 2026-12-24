@@ -1,4 +1,4 @@
-import type { CreationArea, CreationCheck } from "../character/creation";
+import type { CreationArea, CreationCheck } from "@/character/creation";
 
 /** A small window next to a part of the sheet, with what a new character has left there. */
 export function LimitNote({ check }: { check: CreationCheck }) {

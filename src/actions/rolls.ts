@@ -1,11 +1,11 @@
 "use server";
 
-import { parsePoolChoice } from "../character/pool";
-import { requireUser } from "../db/auth";
-import { addToRoll, rollForCharacter, setDifficulty, type RollStep, type StepResult } from "../db/rolls";
-import { DiceRuleError } from "../dice/engine";
-import { secureD10 } from "../dice/secure-d10";
-import type { SavedRoll } from "../roller/saved-roll";
+import { parsePoolChoice } from "@/character/pool";
+import { requireUser } from "@/db/auth";
+import { addToRoll, rollForCharacter, setDifficulty, type RollStep, type StepResult } from "@/db/rolls";
+import { DiceRuleError } from "@/dice/engine";
+import { secureD10 } from "@/dice/secure-d10";
+import type { SavedRoll } from "@/roller/saved-roll";
 import { attempt, type Result } from "./result";
 
 /** Browsers can send anything to these, so nothing about the arguments is trusted. */

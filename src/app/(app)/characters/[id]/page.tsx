@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { approveAction, deleteAction, releaseAction, submitAction } from "../../../../actions/characters";
-import { CharacterSheet } from "../../../../components/character-sheet";
-import { StatusBadge } from "../../../../components/status-badge";
-import { ActionForm, inputClass } from "../../../../components/ui";
-import { requireUser } from "../../../../db/auth";
-import { getCharacter } from "../../../../db/characters";
-import { listChronicles } from "../../../../db/chronicles";
-import { latestRoll } from "../../../../db/rolls";
+import { approveAction, deleteAction, releaseAction, submitAction } from "@/actions/characters";
+import { CharacterSheet } from "@/components/character/character-sheet";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { ActionForm, inputClass } from "@/components/ui/forms";
+import { requireUser } from "@/db/auth";
+import { getCharacter } from "@/db/characters";
+import { listChronicles } from "@/db/chronicles";
+import { latestRoll } from "@/db/rolls";
 
 export const metadata: Metadata = { title: "Character" };
 

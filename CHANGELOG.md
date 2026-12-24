@@ -29,6 +29,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Components are grouped in folders by feature, and imports from other folders start with `@/`. The development guide has a map of the code. The app itself works as before.
 - Deleting an account no longer has to read every saved roll.
 - Clan, generation and predator type lock after approval, because they decide the free dots.
 - The site opens on login and sign-up, with a tab to the free roller. The roller moved to `/roller`.

@@ -1,5 +1,5 @@
-import { hasDatabase } from "../../../db/env";
-import { adminDb, check } from "../../../db/server";
+import { hasDatabase } from "@/db/env";
+import { adminDb, check } from "@/db/server";
 
 export const dynamic = "force-dynamic";
 

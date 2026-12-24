@@ -2,11 +2,11 @@
 
 import { useRef, useState, type ReactNode } from "react";
 
-import { saveSheetAction } from "../actions/characters";
-import type { Sheet } from "../character/changes";
-import { checkCreation, highestDots, savedXp, type CreationArea } from "../character/creation";
-import { AGES, DISCIPLINES, readOrigin } from "../character/origins";
-import type { PoolChoice } from "../character/pool";
+import { saveSheetAction } from "@/actions/characters";
+import type { Sheet } from "@/character/changes";
+import { checkCreation, highestDots, savedXp, type CreationArea } from "@/character/creation";
+import { AGES, DISCIPLINES, readOrigin } from "@/character/origins";
+import type { PoolChoice } from "@/character/pool";
 import {
   ATTRIBUTES,
   bloodValues,
@@ -20,9 +20,10 @@ import {
   type AdvantageKind,
   type Trackers,
   type Traits,
-} from "../character/sheet";
-import type { Character } from "../db/characters";
-import type { SavedRoll } from "../roller/saved-roll";
+} from "@/character/sheet";
+import type { Character } from "@/db/characters";
+import type { SavedRoll } from "@/roller/saved-roll";
+import { buttonClass, ErrorNote, inputClass, primaryClass } from "@/components/ui/forms";
 import { LimitNote, LimitSummary } from "./creation-limits";
 import { StepButtons, StepList, type CreationStep } from "./creation-steps";
 import { Dots } from "./dots";
@@ -30,7 +31,6 @@ import { OriginFields } from "./origin-fields";
 import { SheetRoller } from "./sheet-roller";
 import { SkillBuildPicker } from "./skill-build-picker";
 import { TrackerPanel } from "./trackers";
-import { buttonClass, ErrorNote, inputClass, primaryClass } from "./ui";
 import { useUnsavedWarning } from "./use-unsaved-warning";
 
 type Draft = Pick<Character, "name" | "traits" | "story">;

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { hasDatabase, SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./db/env";
+import { hasDatabase, SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "@/db/env";
 
 /** Keeps the login fresh. Pages check for themselves who may see them. */
 export async function proxy(request: NextRequest) {

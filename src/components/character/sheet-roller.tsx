@@ -2,17 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { rollAction, rollStepAction } from "../actions/rolls";
-import type { Result } from "../actions/result";
-import { buildPool, MAX_MODIFIER, type PoolChoice } from "../character/pool";
-import { diceText, traitName, undamaged, willpowerMax, type Trackers, type Traits } from "../character/sheet";
-import type { RollStep, StepResult } from "../db/rolls";
-import { watchRolls } from "../db/live-rolls";
-import { newestRoll, scoreSaved, type SavedRoll } from "../roller/saved-roll";
-import { PoolBreakdown } from "./pool-breakdown";
-import { Actions, Counts, Dice, Outcome, toggleDie } from "./roll-view";
-import { Stepper } from "./stepper";
-import { ErrorNote, primaryClass } from "./ui";
+import { rollAction, rollStepAction } from "@/actions/rolls";
+import type { Result } from "@/actions/result";
+import { buildPool, MAX_MODIFIER, type PoolChoice } from "@/character/pool";
+import { diceText, traitName, undamaged, willpowerMax, type Trackers, type Traits } from "@/character/sheet";
+import type { RollStep, StepResult } from "@/db/rolls";
+import { watchRolls } from "@/db/live-rolls";
+import { newestRoll, scoreSaved, type SavedRoll } from "@/roller/saved-roll";
+import { PoolBreakdown } from "@/components/dice/pool-breakdown";
+import { Actions, Counts, Dice, Outcome, toggleDie } from "@/components/dice/roll-view";
+import { Stepper } from "@/components/ui/stepper";
+import { ErrorNote, primaryClass } from "@/components/ui/forms";
 
 /** Rolls the pool picked on the sheet. The server reads the dots and Hunger from the saved sheet. */
 export function SheetRoller(props: {
