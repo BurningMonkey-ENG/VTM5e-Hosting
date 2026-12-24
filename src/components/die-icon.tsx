@@ -14,39 +14,25 @@ export function dieName(die: Die, ruleset: Ruleset): string {
   return `${die.kind === "hunger" ? "Hunger" : "Normal"} die, ${symbol}`;
 }
 
-/** A d10 seen from the front, with our own drawing of the symbol it rolled. */
+/** A flat d10 outline, solid red for Hunger, with our own drawing of the symbol it rolled. */
 export function DieIcon({ die, ruleset }: { die: Die; ruleset: Ruleset }) {
   const hunger = die.kind === "hunger";
-  const body = hunger ? "#7d1020" : "#30333f";
-  const face = hunger ? "#a3182b" : "#434756";
-  const edge = hunger ? "#e0606b" : "#858a9c";
+  const face = hunger ? "#c4142a" : "#0c0c0e";
   return (
     <svg viewBox="0 0 100 108" className="block w-full" aria-hidden="true">
       <path
-        d="M50 2 97 38v32L50 106 3 70V38Z"
-        fill={body}
-        stroke={edge}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M50 2 85 65 50 84 15 65Z"
+        d="M50 3 96 38v32L50 105 4 70V38Z"
         fill={face}
-        stroke={edge}
-        strokeWidth="1.5"
+        stroke={hunger ? face : INK}
+        strokeWidth="3"
         strokeLinejoin="round"
-      />
-      <path
-        d="M3 70 15 65M97 70 85 65M50 84v22"
-        stroke={edge}
-        strokeWidth="1.5"
       />
       <Symbol symbol={faceSymbol(die, ruleset)} hole={face} />
     </svg>
   );
 }
 
-const INK = "#fbf5e6";
+const INK = "#f4f4f2";
 
 function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
   switch (symbol) {
