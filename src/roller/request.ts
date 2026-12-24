@@ -61,17 +61,16 @@ function asRoll(value: unknown): Roll {
   return {
     ruleset: asRuleset(roll.ruleset),
     dice: dice.map(asDie),
-    willpower:
-      roll.willpower === null
-        ? null
-        : asArray(roll.willpower).map((entry) => {
-            const reroll = asRecord(entry);
-            return {
-              dieId: asInteger(reroll.dieId, 0, dice.length - 1),
-              from: asInteger(reroll.from, 1, 10),
-              to: asInteger(reroll.to, 1, 10),
-            };
-          }),
+    willpower: asArray(roll.willpower).map((spend) =>
+      asArray(spend).map((entry) => {
+        const reroll = asRecord(entry);
+        return {
+          dieId: asInteger(reroll.dieId, 0, dice.length - 1),
+          from: asInteger(reroll.from, 1, 10),
+          to: asInteger(reroll.to, 1, 10),
+        };
+      }),
+    ),
   };
 }
 
