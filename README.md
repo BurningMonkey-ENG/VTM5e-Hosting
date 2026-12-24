@@ -12,7 +12,7 @@ A web app for playing Vampire: The Masquerade 5th Edition, with online character
 - **Dice from the sheet:** pick an attribute and a skill, and the app builds the pool and adds Hunger dice. Bonus dice and Willpower rerolls are part of the roll.
 - **Chronicles:** a Storyteller creates a chronicle and invites players with a link.
 - **Shared roll log:** every roll from a sheet is made and stored by the server. Nobody can edit it.
-- **Free roller:** roll without an account.
+- **Free roller:** [roll without an account](https://vtm-5e-hosting.vercel.app/roller).
 - **Little personal data:** an account needs a username, a password and an email. The email is only for verification and password resets.
 
 It works in the browser on phones, tablets and computers.
@@ -35,6 +35,7 @@ It works in the browser on phones, tablets and computers.
 ## Documentation
 
 - [Dice rules](docs/dice-rules.md): every rule, case by case. Each case has a test.
+- [Character creation](docs/character-rules.md): the dots and XP a new character may have.
 - [Decisions](docs/decisions): the main technical choices and the reasons for them.
 - [Development guide](docs/development.md): how to run, test and deploy the app.
 - [Changelog](CHANGELOG.md)

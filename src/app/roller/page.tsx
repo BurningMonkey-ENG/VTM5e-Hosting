@@ -1,18 +1,23 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Credits } from "../components/credits";
-import { Roller } from "../components/roller";
+import { Credits } from "../../components/credits";
+import { Roller } from "../../components/roller";
+import { currentUser } from "../../db/auth";
+
+export const metadata: Metadata = { title: "Dice roller" };
 
 /** On phones: title, result, controls, footer. On wider screens the result takes the right side. */
-export default function Home() {
+export default async function Page() {
+  const user = await currentUser();
   return (
     <div className="flex min-h-dvh flex-col md:grid md:grid-cols-[20rem_minmax(0,1fr)] md:grid-rows-[auto_auto_1fr] lg:grid-cols-[25rem_minmax(0,1fr)]">
       <header className="flex items-center justify-between gap-3 px-4 py-3 md:block md:px-8 md:pt-10 md:pb-2 lg:px-10">
         <h1 className="font-display text-[1.375rem] leading-none font-semibold md:text-4xl md:font-bold">
           V5 dice roller
         </h1>
-        <Link href="/dashboard" className="shrink-0 font-bold underline md:mt-3 md:inline-block md:text-lg">
-          My characters
+        <Link href={user ? "/dashboard" : "/"} className="shrink-0 font-bold underline md:mt-3 md:inline-block md:text-lg">
+          {user ? "My characters" : "Log in"}
         </Link>
       </header>
       <main className="contents">
