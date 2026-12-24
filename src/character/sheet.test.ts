@@ -7,8 +7,9 @@ const traits = parseTraits({
   attributes: { dexterity: 3, stamina: 2, composure: 3, resolve: 2 },
   skills: { stealth: { dots: 2, specialties: "Crowds" } },
   advantages: [
-    { name: "Bloodhound", kind: "merit", dots: 1 },
-    { name: "Enemy", kind: "flaw", dots: 2 },
+    { name: "Bloodhound", kind: "merit", dots: 1, dice: 2, when: "tracking by scent" },
+    { name: "Enemy", kind: "flaw", dots: 2, dice: -1 },
+    { name: "Haven", kind: "background", dots: 3, dice: 0 },
   ],
 });
 
@@ -36,6 +37,17 @@ describe("parsing a sheet", () => {
     expect(parsed.bloodPotency).toBe(2);
   });
 
+  it("keeps the dice effect of merits and flaws, and fills it in on older sheets", () => {
+    const { advantages } = parseTraits({
+      advantages: [
+        { name: "A", kind: "flaw", dots: 2, dice: -9, when: "at night" },
+        { name: "B", kind: "merit", dots: 2 },
+        { name: "C", kind: "flaw", dots: 2 },
+      ],
+    });
+    expect(advantages.map(({ dice, when }) => [dice, when])).toEqual([[-5, "at night"], [2, ""], [0, ""]]);
+  });
+
   it("limits damage to the size of the tracker, aggravated first", () => {
     expect(healthMax(traits)).toBe(5);
     expect(willpowerMax(traits)).toBe(5);
@@ -53,13 +65,13 @@ describe("parsing a sheet", () => {
 describe("building a pool", () => {
   const choice = { attribute: "dexterity", skill: "stealth", advantages: [], modifier: 0 } as const;
 
-  it("adds the attribute and the skill", () => {
+  it("adds the attribute and the skill (P1)", () => {
     expect(buildPool(traits, { ...choice, advantages: [] }).size).toBe(5);
   });
 
-  it("adds ticked merits once and the modifier", () => {
+  it("adds ticked merits once and the modifier (P2, P5)", () => {
     const pool = buildPool(traits, { ...choice, advantages: [0, 0], modifier: -2 });
-    expect(pool.size).toBe(4);
+    expect(pool.size).toBe(5);
     expect(pool.parts.map((part) => part.label)).toEqual(["Dexterity", "Stealth", "Bloodhound", "Modifier"]);
   });
 
@@ -67,8 +79,20 @@ describe("building a pool", () => {
     expect(buildPool(traits, { ...choice, advantages: [], modifier: -10 }).size).toBe(1);
   });
 
-  it("refuses flaws, unknown merits and bad input", () => {
-    expect(() => buildPool(traits, { ...choice, advantages: [1] })).toThrow("not on the sheet");
+  it("takes away the dice set on a ticked flaw (P3)", () => {
+    const pool = buildPool(traits, { ...choice, advantages: [0, 1], modifier: 0 });
+    expect(pool.size).toBe(6);
+    expect(pool.parts.slice(2)).toEqual([
+      { label: "Bloodhound", dots: 2, kind: "merit" },
+      { label: "Enemy", dots: -1, kind: "flaw" },
+    ]);
+  });
+
+  it("ignores a ticked merit, background or flaw with no dice effect (P4)", () => {
+    expect(buildPool(traits, { ...choice, advantages: [2] })).toEqual(buildPool(traits, { ...choice, advantages: [] }));
+  });
+
+  it("refuses unknown merits and bad input", () => {
     expect(() => buildPool(traits, { ...choice, advantages: [7] })).toThrow("not on the sheet");
     expect(() => parsePoolChoice({ skill: "stealth" })).toThrow("Pick an attribute");
     expect(() => parsePoolChoice({ attribute: "wits", modifier: 11 })).toThrow("modifier");

@@ -121,57 +121,59 @@ export function Dice(props: {
 
   const full = chosen !== null && chosen.length >= MAX_REROLLS;
   return (
-    <ul ref={list} className="dice-rows">
-      {roll.dice.map((die) => {
-        const rerolls = roll.willpower.flat().filter((entry) => entry.dieId === die.id);
-        const skulls =
-          roll.ruleset === "homebrew" ? rerolls.filter((entry) => entry.from === 1).length : 0;
-        const name = dieName(die, roll.ruleset);
-        const picked = chosen?.includes(die.id) ?? false;
-        const choosable = chosen !== null && die.kind === "normal";
-        const icon = (
-          // The key replays the landing animation when Willpower changes the die.
-          <span
-            key={rerolls.length}
-            className="block animate-land"
-            style={{ animationDelay: die.bonusFrom === null && rerolls.length === 0 ? `${die.id * 35}ms` : "0ms" }}
-          >
-            <DieIcon die={die} ruleset={roll.ruleset} />
-          </span>
-        );
-        return (
-          <li key={die.id} className="text-center text-sm text-ash">
-            {/* The button lies over the die, so choosing dice does not replay the animation. */}
-            <div className="relative">
-              <div
-                role="img"
-                aria-label={name}
-                aria-hidden={choosable}
-                className={chosen && !choosable ? "opacity-35" : full && !picked ? "opacity-50" : ""}
-              >
-                {icon}
-              </div>
-              {choosable && (
-                <button
-                  type="button"
-                  aria-pressed={picked}
+    <div className="dice-box min-w-0">
+      <ul ref={list} className="dice-rows">
+        {roll.dice.map((die) => {
+          const rerolls = roll.willpower.flat().filter((entry) => entry.dieId === die.id);
+          const skulls =
+            roll.ruleset === "homebrew" ? rerolls.filter((entry) => entry.from === 1).length : 0;
+          const name = dieName(die, roll.ruleset);
+          const picked = chosen?.includes(die.id) ?? false;
+          const choosable = chosen !== null && die.kind === "normal";
+          const icon = (
+            // The key replays the landing animation when Willpower changes the die.
+            <span
+              key={rerolls.length}
+              className="block animate-land"
+              style={{ animationDelay: die.bonusFrom === null && rerolls.length === 0 ? `${die.id * 35}ms` : "0ms" }}
+            >
+              <DieIcon die={die} ruleset={roll.ruleset} />
+            </span>
+          );
+          return (
+            <li key={die.id} className="text-center text-sm text-ash">
+              {/* The button lies over the die, so choosing dice does not replay the animation. */}
+              <div className="relative">
+                <div
+                  role="img"
                   aria-label={name}
-                  disabled={full && !picked}
-                  onClick={() => onToggle(die.id)}
-                  className="absolute inset-0 cursor-pointer outline-2 outline-offset-2 outline-line aria-pressed:outline-bone aria-pressed:outline-solid disabled:cursor-default"
-                />
+                  aria-hidden={choosable}
+                  className={chosen && !choosable ? "opacity-35" : full && !picked ? "opacity-50" : ""}
+                >
+                  {icon}
+                </div>
+                {choosable && (
+                  <button
+                    type="button"
+                    aria-pressed={picked}
+                    aria-label={name}
+                    disabled={full && !picked}
+                    onClick={() => onToggle(die.id)}
+                    className="absolute inset-0 cursor-pointer outline-2 outline-offset-2 outline-line aria-pressed:outline-bone aria-pressed:outline-solid disabled:cursor-default"
+                  />
+                )}
+              </div>
+              {die.bonusFrom !== null && <span className="mt-1 block">Bonus</span>}
+              {rerolls.length > 0 && (
+                <span className="mt-1 block">
+                  {skulls > 0 ? `Rerolled skull, −${skulls}` : "Rerolled"}
+                </span>
               )}
-            </div>
-            {die.bonusFrom !== null && <span className="mt-1 block">Bonus</span>}
-            {rerolls.length > 0 && (
-              <span className="mt-1 block">
-                {skulls > 0 ? `Rerolled skull, −${skulls}` : "Rerolled"}
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
