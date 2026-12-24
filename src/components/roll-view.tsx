@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import { bonusOffers, canSpendWillpower, type PlayerScore, type Roll } from "../dice/engine";
-import { countFaces } from "../roller/symbols";
+import { countFaces, skullsBeforeReroll } from "../roller/symbols";
 import { dieName, DieIcon } from "./die-icon";
 
 export const MAX_REROLLS = 3;
@@ -85,10 +85,11 @@ export function outcomeText(score: PlayerScore): { headline: string; detail: str
 
 export function Counts({ roll }: { roll: Roll }) {
   const { successes, fails, skulls, crits } = countFaces(roll);
+  const skullsBefore = skullsBeforeReroll(roll);
   const counts = [
     { one: "success", many: "successes", count: successes },
     { one: "fail", many: "fails", count: fails },
-    { one: "skull", many: "skulls", count: skulls },
+    { one: "skull", many: "skulls", count: skulls, before: skullsBefore },
     { one: "crit", many: "crits", count: crits },
   ];
   return (
@@ -96,9 +97,16 @@ export function Counts({ roll }: { roll: Roll }) {
       aria-label="Dice count"
       className="flex justify-between gap-2 leading-none md:justify-start md:gap-8 md:text-xl"
     >
-      {counts.map(({ one, many, count }) => (
-        <li key={one} className={`whitespace-nowrap ${count === 0 ? "text-ash" : ""}`}>
-          <span className="text-xl font-bold md:text-3xl">{count}</span> {count === 1 ? one : many}
+      {counts.map(({ one, many, count, before = null }) => (
+        <li key={one} className={`whitespace-nowrap ${count === 0 && !before ? "text-ash" : ""}`}>
+          <span className="text-xl font-bold md:text-3xl">{count}</span>{" "}
+          {before !== null && (
+            <span className="font-bold md:text-2xl" title="Before the reroll">
+              <span aria-hidden="true">[{before}]</span>
+              <span className="sr-only">({before} before the reroll)</span>{" "}
+            </span>
+          )}
+          {count === 1 ? one : many}
         </li>
       ))}
     </ul>
