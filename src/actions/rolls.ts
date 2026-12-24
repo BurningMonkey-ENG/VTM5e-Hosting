@@ -30,11 +30,17 @@ export async function rollAction(characterId: string, choice: unknown, difficult
 export async function rollStepAction(rollId: string, version: number, step: RollStep): Promise<Result<StepResult>> {
   const user = await requireUser("/dashboard");
   return attempt(async () => {
-    const clean: RollStep =
-      step?.kind === "willpower" && Array.isArray(step.dieIds)
-        ? { kind: "willpower", dieIds: step.dieIds.map(Number) }
-        : { kind: "bonus", dieId: Number(step?.kind === "bonus" ? step.dieId : NaN) };
     if (!Number.isInteger(version)) throw new DiceRuleError("Unknown roll version");
-    return addToRoll({ userId: user.id, rollId: String(rollId), version, step: clean }, secureD10);
+    return addToRoll({ userId: user.id, rollId: String(rollId), version, step: parseStep(step) }, secureD10);
   });
+}
+
+function parseStep(step: unknown): RollStep {
+  const input = (typeof step === "object" && step !== null ? step : {}) as Record<string, unknown>;
+  if (input.kind === "all-bonus") return { kind: "all-bonus" };
+  if (input.kind === "bonus") return { kind: "bonus", dieId: Number(input.dieId) };
+  if (input.kind === "willpower" && Array.isArray(input.dieIds)) {
+    return { kind: "willpower", dieIds: input.dieIds.map(Number) };
+  }
+  throw new DiceRuleError("Unknown step");
 }

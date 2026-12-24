@@ -41,6 +41,30 @@ describe("roll requests", () => {
     ]);
   });
 
+  it("rolls every bonus die on offer once and leaves new 10s to the player", () => {
+    const rolled = applyRollRequest({ action: "all-bonus", roll: start }, always(10));
+    expect(rolled.dice.slice(3).map((d) => [d.kind, d.bonusFrom, d.bonusRolled])).toEqual([
+      ["hunger", 0, false],
+      ["normal", 1, false],
+      ["normal", 2, false],
+    ]);
+    expect(rolled.dice.slice(0, 3).every((d) => d.bonusRolled)).toBe(true);
+  });
+
+  it.each(["homebrew", "default"] as const)(
+    "refuses to roll all bonus dice when %s offers none",
+    (ruleset) => {
+      const face = ruleset === "homebrew" ? 7 : 10;
+      const roll = applyRollRequest(
+        { action: "roll", pool: 3, hunger: 1, ruleset },
+        always(face),
+      );
+      expect(() => applyRollRequest({ action: "all-bonus", roll }, always(5))).toThrow(
+        DiceRuleError,
+      );
+    },
+  );
+
   it("refuses a pool above the server limit", () => {
     expect(() =>
       applyRollRequest(
