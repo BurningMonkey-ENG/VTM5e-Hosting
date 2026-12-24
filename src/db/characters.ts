@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Sheet } from "../character/changes";
 import {
   parseStory,
   parseTrackers,
@@ -10,7 +11,7 @@ import {
   type Traits,
 } from "../character/sheet";
 import { isId } from "./chronicles";
-import { check, userDb, UserError } from "./server";
+import { check, userDb } from "./server";
 
 export interface Character {
   id: string;
@@ -71,15 +72,8 @@ export async function createCharacter(name: string): Promise<string> {
   return check(await (await userDb()).from("characters").insert(row).select("id").single()).id;
 }
 
-export interface SheetChanges {
-  name?: string;
-  traits?: Traits;
-  trackers?: Trackers;
-  story?: Story;
-}
-
-/** Saves over `version` only, and returns the new version. */
-export async function saveCharacter(id: string, version: number, changes: SheetChanges): Promise<number> {
+/** Saves over `version` only. False when the character changed since, or is out of reach. */
+export async function saveCharacter(id: string, version: number, changes: Partial<Sheet>): Promise<boolean> {
   const db = await userDb();
   const result = await db
     .from("characters")
@@ -88,9 +82,7 @@ export async function saveCharacter(id: string, version: number, changes: SheetC
     .eq("version", version)
     .select("version")
     .maybeSingle();
-  const row = check(result) as typeof result.data;
-  if (!row) throw new UserError("The sheet changed somewhere else. Reload the page to get the latest version.");
-  return row.version;
+  return (check(result) as typeof result.data) !== null;
 }
 
 export async function deleteDraft(id: string): Promise<void> {
