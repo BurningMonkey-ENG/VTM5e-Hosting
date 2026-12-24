@@ -60,10 +60,12 @@ export const PREDATOR_TYPES: Record<string, PredatorType> = {
   Extortionist: predator(["Dominate", "Potence"], 3, 2, "3 dots between Contacts and Resources, and the flaw Enemy 2. Specialty in Intimidation or Larceny"),
   Farmer: predator(["Animalism", "Protean"], 0, 2, "The flaw Farmer 2. Specialty in Animal Ken or Survival", { humanity: 1 }),
   Graverobber: predator(["Fortitude", "Oblivion"], 4, 2, "Iron Gullet 3 and Haven 1, and the flaw Obvious Predator 2. Specialty in Occult or Medicine"),
+  "Grim Reaper": predator(["Auspex", "Oblivion"], 1, 1, "Allies or Influence (medical) 1, and the flaw Prey Exclusion 1. Specialty in Awareness or Larceny", { humanity: 1 }),
   Osiris: predator(["Blood Sorcery", "Presence"], 3, 2, "3 dots between Fame and Herd, and 2 flaw dots between Enemy and mythic flaws. Specialty in Occult or Performance"),
   Sandman: predator(["Auspex", "Obfuscate"], 1, 0, "Resources 1. Specialty in Medicine or Stealth"),
   "Scene Queen": predator(["Dominate", "Potence"], 2, 1, "Fame 1 and Contacts 1, and the flaw Disliked or Prey Exclusion 1. Specialty in Etiquette, Leadership or Streetwise"),
   Siren: predator(["Fortitude", "Presence"], 2, 1, "Beautiful 2, and the flaw Enemy 1. Specialty in Persuasion or Subterfuge"),
+  Trapdoor: predator(["Obfuscate", "Protean"], 2, 1, "Haven 1 and one more dot of Haven, Herd or Retainers, and the flaw Creepy or Haunted 1. Specialty in Persuasion or Stealth"),
 };
 /** Predator types that a Ventrue cannot have. */
 const NOT_FOR_VENTRUE = ["Bagger", "Farmer"];
