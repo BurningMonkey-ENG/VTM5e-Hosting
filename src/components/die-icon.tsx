@@ -45,14 +45,12 @@ export function DieIcon({ die, ruleset }: { die: Die; ruleset: Ruleset }) {
       {(symbol === "crit" || symbol === "fanged-crit") && (
         <path d="M50 2 87 66 50 93 13 66Z" fill="none" stroke={INK} strokeWidth="4" />
       )}
-      {/* Scaled around the middle of the front face, to leave space around the symbol. */}
-      <g transform="translate(5 5.5) scale(0.9)">
-        <Symbol symbol={symbol} hole={fill} />
-      </g>
+      <Symbol symbol={symbol} hole={fill} />
     </svg>
   );
 }
 
+/** Symbols sit in the middle of the front face, clear of its edges. */
 function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
   switch (symbol) {
     case "blank":
