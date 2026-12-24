@@ -19,6 +19,6 @@ The official V5 creation rules, with two changes from our table: homebrew merits
 - A sheet with dots left can be sent. So can one with too few or extra flaws.
 - The Storyteller has no limits, and can add dots for an older vampire or starting experience.
 - A character that was already approved can return to the same chronicle with the dots it had.
-- The Storyteller checks what the app cannot: clan Disciplines, specialties, and what the predator type really gives.
+- The Storyteller checks what the app cannot: clan Disciplines, specialties, the dice a merit adds to rolls, and what the predator type really gives.
 
 [`src/character/creation.ts`](../src/character/creation.ts) shows the limits on the sheet, and the database enforces them. A test runs the same sheets through both.
