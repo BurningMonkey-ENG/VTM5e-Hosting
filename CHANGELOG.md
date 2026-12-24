@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Type a number over the dice pool, Hunger, difficulty or modifier, as well as using the plus and minus buttons.
+- Each roll from a sheet lists what made up its pool: attribute, skill, merits, backgrounds, flaws and modifier.
+- Each merit, background and flaw on a sheet has its own effect on rolls, from −5 to +5 dice, and a note on when it applies. Merits on older sheets keep adding their dots until changed.
 - Accounts with a username, password and verified email, and password reset by email.
 - Chronicles with invite links. The Storyteller approves characters and can remove players.
 - V5 character sheet with Health, Willpower, Hunger and Humanity trackers. Dots lock once the Storyteller approves the character.
@@ -21,6 +24,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- On wide screens the dice use the full width, up to 12 in a row, and the character sheet page is wider.
 - The credits say only once that the app is not official.
 - The README introduces the live app. Steps for developers moved to `docs/development.md`.
 - Dice are drawn as a sharper D10, with the ankh and skull centred by eye on the front face. A crit gives that face a white edge, with stars on a normal die and curved fangs on a hunger die.
