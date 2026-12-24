@@ -39,12 +39,14 @@ Each type gives one free dot in one of its Disciplines, a specialty and the dots
 | Extortionist | Dominate or Potence | 3 | 2 | |
 | Farmer | Animalism or Protean | | 2 | Humanity +1 |
 | Graverobber | Fortitude or Oblivion | 4 | 2 | |
+| Grim Reaper | Auspex or Oblivion | 1 | 1 | Humanity +1 |
 | Osiris | Blood Sorcery or Presence | 3 | 2 | |
 | Sandman | Auspex or Obfuscate | 1 | | |
 | Scene Queen | Dominate or Potence | 2 | 1 | |
 | Siren | Fortitude or Presence | 2 | 1 | |
+| Trapdoor | Obfuscate or Protean | 2 | 1 | |
 
-Only Banu Haqim and Tremere can take Blood Sorcery this way, and only Hecata can take Oblivion as a Bagger. Ventrue cannot be Baggers or Farmers.
+Only Banu Haqim and Tremere can take Blood Sorcery this way, and only Hecata can take Oblivion as a Bagger. Ventrue cannot be Baggers or Farmers. Thin-bloods can have a predator type.
 
 ## Spending starting XP
 
@@ -56,11 +58,12 @@ Only Banu Haqim and Tremere can take Blood Sorcery this way, and only Hecata can
 | Other Discipline | 7 × the new level |
 | Discipline of a Caitiff | 6 × the new level |
 | Merit or background | 3 per dot |
+| Blood Potency | 10 × the new level |
 
 - The app finds the cheapest way to reach the dots on the sheet, so players only set the dots they want.
 - A Discipline can be listed only once.
 - Nobody has to spend it. What is left stays saved on the character.
-- XP cannot raise Blood Potency at creation.
+- With these starting amounts, only an ancilla can afford more Blood Potency: from 2 to 3, for 30 XP. Farmers stay below 3.
 
 ## How the limits work
 

@@ -7,7 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Creation limits: players can only send a character for approval within the V5 starting dots, or with 1 dot in each of three Disciplines. The sheet counts what is left. The rules are in `docs/character-rules.md`.
-- Clan, generation, age and predator type decide a new character's Blood Potency, free dots and starting XP. The XP can be spent on dots or saved.
+- Clan, generation, age and predator type decide a new character's Blood Potency, free dots and starting XP. The XP can be spent on dots, Blood Potency included, or saved.
 - Type a number over the dice pool, Hunger, difficulty or modifier, as well as using the plus and minus buttons.
 - Each roll from a sheet lists what made up its pool: attribute, skill, merits, backgrounds, flaws and modifier.
 - Each merit, background and flaw on a sheet has its own effect on rolls, from −5 to +5 dice, and a note on when it applies. Merits on older sheets keep adding their dots until changed.
