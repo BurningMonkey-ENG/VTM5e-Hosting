@@ -25,6 +25,8 @@ export interface FormState {
 }
 
 const MIN_PASSWORD = 8;
+/** In bytes. Supabase refuses longer ones. */
+const MAX_PASSWORD = 72;
 /** Remembers an invite link while someone signs up and opens their email. */
 const NEXT_COOKIE = "next-page";
 
@@ -93,6 +95,9 @@ export async function resetAction(_: FormState, form: FormData): Promise<FormSta
 function checkPassword(password: string) {
   if (password.length < MIN_PASSWORD) {
     throw new UserError(`Use at least ${MIN_PASSWORD} characters for the password.`);
+  }
+  if (new TextEncoder().encode(password).length > MAX_PASSWORD) {
+    throw new UserError(`Use at most ${MAX_PASSWORD} characters for the password. Accents and emoji count as more than one.`);
   }
 }
 

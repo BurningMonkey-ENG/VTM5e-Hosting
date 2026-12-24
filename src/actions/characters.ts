@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { parseStory, parseTrackers, parseTraits } from "../character/sheet";
+import { mergeChanges, type Sheet } from "../character/changes";
 import { requireUser } from "../db/auth";
 import {
   approveCharacter,
@@ -13,7 +13,6 @@ import {
   releaseCharacter,
   saveCharacter,
   submitCharacter,
-  type SheetChanges,
 } from "../db/characters";
 import { UserError } from "../db/server";
 import type { FormState } from "./auth";
@@ -29,24 +28,34 @@ export async function createCharacterAction(_: FormState, form: FormData): Promi
   redirect(`/characters/${result.value}`);
 }
 
-/** Saves the parts of a sheet that are given. Returns the sheet's new version. */
-export async function saveSheetAction(id: string, version: number, changes: unknown): Promise<Result<number>> {
+/**
+ * Saves what differs between `base`, the sheet the browser showed, and `edited`. Both may leave parts out.
+ * Returns the sheet as it is now, with what others changed in the meantime.
+ */
+export async function saveSheetAction(id: string, base: unknown, edited: unknown): Promise<Result<Sheet>> {
   await requireUser("/dashboard");
-  const result = await attempt(async () => {
-    const input = (typeof changes === "object" && changes !== null ? changes : {}) as Record<string, unknown>;
-    const clean: SheetChanges = {};
-    if (typeof input.name === "string") clean.name = checkName(input.name.trim());
-    if (input.traits) clean.traits = parseTraits(input.traits);
-    if (input.story) clean.story = parseStory(input.story);
-    if (input.trackers) {
-      const traits = clean.traits ?? (await getCharacter(id))?.traits;
-      if (!traits) throw new UserError("This character is not available to you.");
-      clean.trackers = parseTrackers(input.trackers, traits);
-    }
-    return saveCharacter(id, version, clean);
-  });
+  const result = await attempt(() => saveSheet(String(id), base, edited));
   revalidatePath(`/characters/${id}`);
   return result;
+}
+
+async function saveSheet(id: string, base: unknown, edited: unknown): Promise<Sheet> {
+  // Someone else can save between the read and the write, so try again on top of their change.
+  for (let tries = 0; tries < 4; tries++) {
+    const character = await getCharacter(id);
+    if (!character) throw new UserError("This character is not available to you.");
+    const { name, traits, trackers, story, version } = character;
+    const current: Sheet = { name, traits, trackers, story };
+    const changes = mergeChanges(current, base, edited);
+    if (!changes) {
+      throw new UserError("Someone else changed this part of the sheet. Reload the page to get the latest version.");
+    }
+    if (changes.name !== undefined) changes.name = checkName(changes.name.trim());
+    if (Object.keys(changes).length === 0 || (await saveCharacter(id, version, changes))) {
+      return { ...current, ...changes };
+    }
+  }
+  throw new UserError("The sheet is busy. Try again.");
 }
 
 export async function submitAction(_: FormState, form: FormData): Promise<FormState> {
