@@ -12,9 +12,9 @@ export function Credits() {
         className="size-17 shrink-0 md:size-21"
       />
       <p>
-        Unofficial fan project, not official World of Darkness material. Portions of the
-        materials are the copyrights and trademarks of Paradox Interactive AB, and are
-        used with permission. All rights reserved. For more information please visit{" "}
+        This is not official World of Darkness material. Portions of the materials are the
+        copyrights and trademarks of Paradox Interactive AB, and are used with permission.
+        All rights reserved. For more information please visit{" "}
         <a className="underline" href="https://www.worldofdarkness.com">
           worldofdarkness.com
         </a>
