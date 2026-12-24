@@ -37,10 +37,12 @@ language sql immutable set search_path = '' as $$
     ('Extortionist', '{dominate,potence}', 3, 0),
     ('Farmer', '{animalism,protean}', 0, 0),
     ('Graverobber', '{fortitude,oblivion}', 4, 0),
+    ('Grim Reaper', '{auspex,oblivion}', 1, 0),
     ('Osiris', '{blood sorcery,presence}', 3, 0),
     ('Sandman', '{auspex,obfuscate}', 1, 0),
     ('Scene Queen', '{dominate,potence}', 2, 0),
-    ('Siren', '{fortitude,presence}', 2, 0)
+    ('Siren', '{fortitude,presence}', 2, 0),
+    ('Trapdoor', '{obfuscate,protean}', 2, 0)
   ) as t (name, disciplines, advantages, blood_potency)
   where t.name = p_name;
 $$;
@@ -131,6 +133,20 @@ language sql immutable set search_path = '' as $$
   select coalesce(min(cost), 0)::integer from totals;
 $$;
 
+create function private.starting_potency(p_story jsonb) returns integer
+language sql immutable set search_path = '' as $$
+  select case
+    when private.story_text(p_story, 'clan') = 'Thin-blood' then 0
+    when generation is null then 1
+    when generation >= 14 then 0
+    when generation >= 12 then 1
+    else 2
+  end + coalesce((select t.blood_potency from private.predator_type(private.story_text(p_story, 'predatorType')) as t), 0)
+  from (
+    select substring(private.story_text(p_story, 'generation') from '^(\d{1,2})(?!\d)')::integer as generation
+  ) as g;
+$$;
+
 -- XP needed on top of the free dots.
 create function private.creation_cost(p_traits jsonb, p_story jsonb) returns integer
 language sql immutable set search_path = '' as $$
@@ -164,6 +180,9 @@ language sql immutable set search_path = '' as $$
       private.upgrade_cost(skills.dots, '{4,3,3,3,2,2,2,1,1,1}', 3)                    -- Specialist
     )
     + private.discipline_cost(p_traits, clan, predator)
+    + private.upgrade_cost(
+      array[private.dots(p_traits -> 'bloodPotency', 0, 10)], array[private.starting_potency(p_story)], 10
+    )
     + 3 * greatest(0, advantages.dots - 7
       - case when age = 'ancilla' then 2 else 0 end
       - case when clan = 'Thin-blood' then 3 else 0 end
@@ -178,7 +197,6 @@ declare
   v_clan text := private.story_text(p_story, 'clan');
   v_age text := private.story_text(p_story, 'age');
   v_generation integer := substring(private.story_text(p_story, 'generation') from '^(\d{1,2})(?!\d)')::integer;
-  v_potency integer;
 begin
   if v_generation not between 10 and 16 then return false; end if;
   if v_clan = 'Ventrue' and private.story_text(p_story, 'predatorType') in ('Bagger', 'Farmer') then return false; end if;
@@ -192,16 +210,9 @@ begin
     return false;
   end if;
 
-  v_potency := case
-    when v_clan = 'Thin-blood' then 0
-    when v_generation is null then 1
-    when v_generation >= 14 then 0
-    when v_generation >= 12 then 1
-    else 2
-  end + coalesce(
-    (select blood_potency from private.predator_type(private.story_text(p_story, 'predatorType'))), 0
-  );
-  if private.dots(p_traits -> 'bloodPotency', 0, 10) > v_potency then return false; end if;
+  if private.story_text(p_story, 'predatorType') = 'Farmer' and private.dots(p_traits -> 'bloodPotency', 0, 10) >= 3 then
+    return false;
+  end if;
 
   -- Disciplines need a clan.
   if private.clan_disciplines(v_clan) = '{}' and exists (
@@ -263,6 +274,6 @@ $$;
 
 revoke all on function private.clan_disciplines(text), private.predator_type(text),
   private.story_text(jsonb, text), private.origin(jsonb), private.sheet_text(jsonb),
-  private.discipline_name(jsonb),
+  private.discipline_name(jsonb), private.starting_potency(jsonb),
   private.upgrade_cost(integer[], integer[], integer), private.discipline_cost(jsonb, text, text),
   private.creation_cost(jsonb, jsonb), private.within_creation_limits(jsonb, jsonb) from public;

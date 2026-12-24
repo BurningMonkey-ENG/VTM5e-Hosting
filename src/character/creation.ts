@@ -12,7 +12,7 @@ const SKILL_SPREADS = [
   { name: "Balanced", rule: "three at 3, five at 2, seven at 1", dots: spread([3, 3], [2, 5], [1, 7]) },
   { name: "Specialist", rule: "one at 4, three at 3, three at 2, three at 1", dots: spread([4, 1], [3, 3], [2, 3], [1, 3]) },
 ];
-const PRICE = { attribute: 5, skill: 3, advantage: 3 };
+const PRICE = { attribute: 5, skill: 3, advantage: 3, bloodPotency: 10 };
 
 export interface CreationCheck {
   area: string;
@@ -46,13 +46,14 @@ export function checkCreation(traits: Traits, story: Story): Creation {
     skills: skillCost,
     disciplines: disciplineCost(traits, origin),
     advantages: Math.max(0, advantages - origin.advantages) * PRICE.advantage,
+    bloodPotency: upgradeCost([traits.bloodPotency], [origin.bloodPotency], PRICE.bloodPotency),
   };
   const spent = sum(Object.values(cost));
   const tooMuch = spent > origin.xp;
   const names = traits.disciplines.map((discipline) => plainName(discipline.name)).filter(Boolean);
   const repeated = names.find((name, index) => names.indexOf(name) !== index);
   const noClan = origin.clanDisciplines.length === 0 && disciplines > 0;
-  const tooPotent = traits.bloodPotency > origin.bloodPotency;
+  const tooPotent = story.predatorType === "Farmer" && traits.bloodPotency >= 3;
   const paid = (price: number, free: string) =>
     price > 0 ? { status: `${price} XP on top of the free dots`, over: tooMuch } : { status: free, over: false };
 
@@ -98,9 +99,10 @@ export function checkCreation(traits: Traits, story: Story): Creation {
     },
     {
       area: "Blood Potency",
-      rule: `Starts at ${origin.bloodPotency}. XP cannot raise it here, but your Storyteller can`,
-      status: String(traits.bloodPotency),
-      over: tooPotent,
+      rule: `Starts at ${origin.bloodPotency}. Raising it costs 10 XP × the new level`,
+      ...(tooPotent
+        ? { status: "Farmers stay below Blood Potency 3", over: true }
+        : paid(cost.bloodPotency, String(traits.bloodPotency))),
     },
     { area: "Humanity", rule: "Set by age and predator type", status: `Starts at ${origin.humanity}`, over: false },
   ];
