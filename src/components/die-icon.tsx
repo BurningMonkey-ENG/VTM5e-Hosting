@@ -50,7 +50,7 @@ export function DieIcon({ die, ruleset }: { die: Die; ruleset: Ruleset }) {
   );
 }
 
-/** Symbols sit in the middle of the front face, clear of its edges. */
+/** Symbols sit in the middle of the front face. Crits sit higher: the stars and fangs add weight below. */
 function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
   switch (symbol) {
     case "blank":
@@ -72,23 +72,23 @@ function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
       return <Ankh />;
     case "crit":
       return (
-        <>
+        <g transform="translate(0 -4)">
           <Ankh />
           <path
             d="M37.5 60.5Q39.0 67.0 43.5 68.5 39.0 70.0 37.5 76.5 36.0 70.0 31.5 68.5 36.0 67.0 37.5 60.5ZM62.5 60.5Q64.0 67.0 68.5 68.5 64.0 70.0 62.5 76.5 61.0 70.0 56.5 68.5 61.0 67.0 62.5 60.5Z"
             fill={INK}
           />
-        </>
+        </g>
       );
     case "fanged-crit":
       return (
-        <>
+        <g transform="translate(0 -4)">
           <Ankh />
           <path
             d="M33.6 61.6C33.8 67.5 35.8 72.6 40.8 76.4 39.4 71 39.6 66 41.4 61.6ZM66.4 61.6C66.2 67.5 64.2 72.6 59.2 76.4 60.6 71 60.4 66 58.6 61.6Z"
             fill={INK}
           />
-        </>
+        </g>
       );
   }
 }
