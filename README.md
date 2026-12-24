@@ -2,7 +2,7 @@
 
 ASE project for VTM5e online host service
 
-A web app for a Vampire: The Masquerade 5th Edition table: character sheets, a dice roller for the table's homebrew rules, and a shared roll history. So far it has a working dice roller; accounts, sheets and history come next.
+A web app for a Vampire: The Masquerade 5th Edition table: character sheets, a dice roller for the table's homebrew rules, and a shared roll history. Players sign up, join a chronicle by invite link and roll from their sheet. XP spending, notes and more Storyteller tools come next.
 
 ## Run the app
 
@@ -13,7 +13,23 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. The app needs no environment variables or database yet.
+Open http://localhost:3000. The free roller works without a database. For accounts and sheets, install Docker and run a local Supabase:
+
+```sh
+npx supabase start
+```
+
+It creates the tables and prints the values for `.env.local` (see `.env.example`). Emails sent locally show up in the mail page it links to.
+
+## Live setup
+
+Vercel hosts the app and fills in the database settings through its Supabase integration. Each production build first applies new files from `supabase/migrations`. Never edit a migration that is already merged: add a new one.
+
+In the Supabase dashboard, under Authentication:
+
+1. **URL Configuration:** set the Site URL to the live address.
+2. **Emails, SMTP Settings:** add a mailbox to send from. Without one, only the project's own team gets emails.
+3. **Emails, Templates:** paste `supabase/templates/confirmation.html` into "Confirm signup" and `recovery.html` into "Reset password".
 
 ## Run the tests
 
@@ -34,7 +50,14 @@ npm run typecheck
 - [`src/app/api/roll/route.ts`](src/app/api/roll/route.ts) rolls on the server with a secure random source.
 - [`src/components`](src/components) holds the roll screen and our own die drawings.
 
-The browser holds the current roll between steps, so a result is not yet proof of what the server rolled. That changes when rolls are saved to a database for the shared history.
+On the free roller the browser holds the roll between steps, so a result there is not proof of what the server rolled. Rolls from a character sheet are stored by the server and cannot be changed.
+
+## Accounts, sheets and history
+
+- [`supabase/migrations`](supabase/migrations) holds the tables and the rules for who may read or change what.
+- [`src/db`](src/db) is the only code that talks to Supabase.
+- [`src/character`](src/character) holds the sheet's fields and builds dice pools.
+- [`docs/decisions`](docs/decisions) explains the main choices.
 
 ## Credits
 

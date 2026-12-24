@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Accounts with a username, password and verified email, and password reset by email.
+- Chronicles with invite links. The Storyteller approves characters and can remove players.
+- V5 character sheet with Health, Willpower, Hunger and Humanity trackers. Dots lock once the Storyteller approves the character.
+- Rolls from the sheet, with Hunger taken from it. A Willpower reroll marks 1 superficial damage, and rerolls stop when no undamaged Willpower is left.
+- A live roll log for each chronicle that nobody can edit.
+- Database updates on every production build, and a daily check that keeps the free database awake.
 - A count of successes, fails, skulls and crits above the dice.
 - The official Dark Pack logo, next to the legal notice.
 - Web dice roller with symbol dice, bonus dice, Willpower rerolls, an optional difficulty and both rulesets. Dice are rolled on the server.
