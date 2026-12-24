@@ -399,7 +399,7 @@ function Actions(props: {
   const spent = roll.willpower.length;
   return (
     <div
-      className={`flex flex-wrap items-center md:gap-3 ${several ? "gap-1.5 max-md:*:px-1 max-md:*:text-sm" : "gap-2"}`}
+      className={`flex flex-wrap items-center md:gap-3 ${several ? "gap-1.5 max-md:*:px-1 max-md:*:text-sm md:*:px-3.5 md:*:text-base" : "gap-2"}`}
     >
       {several && (
         <button
