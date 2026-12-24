@@ -1,5 +1,5 @@
 import { readOrigin, type Origin } from "./origins";
-import type { Story, Traits } from "./sheet";
+import type { SkillBuild, Story, Traits } from "./sheet";
 
 /**
  * Creation limits from docs/character-rules.md. Free dots come first, and starting XP pays for the rest.
@@ -7,15 +7,24 @@ import type { Story, Traits } from "./sheet";
  */
 
 const ATTRIBUTES = [4, 3, 3, 3, 2, 2, 2, 2, 1];
-const SKILL_SPREADS = [
-  { name: "Jack of all trades", rule: "one at 3, eight at 2, ten at 1", dots: spread([3, 1], [2, 8], [1, 10]) },
-  { name: "Balanced", rule: "three at 3, five at 2, seven at 1", dots: spread([3, 3], [2, 5], [1, 7]) },
-  { name: "Specialist", rule: "one at 4, three at 3, three at 2, three at 1", dots: spread([4, 1], [3, 3], [2, 3], [1, 3]) },
+export const SKILL_SPREADS: readonly { build: SkillBuild; name: string; rule: string; dots: readonly number[] }[] = [
+  { build: "jack", name: "Jack of all trades", rule: "one at 3, eight at 2, ten at 1", dots: spread([3, 1], [2, 8], [1, 10]) },
+  { build: "balanced", name: "Balanced", rule: "three at 3, five at 2, seven at 1", dots: spread([3, 3], [2, 5], [1, 7]) },
+  { build: "specialist", name: "Specialist", rule: "one at 4, three at 3, three at 2, three at 1", dots: spread([4, 1], [3, 3], [2, 3], [1, 3]) },
 ];
 const PRICE = { attribute: 5, skill: 3, advantage: 3, bloodPotency: 10 };
 
+export type CreationArea =
+  | "Experience"
+  | "Attributes"
+  | "Skills"
+  | "Disciplines"
+  | "Blood Potency"
+  | "Merits and backgrounds"
+  | "Flaws"
+  | "Humanity";
 export interface CreationCheck {
-  area: string;
+  area: CreationArea;
   rule: string;
   status: string;
   over: boolean;
@@ -35,7 +44,9 @@ export function checkCreation(traits: Traits, story: Story): Creation {
   const flaws = sum(traits.advantages.filter((entry) => entry.kind === "flaw").map((entry) => entry.dots));
   const disciplines = sum(traits.disciplines.map((discipline) => discipline.dots));
 
-  const spreads = SKILL_SPREADS.map((entry) => ({
+  // Without a chosen build, the one that fits the skills best counts.
+  const builds = SKILL_SPREADS.filter((entry) => story.skillBuild === "" || entry.build === story.skillBuild);
+  const spreads = builds.map((entry) => ({
     ...entry,
     cost: upgradeCost(skills, entry.dots, PRICE.skill),
     left: sum(entry.dots) - sum(skills),
@@ -71,10 +82,10 @@ export function checkCreation(traits: Traits, story: Story): Creation {
     },
     {
       area: "Skills",
-      rule: `${SKILL_SPREADS.map((entry) => `${entry.name}: ${entry.rule}`).join(". ")}. Raising one costs 3 XP × the new level`,
+      rule: "Raising one past your build costs 3 XP × the new level",
       ...paid(
         cost.skills,
-        spreads.filter((entry) => entry.cost === 0).map((entry) => `${entry.name}: ${left(entry.left)}`).join(", "),
+        story.skillBuild === "" ? "No build picked" : left(Math.min(...spreads.filter((entry) => entry.cost === 0).map((entry) => entry.left))),
       ),
     },
     {
@@ -113,6 +124,28 @@ export function checkCreation(traits: Traits, story: Story): Creation {
 export function savedXp(traits: Traits, story: Story): number {
   const { xp } = checkCreation(traits, story);
   return Math.max(0, xp.start - xp.spent);
+}
+
+/**
+ * How far a player can raise one trait: up to what the free dots and starting XP pay for.
+ * `change` gives the sheet with that trait at a rating. The current rating is always allowed.
+ */
+export function highestDots(
+  traits: Traits,
+  story: Story,
+  current: number,
+  max: number,
+  change: (dots: number) => Traits,
+): number {
+  const problems = (creation: Creation) => creation.checks.filter((check) => check.over).length;
+  const now = checkCreation(traits, story);
+  // A sheet that is already over somewhere can still take free dots elsewhere.
+  const budget = Math.max(now.xp.start, now.xp.spent);
+  for (let dots = max; dots > current; dots--) {
+    const next = checkCreation(change(dots), story);
+    if (next.xp.spent <= budget && problems(next) <= problems(now)) return dots;
+  }
+  return current;
 }
 
 /** The cheapest way to reach `dots` from the free `spread`: the highest trait takes the highest free rating. */

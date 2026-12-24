@@ -88,6 +88,7 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
         key={character.status}
         character={character}
         dotsLocked={character.status === "approved" && !storyteller}
+        limited={character.status !== "approved" && !storyteller}
         userId={user.id}
         initialRoll={roll}
       />

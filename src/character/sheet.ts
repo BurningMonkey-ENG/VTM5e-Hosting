@@ -83,10 +83,15 @@ export interface Story {
   generation: string;
   sire: string;
   predatorType: string;
+  /** How the free skill dots are spread. */
+  skillBuild: "" | SkillBuild;
   ambition: string;
   desire: string;
   convictions: Conviction[];
 }
+
+export const SKILL_BUILDS = ["jack", "balanced", "specialist"] as const;
+export type SkillBuild = (typeof SKILL_BUILDS)[number];
 
 export type CharacterStatus = "draft" | "pending" | "approved";
 
@@ -184,6 +189,7 @@ export function parseStory(value: unknown): Story {
     generation: text(input.generation, SHORT_TEXT),
     sire: text(input.sire, SHORT_TEXT),
     predatorType: text(input.predatorType, SHORT_TEXT),
+    skillBuild: SKILL_BUILDS.find((build) => build === input.skillBuild) ?? "",
     ambition: text(input.ambition, LONG_TEXT),
     desire: text(input.desire, LONG_TEXT),
     convictions: list(input.convictions).map((entry) => ({

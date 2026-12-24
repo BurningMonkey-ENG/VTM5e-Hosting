@@ -1,27 +1,29 @@
-import { checkCreation } from "../character/creation";
-import type { Story, Traits } from "../character/sheet";
+import type { CreationArea, CreationCheck } from "../character/creation";
 
-/** Live check of a new character against the creation limits. */
-export function CreationLimits({ traits, story }: { traits: Traits; story: Story }) {
-  const { checks, over } = checkCreation(traits, story);
+/** A small window next to a part of the sheet, with what a new character has left there. */
+export function LimitNote({ check }: { check: CreationCheck }) {
+  const { area, rule, status, over } = check;
   return (
-    <section aria-label="Creation limits" className={`grid gap-3 border-2 p-4 ${over ? "border-blood" : "border-line"}`}>
-      <h2 className="font-display text-2xl leading-none font-bold">Creation limits</h2>
-      <dl className="grid gap-x-8 gap-y-3 md:grid-cols-2">
-        {checks.map(({ area, rule, status, over }) => (
-          <div key={area} className="min-w-0">
-            <dt className="font-bold">{area}</dt>
-            <dd className={over ? "font-bold" : ""}>
-              {over && <span className="mr-2 bg-blood px-1.5">Fix this</span>}
-              {status}
-            </dd>
-            <dd className="text-sm text-ash">{rule}.</dd>
-          </div>
-        ))}
-      </dl>
-      <p role="status">
-        {over ? "Bring this within the limits to send the character for approval." : ""}
+    <div
+      role="group"
+      aria-label={`${area} limit`}
+      className={`border-2 px-3 py-2 ${over ? "border-blood" : "border-line"}`}
+    >
+      <p className={over ? "font-bold" : ""}>
+        {over && <span className="mr-2 bg-blood px-1.5">Fix this</span>}
+        <span className="font-bold">{area}:</span> {status}
       </p>
-    </section>
+      <p className="text-sm text-ash">{rule}.</p>
+    </div>
+  );
+}
+
+/** Says which parts stop the character from being sent for approval. */
+export function LimitSummary({ checks }: { checks: readonly CreationCheck[] }) {
+  const areas: CreationArea[] = checks.filter((check) => check.over).map((check) => check.area);
+  return (
+    <p role="status" className={areas.length > 0 ? "border-2 border-blood px-3 py-2" : "sr-only"}>
+      {areas.length > 0 && `Over the creation limits: ${areas.join(", ")}. Fix this before you send the character for approval.`}
+    </p>
   );
 }
