@@ -65,7 +65,9 @@ Each 10 offers one bonus die of the same type as the die that rolled it. The pla
 
 ## Willpower rerolls
 
-After the bonus dice, the player may spend Willpower to reroll 1 to 3 normal dice. Bonus dice can be chosen if they are normal. Hunger dice never can. The new face replaces the old one, even if it is worse. A rerolled skull keeps its −1, and the new face counts as well.
+After the bonus dice, the player may spend Willpower to reroll 1 to 3 normal dice. In homebrew they can spend it as many times as they like on the same roll. Bonus dice can be chosen if they are normal. Hunger dice never can. The new face replaces the old one, even if it is worse. A rerolled skull keeps its −1, and the new face counts as well.
+
+Each Willpower spent on a reroll marks 1 superficial Willpower damage on the character's sheet. With no undamaged Willpower left, the player cannot reroll. This applies once character sheets are built. `Roll.willpower` holds one entry per Willpower spent.
 
 | Case | Before | Reroll | Net | What it checks |
 | --- | --- | --- | --- | --- |
@@ -111,10 +113,11 @@ These rules apply to both rulesets unless the case names one.
 
 | Case | Situation | Rule |
 | --- | --- | --- |
-| E1 | Willpower on the same roll twice | Once per roll |
+| E1 | Willpower on the same roll more than once | Homebrew: no limit, and each Willpower rerolls up to 3 normal dice. Default V5: once per roll |
 | E2 | A 10 is rerolled after its bonus die was rolled | The bonus die stays |
 | E3 | A bonus die is still unrolled when Willpower is spent | It can still be rolled afterwards, unless its 10 was rerolled |
 | E4 | Hunger is higher than the pool, such as Hunger 4 with 3 dice | All 3 dice are hunger dice |
 | E5 | Net score equals the difficulty | The roll passes |
 | E6 | Modifiers take the pool to 0 or below | Roll one die |
 | E7 | Default V5: a hidden difficulty makes a roll bestial, so the flag would reveal the failure | Only the Storyteller sees that flag until the difficulty is revealed |
+| E8 | Homebrew: a die that was already rerolled is chosen again | It can be rerolled again, and every skull it showed still costs 1 |
