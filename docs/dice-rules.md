@@ -17,6 +17,24 @@ The app shows symbols instead of numbers, in the style of the physical V5 dice. 
 
 In default V5, a 1 on a normal die shows blank, because it has no effect there.
 
+## Building a pool from the sheet
+
+Each case is covered by a test with the same id in `src/character/sheet.test.ts`.
+
+Merits, backgrounds and flaws differ: some add dice to certain pools, some take dice away, and some never touch a roll. The sheet therefore sets the effect of each one, from −5 to +5 dice, with a note on when it applies. It is separate from the entry's dots. The player ticks the ones that apply to a roll.
+
+The example character has Dexterity 3, Stealth 2, a merit set to +2 dice, a flaw set to −1 die and a background with no effect.
+
+| Case | Picked | Dice | Rule |
+| --- | --- | --- | --- |
+| P1 | Dexterity and Stealth | 5 | An attribute plus an optional skill |
+| P2 | P1 with the merit | 7 | A ticked entry adds the dice set for it |
+| P3 | P2 with the flaw | 6 | An effect below 0 takes dice away |
+| P4 | P1 with the background | 5 | An entry with no effect leaves the pool alone |
+| P5 | P2 with a modifier of −2 | 5 | The modifier adds or takes away dice |
+
+A pool never drops below one die (E6).
+
 ## Scoring and skulls
 
 Net score = dice showing 6 to 10, plus 2 for each pair of 10s, minus 1 for each skull. A skull is a 1 on any die, normal or hunger. Faces 2 to 5 count as nothing.
