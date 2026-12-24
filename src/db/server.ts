@@ -40,6 +40,7 @@ const MESSAGES: Record<string, string> = {
   invite_not_found: "This invite link no longer works. Ask your Storyteller for a new one.",
   sheet_changed: "The sheet changed since you opened it. Reload the page and check it again.",
   dots_locked: "Dots are locked after approval. Ask your Storyteller to change them.",
+  over_creation_limits: "This character is over the creation limits. Its sheet shows where.",
   roll_changed: "This roll changed in another tab. Reload the page.",
   roll_finished: "A newer roll has been made, so this one is final.",
   no_willpower: "No undamaged Willpower is left.",

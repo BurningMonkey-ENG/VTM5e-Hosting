@@ -2,6 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { checkCreation } from "../character/creation";
+import { AGES, CLAN_DISCIPLINES, DISCIPLINES, GENERATIONS, PREDATOR_TYPES } from "../character/origins";
+import { ALL_ATTRIBUTES, ALL_SKILLS, parseStory, parseTraits } from "../character/sheet";
+
 /** Runs the real migrations in an in-memory Postgres, with stand-ins for what Supabase provides. */
 const SUPABASE = `
   create role anon; create role authenticated; create role service_role bypassrls;
@@ -179,6 +183,203 @@ describe("characters", () => {
     await approvedCharacter();
     await as(ANA, "delete from characters");
     expect(await as(ANA, "select id from characters")).toHaveLength(1);
+  });
+});
+
+/** A sheet with these dots, given to the traits in order. */
+function sheet(dots: {
+  attributes?: number[];
+  skills?: number[];
+  disciplines?: [name: string, dots: number][];
+  merits?: number[];
+  flaws?: number[];
+  bloodPotency?: number;
+}) {
+  const merits = (dots.merits ?? []).map((value) => ({ name: "Merit", kind: "merit", dots: value }));
+  const flaws = (dots.flaws ?? []).map((value) => ({ name: "Flaw", kind: "flaw", dots: value }));
+  return {
+    attributes: Object.fromEntries((dots.attributes ?? []).map((value, index) => [ALL_ATTRIBUTES[index], value])),
+    skills: Object.fromEntries((dots.skills ?? []).map((value, index) => [ALL_SKILLS[index], { dots: value }])),
+    disciplines: (dots.disciplines ?? []).map(([name, value]) => ({ name, dots: value })),
+    advantages: [...merits, ...flaws],
+    bloodPotency: dots.bloodPotency ?? 1,
+  };
+}
+const repeat = (count: number, dots: number) => Array<number>(count).fill(dots);
+const MAXED = sheet({ attributes: repeat(9, 5), skills: repeat(27, 5), disciplines: [["Auspex", 5]], bloodPotency: 10 });
+
+describe("creation limits", () => {
+  // [what it checks, sheet, story, allowed]. The sheet and the database must agree on each one.
+  const TREMERE = { clan: "Tremere" };
+  const NEONATE = { clan: "Tremere", generation: "13th", age: "neonate" };
+  const ANCILLA = { clan: "Tremere", generation: "11th", age: "ancilla" };
+  const cases: [string, unknown, unknown, boolean][] = [
+    ["an empty sheet", {}, {}, true],
+    ["the attribute spread, in any order", sheet({ attributes: [1, 2, 2, 2, 2, 3, 3, 3, 4] }), {}, true],
+    ["a second attribute at 4", sheet({ attributes: [4, 4] }), {}, false],
+    ["an attribute at 5", sheet({ attributes: [5] }), {}, false],
+    ["five attributes at 3", sheet({ attributes: repeat(5, 3) }), {}, false],
+    ["no attribute at 1", sheet({ attributes: repeat(9, 2) }), {}, false],
+    ["Jack of all trades", sheet({ skills: [3, ...repeat(8, 2), ...repeat(10, 1)] }), {}, true],
+    ["Balanced", sheet({ skills: [...repeat(3, 3), ...repeat(5, 2), ...repeat(7, 1)] }), {}, true],
+    ["Specialist", sheet({ skills: [4, 3, 3, 3, 2, 2, 2, 1, 1, 1] }), {}, true],
+    ["Balanced with one skill too many", sheet({ skills: [...repeat(3, 3), ...repeat(5, 2), ...repeat(8, 1)] }), {}, false],
+    ["Specialist mixed with Jack of all trades", sheet({ skills: [4, ...repeat(10, 1)] }), {}, false],
+    ["Disciplines 2 and 1", sheet({ disciplines: [["Auspex", 2], ["dominate ", 1]] }), TREMERE, true],
+    ["Disciplines 1, 1 and 1 (homebrew)", sheet({ disciplines: [["Auspex", 1], ["Dominate", 1], ["Blood Sorcery", 1]] }), TREMERE, true],
+    ["4 Discipline dots without a predator type", sheet({ disciplines: [["Auspex", 2], ["Dominate", 2]] }), TREMERE, false],
+    ["the predator type's Discipline dot", sheet({ disciplines: [["Auspex", 3], ["Dominate", 1]] }), { ...TREMERE, predatorType: "Sandman" }, true],
+    ["the predator type's dot out of clan", sheet({ disciplines: [["Auspex", 2], ["Dominate", 1], ["Obfuscate", 1]] }), { ...TREMERE, predatorType: "Sandman" }, true],
+    ["the predator type's dot in the wrong Discipline", sheet({ disciplines: [["Dominate", 3], ["Blood Sorcery", 1]] }), { ...TREMERE, predatorType: "Sandman" }, false],
+    ["Oblivion from Bagger, for a Hecata", sheet({ disciplines: [["Oblivion", 3], ["Auspex", 1]] }), { clan: "Hecata", predatorType: "Bagger" }, true],
+    ["Oblivion from Bagger, for another clan", sheet({ disciplines: [["Oblivion", 1]] }), { clan: "Brujah", predatorType: "Bagger" }, false],
+    ["Oblivion from Graverobber, for another clan", sheet({ disciplines: [["Oblivion", 1]] }), { clan: "Brujah", predatorType: "Graverobber" }, true],
+    ["a Ventrue Bagger", sheet({}), { clan: "Ventrue", predatorType: "Bagger" }, false],
+    ["a Ventrue Farmer", sheet({}), { clan: "Ventrue", predatorType: "Farmer" }, false],
+    ["a Ventrue Siren", sheet({}), { clan: "Ventrue", predatorType: "Siren" }, true],
+    ["the same Discipline twice", sheet({ disciplines: [["Potence", 2], ["Potence", 1]] }), { clan: "Brujah" }, false],
+    ["the same Discipline twice, written differently", sheet({ disciplines: [["Potence", 1], [" potence\u00a0", 1]] }), { clan: "Brujah" }, false],
+    ["two Disciplines without a name", sheet({ disciplines: [["", 1], [" ", 1]] }), { ...NEONATE, clan: "Brujah" }, true],
+    ["a Discipline with a non-breaking space after it", sheet({ disciplines: [["Potence\u00a0", 2], ["Celerity", 1]] }), { clan: "Brujah" }, true],
+    ["Blood Sorcery from a predator type, for another clan", sheet({ disciplines: [["Blood Sorcery", 1]] }), { clan: "Brujah", predatorType: "Osiris" }, false],
+    ["a Discipline out of clan", sheet({ disciplines: [["Potence", 1]] }), TREMERE, false],
+    ["any two Disciplines for a Caitiff", sheet({ disciplines: [["Potence", 2], ["Oblivion", 1]] }), { clan: "Caitiff" }, true],
+    ["Disciplines before a clan", sheet({ disciplines: [["Auspex", 1]] }), {}, false],
+    ["7 merit dots", sheet({ merits: [5, 2] }), {}, true],
+    ["8 merit dots", sheet({ merits: [5, 3] }), {}, false],
+    ["10 merit dots, 3 from the predator type", sheet({ merits: [5, 5] }), { predatorType: "Alleycat" }, true],
+    ["a predator type that gives no merits", sheet({ merits: [5, 3] }), { predatorType: "Farmer" }, false],
+    ["9 merit dots for an ancilla", sheet({ merits: [5, 4], bloodPotency: 2 }), ANCILLA, true],
+    ["many flaws", sheet({ merits: [5, 2], flaws: [5, 5] }), {}, true],
+    ["Blood Potency 2 in the 13th generation", sheet({ bloodPotency: 2 }), NEONATE, false],
+    ["Blood Potency 2 for a Blood Leech", sheet({ bloodPotency: 2 }), { ...NEONATE, predatorType: "Blood Leech" }, true],
+    ["Blood Potency 2 in the 11th generation", sheet({ bloodPotency: 2 }), ANCILLA, true],
+    ["Blood Potency 3 for an ancilla, for 30 XP", sheet({ bloodPotency: 3 }), ANCILLA, true],
+    ["Blood Potency 3 and 9 XP of other dots", sheet({ merits: [5, 5, 2], bloodPotency: 3 }), ANCILLA, false],
+    ["Blood Potency 4 for an ancilla", sheet({ bloodPotency: 4 }), ANCILLA, false],
+    ["Blood Potency 3 for a Farmer", sheet({ bloodPotency: 3 }), { ...ANCILLA, predatorType: "Farmer" }, false],
+    ["the Discipline dot and merit dot of a Grim Reaper", sheet({ disciplines: [["Oblivion", 1]], merits: [5, 3] }), { clan: "Brujah", predatorType: "Grim Reaper" }, true],
+    ["the Discipline dot and merit dots of a Trapdoor", sheet({ disciplines: [["Protean", 1]], merits: [5, 4] }), { clan: "Brujah", predatorType: "Trapdoor" }, true],
+    ["a thin-blood with a predator type", sheet({ merits: [5, 5, 1], bloodPotency: 0 }), { clan: "Thin-blood", predatorType: "Sandman" }, true],
+    ["Blood Potency 1 for a thin-blood", sheet({ bloodPotency: 1 }), { clan: "Thin-blood" }, false],
+    ["a neonate who spends 15 XP", sheet({ attributes: [4, 3, 3, 3, 3] }), NEONATE, true],
+    ["a neonate who spends 18 XP", sheet({ attributes: [4, 3, 3, 3, 3], merits: [5, 3] }), NEONATE, false],
+    ["an ancilla who spends 35 XP", sheet({ disciplines: [["Auspex", 4]], bloodPotency: 2 }), ANCILLA, true],
+    ["an ancilla whose predator type dot goes to the lower Discipline", sheet({ disciplines: [["Presence", 3], ["Celerity", 3]] }), { ...ANCILLA, clan: "Brujah", predatorType: "Alleycat" }, true],
+    ["an ancilla in the 13th generation", sheet({}), { ...ANCILLA, generation: "13th" }, false],
+    ["a neonate without a generation", sheet({}), { age: "neonate" }, false],
+    ["the 9th generation", sheet({}), { generation: "9th" }, false],
+    ["the 10th generation without 35 XP", sheet({}), { generation: "10th" }, false],
+    ["a neonate thin-blood", sheet({ bloodPotency: 0 }), { clan: "Thin-blood", generation: "14th", age: "neonate" }, false],
+    ["everything at its maximum", MAXED, ANCILLA, false],
+    ["numbers past the maximum", { attributes: { strength: 99 }, bloodPotency: 1e30 }, {}, false],
+    ["values of the wrong type", { attributes: "x", skills: [1], disciplines: { dots: 5 }, advantages: [7, null] }, { clan: 5, generation: 9, age: [] }, true],
+    ["a merit of an unknown kind", { advantages: repeat(3, 5).map((dots) => ({ kind: "gift", dots })) }, {}, false],
+  ];
+  async function compare(traits: unknown, story: unknown) {
+    const { rows } = await db.query<{ allowed: boolean; cost: number }>(
+      "select private.within_creation_limits($1, $2) as allowed, private.creation_cost($1, $2) as cost",
+      [traits, story],
+    );
+    const { over, xp } = checkCreation(parseTraits(traits), parseStory(story));
+    expect(rows[0], JSON.stringify({ traits, story })).toEqual({ allowed: !over, cost: xp.spent });
+    return !over;
+  }
+  it.each(cases)("%s", async (_, traits, story, allowed) => {
+    expect(await compare(traits, story)).toBe(allowed);
+  });
+
+  it("agree between the sheet and the database for every clan, predator type and Discipline", async () => {
+    for (const clan of [...Object.keys(CLAN_DISCIPLINES), ""]) {
+      for (const name of DISCIPLINES) await compare(sheet({ disciplines: [[name, 2]] }), { clan });
+    }
+    for (const predatorType of [...Object.keys(PREDATOR_TYPES), "Other"]) {
+      for (const clan of ["Tremere", "Hecata", "Ventrue"]) {
+        for (const name of DISCIPLINES) {
+          await compare(sheet({ disciplines: [[name, 2]], merits: [5, 5, 1] }), { clan, predatorType });
+        }
+      }
+    }
+    for (const generation of [...GENERATIONS, "", "9th", "130"]) {
+      for (const age of [...Object.keys(AGES), ""]) {
+        for (const clan of ["Brujah", "Thin-blood"]) await compare(sheet({ bloodPotency: 1 }), { clan, generation, age });
+      }
+    }
+  });
+
+  it("agree on mixed sheets", async () => {
+    let seed = 7;
+    const below = (limit: number) => (seed = (seed * 16807) % 2147483647) % limit;
+    const pick = <T,>(items: readonly T[]) => items[below(items.length)]!;
+    for (let round = 0; round < 300; round++) {
+      const names = DISCIPLINES.filter(() => below(3) === 0);
+      await compare(
+        sheet({
+          attributes: repeat(9, 0).map(() => 1 + below(4)),
+          skills: repeat(27, 0).map(() => below(4)),
+          disciplines: names.map((name) => [name, below(5)]),
+          merits: [below(6), below(6), below(4)],
+          bloodPotency: below(4),
+        }),
+        {
+          clan: pick(Object.keys(CLAN_DISCIPLINES)),
+          predatorType: pick(Object.keys(PREDATOR_TYPES)),
+          generation: pick(GENERATIONS),
+          age: pick(Object.keys(AGES)),
+        },
+      );
+    }
+  });
+
+  const submit = (id: string, to = chronicle) => as(ANA, "select submit_character($1, $2)", [id, to]);
+  const setTraits = (user: string, id: string, traits: unknown) =>
+    as(user, "update characters set traits = $1 where id = $2", [traits, id]);
+
+  it("stop a player who hands in too many dots, or adds them while waiting", async () => {
+    const id = await createCharacter(ANA, "Max");
+    await setTraits(ANA, id, MAXED);
+    await expect(submit(id)).rejects.toThrow("over_creation_limits");
+    await setTraits(ANA, id, sheet({ attributes: [4] }));
+    await submit(id);
+    await expect(setTraits(ANA, id, MAXED)).rejects.toThrow("over_creation_limits");
+    await setTraits(ANA, id, sheet({ attributes: [3] }));
+  });
+
+  it("cover the choices that give free dots, also after approval", async () => {
+    const id = await createCharacter(ANA, "Nia");
+    const setStory = (story: unknown) => as(ANA, "update characters set story = $1 where id = $2", [story, id]);
+    await setStory(ANCILLA);
+    await setTraits(ANA, id, sheet({ merits: [5, 4], bloodPotency: 2 }));
+    await submit(id);
+    await expect(setStory({ ...ANCILLA, age: "childer" })).rejects.toThrow("over_creation_limits");
+    await setStory({ ...ANCILLA, desire: "Peace" });
+    await as(ST, "select approve_character($1, (select version from characters where id = $1))", [id]);
+    await expect(setStory({ ...ANCILLA, clan: "Brujah" })).rejects.toThrow("dots_locked");
+    await setStory({ ...ANCILLA, desire: "War" });
+  });
+
+  it("do not bind the Storyteller, and leave the player free to edit the rest", async () => {
+    const id = await createCharacter(ANA, "Elder");
+    await submit(id);
+    await setTraits(ST, id, MAXED);
+    await as(ANA, "update characters set name = 'Old one' where id = $1", [id]);
+    await as(ST, "select approve_character($1, (select version from characters where id = $1))", [id]);
+    expect(await as(ANA, "select status from characters")).toEqual([{ status: "approved" }]);
+  });
+
+  it("let an approved character return to its own chronicle only, with the same dots", async () => {
+    const id = await approvedCharacter();
+    await setTraits(ST, id, MAXED);
+    await as(ANA, "select release_character($1)", [id]);
+    await as(BEN, "insert into chronicles (name) values ('Other')");
+    const [other] = await as<{ id: string; code: string }>(
+      BEN,
+      "select chronicle_id as id, code from chronicle_invites",
+    );
+    await as(ANA, "select join_chronicle($1)", [other!.code]);
+    await expect(submit(id, other!.id)).rejects.toThrow("over_creation_limits");
+    await expect(as(ANA, "update characters set approved_in = $1", [other!.id])).rejects.toThrow("permission denied");
+    await submit(id);
   });
 });
 
