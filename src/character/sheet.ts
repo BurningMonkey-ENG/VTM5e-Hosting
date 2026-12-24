@@ -91,7 +91,8 @@ export type CharacterStatus = "draft" | "pending" | "approved";
 /** Most dice one merit or flaw can add or take away. */
 export const MAX_ADVANTAGE_DICE = 5;
 
-const MAX_LIST = 40;
+/** Most entries in a list, such as merits. Longer lists are cut when read. */
+export const MAX_LIST = 40;
 const SHORT_TEXT = 120;
 const LONG_TEXT = 600;
 
