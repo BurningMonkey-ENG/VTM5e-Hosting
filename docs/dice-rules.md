@@ -4,6 +4,19 @@ Each numbered case below is covered by a test with the same id in `src/dice/engi
 
 In every table, **N** is a normal die and **H** is a hunger die, so “N10 H1” means a normal 10 and a hunger 1.
 
+## Dice faces
+
+The app shows symbols instead of numbers, in the style of the physical V5 dice. Hunger dice are red. The icons are our own drawings, not official art.
+
+| Roll | Normal die | Hunger die (red) |
+| --- | --- | --- |
+| 1 | Skull | Skull |
+| 2 to 5 | Blank | Blank |
+| 6 to 9 | Ankh | Ankh |
+| 10 | Ankh crit | Ankh crit with fangs |
+
+In default V5, a 1 on a normal die shows blank, because it has no effect there.
+
 ## Scoring and skulls
 
 Net score = dice showing 6 to 10, plus 2 for each pair of 10s, minus 1 for each skull. A skull is a 1 on any die, normal or hunger. Faces 2 to 5 count as nothing.
