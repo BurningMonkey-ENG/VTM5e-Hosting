@@ -260,7 +260,11 @@ function Dice(props: {
               </div>
             )}
             {die.bonusFrom !== null && <span className="mt-1 block">Bonus</span>}
-            {reroll && <span className="mt-1 block">Rerolled</span>}
+            {reroll && (
+              <span className="mt-1 block">
+                {reroll.from === 1 && roll.ruleset === "homebrew" ? "Rerolled skull" : "Rerolled"}
+              </span>
+            )}
           </li>
         );
       })}
