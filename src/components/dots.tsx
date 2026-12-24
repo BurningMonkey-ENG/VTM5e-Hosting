@@ -6,9 +6,11 @@ export function Dots(props: {
   value: number;
   max?: number;
   min?: number;
+  /** The highest rating that can be picked now. */
+  limit?: number | undefined;
   onChange?: ((value: number) => void) | undefined;
 }) {
-  const { label, value, max = 5, min = 0, onChange } = props;
+  const { label, value, max = 5, min = 0, limit = max, onChange } = props;
   const dot = (filled: boolean) =>
     `block size-4 rounded-full border-2 border-bone ${filled ? "bg-bone" : ""}`;
   if (!onChange) {
@@ -30,7 +32,8 @@ export function Dots(props: {
             type="button"
             aria-label={`${label} ${rating}`}
             aria-pressed={rating <= value}
-            className="grid h-11 w-7 cursor-pointer place-items-center hover:bg-line"
+            disabled={rating > limit && rating > value}
+            className="grid h-11 w-7 cursor-pointer place-items-center hover:bg-line disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
             onClick={() => onChange(Math.max(min, rating === value ? value - 1 : rating))}
           >
             <span className={dot(rating <= value)} />
