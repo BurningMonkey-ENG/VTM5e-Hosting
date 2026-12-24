@@ -1,6 +1,6 @@
-import { DiceRuleError } from "../../../dice/engine";
-import { secureD10 } from "../../../dice/secure-d10";
-import { applyRollRequest, BadRequestError } from "../../../roller/request";
+import { DiceRuleError } from "@/dice/engine";
+import { secureD10 } from "@/dice/secure-d10";
+import { applyRollRequest, BadRequestError } from "@/roller/request";
 
 export async function POST(request: Request): Promise<Response> {
   let body: unknown;

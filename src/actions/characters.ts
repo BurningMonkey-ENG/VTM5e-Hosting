@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { mergeChanges, type Sheet } from "../character/changes";
-import { requireUser } from "../db/auth";
+import { mergeChanges, type Sheet } from "@/character/changes";
+import { requireUser } from "@/db/auth";
 import {
   approveCharacter,
   createCharacter,
@@ -13,8 +13,8 @@ import {
   releaseCharacter,
   saveCharacter,
   submitCharacter,
-} from "../db/characters";
-import { UserError } from "../db/server";
+} from "@/db/characters";
+import { UserError } from "@/db/server";
 import type { FormState } from "./auth";
 import { attempt, field, type Result } from "./result";
 

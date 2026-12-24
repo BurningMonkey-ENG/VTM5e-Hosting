@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 
-import type { CreationArea, CreationCheck } from "../character/creation";
-import { buttonClass, primaryClass } from "./ui";
+import type { CreationArea, CreationCheck } from "@/character/creation";
+import { buttonClass, primaryClass } from "@/components/ui/forms";
 
 /** The steps of character creation, with the limits each one shows. */
 export const CREATION_STEPS = [

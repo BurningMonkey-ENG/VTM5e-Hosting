@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Sheet } from "../character/changes";
+import type { Sheet } from "@/character/changes";
 import {
   parseStory,
   parseTrackers,
@@ -9,7 +9,7 @@ import {
   type Story,
   type Trackers,
   type Traits,
-} from "../character/sheet";
+} from "@/character/sheet";
 import { isId } from "./chronicles";
 import { check, userDb } from "./server";
 

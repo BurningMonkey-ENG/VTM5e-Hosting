@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
-import { joinAction } from "../../../../actions/chronicles";
-import { FormPage } from "../../../../components/form-page";
-import { ActionForm } from "../../../../components/ui";
-import { requireUser } from "../../../../db/auth";
-import { findInvite } from "../../../../db/chronicles";
+import { joinAction } from "@/actions/chronicles";
+import { FormPage } from "@/components/ui/form-page";
+import { ActionForm } from "@/components/ui/forms";
+import { requireUser } from "@/db/auth";
+import { findInvite } from "@/db/chronicles";
 
 export const metadata: Metadata = { title: "Join a chronicle" };
 

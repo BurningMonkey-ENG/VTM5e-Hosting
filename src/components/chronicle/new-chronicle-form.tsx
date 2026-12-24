@@ -1,16 +1,7 @@
 "use client";
 
-import { createCharacterAction } from "../actions/characters";
-import { createChronicleAction } from "../actions/chronicles";
-import { ActionForm, Field } from "./ui";
-
-export function NewCharacterForm() {
-  return (
-    <ActionForm action={createCharacterAction} submit="Create character">
-      {(values) => <Field label="New character" name="name" maxLength={60} defaultValue={values.name} />}
-    </ActionForm>
-  );
-}
+import { createChronicleAction } from "@/actions/chronicles";
+import { ActionForm, Field } from "@/components/ui/forms";
 
 export function NewChronicleForm() {
   return (

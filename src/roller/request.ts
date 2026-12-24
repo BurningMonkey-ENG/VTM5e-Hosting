@@ -8,7 +8,7 @@ import {
   type Die,
   type Roll,
   type Ruleset,
-} from "../dice/engine";
+} from "@/dice/engine";
 
 /** Largest pool one request may roll. A server limit, not a dice rule. */
 export const MAX_POOL = 30;

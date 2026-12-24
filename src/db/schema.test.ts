@@ -2,9 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { checkCreation } from "../character/creation";
-import { AGES, CLAN_DISCIPLINES, DISCIPLINES, GENERATIONS, PREDATOR_TYPES } from "../character/origins";
-import { ALL_ATTRIBUTES, ALL_SKILLS, parseStory, parseTraits, SKILL_BUILDS } from "../character/sheet";
+import { checkCreation } from "@/character/creation";
+import { AGES, CLAN_DISCIPLINES, DISCIPLINES, GENERATIONS, PREDATOR_TYPES } from "@/character/origins";
+import { ALL_ATTRIBUTES, ALL_SKILLS, parseStory, parseTraits, SKILL_BUILDS } from "@/character/sheet";
 
 /** Runs the real migrations in an in-memory Postgres, with stand-ins for what Supabase provides. */
 const SUPABASE = `

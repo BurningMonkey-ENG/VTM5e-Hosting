@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { NewCharacterForm, NewChronicleForm } from "../../../components/new-forms";
-import { StatusBadge } from "../../../components/status-badge";
-import { requireUser } from "../../../db/auth";
-import { listMyCharacters } from "../../../db/characters";
-import { listChronicles } from "../../../db/chronicles";
+import { NewCharacterForm } from "@/components/character/new-character-form";
+import { NewChronicleForm } from "@/components/chronicle/new-chronicle-form";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { requireUser } from "@/db/auth";
+import { listMyCharacters } from "@/db/characters";
+import { listChronicles } from "@/db/chronicles";
 
 export const metadata: Metadata = { title: "My characters" };
 

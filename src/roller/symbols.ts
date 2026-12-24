@@ -1,4 +1,4 @@
-import type { Die, Roll, Ruleset } from "../dice/engine";
+import type { Die, Roll, Ruleset } from "@/dice/engine";
 
 export type FaceSymbol = "blank" | "skull" | "ankh" | "crit" | "fanged-crit";
 

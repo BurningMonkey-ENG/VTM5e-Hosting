@@ -1,6 +1,6 @@
 "use client";
 
-import { healthMax, undamaged, willpowerMax, type Damage, type Trackers, type Traits } from "../character/sheet";
+import { healthMax, undamaged, willpowerMax, type Damage, type Trackers, type Traits } from "@/character/sheet";
 
 /** Health, Willpower, Hunger and Humanity. Every change is saved at once. */
 export function TrackerPanel(props: {

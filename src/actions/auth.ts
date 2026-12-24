@@ -12,8 +12,8 @@ import {
   sendPasswordReset,
   signUp,
   type EmailLink,
-} from "../db/auth";
-import { UserError } from "../db/server";
+} from "@/db/auth";
+import { UserError } from "@/db/server";
 import { attempt, field } from "./result";
 import { safePath } from "./safe-path";
 

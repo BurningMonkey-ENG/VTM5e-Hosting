@@ -6,6 +6,7 @@
 - `src/dice/engine.ts` stays pure: no UI, database or random source inside. Callers pass in a d10; the server uses `secureD10`.
 - Players only ever receive `scoreForPlayer`, never `scoreRoll`, so a hidden difficulty stays hidden.
 - Code that knows about Supabase stays in `src/db`, `src/proxy.ts` and `supabase/`, so the database can be replaced later.
+- New components go in the feature folder they belong to under `src/components`; `ui` is only for shared parts. Folders are listed in `docs/development.md`.
 - Permissions are enforced in `supabase/migrations`, never only in a page. A permission change adds a new migration and a case in `src/db/schema.test.ts`.
 - Never edit a merged migration. Production builds apply each file once.
 - `adminDb` skips the access rules. Check who is asking before using it.
