@@ -381,6 +381,21 @@ describe("creation limits", () => {
     await expect(as(ANA, "update characters set approved_in = $1", [other!.id])).rejects.toThrow("permission denied");
     await submit(id);
   });
+
+  it.each([["clan", "Tremere"], ["generation", "10th"], ["age", "ancilla"], ["predatorType", "Siren"]])(
+    "check a returning character again when its %s changed",
+    async (key, value) => {
+      const id = await approvedCharacter();
+      await setTraits(ST, id, MAXED);
+      await as(ANA, "select release_character($1)", [id]);
+      const setStory = (story: object) => as(ANA, "update characters set story = $2 where id = $1", [id, story]);
+      await setStory({ [key]: value });
+      await expect(submit(id)).rejects.toThrow("over_creation_limits");
+      await setStory({ concept: "Thief" });
+      await submit(id);
+      await expect(setStory({ [key]: value })).rejects.toThrow("over_creation_limits");
+    },
+  );
 });
 
 describe("rolls", () => {
