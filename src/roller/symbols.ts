@@ -35,3 +35,18 @@ export function countFaces({ dice, ruleset }: Pick<Roll, "dice" | "ruleset">): F
     crits: count("crit", "fanged-crit"),
   };
 }
+
+/** Skulls the roll showed before its first Willpower reroll. Null when nothing was rerolled. */
+export function skullsBeforeReroll({ dice, ruleset, willpower }: Roll): number | null {
+  if (willpower.length === 0) return null;
+  const rerolls = willpower.flat();
+  const before = dice.map((die) => rerolls.find((entry) => entry.dieId === die.id)?.from ?? die.face);
+  // A bonus die offered by a rerolled 10 was not there yet, and neither were any that followed from it.
+  const existed = (die: Die): boolean => {
+    const parent = die.bonusFrom === null ? undefined : dice[die.bonusFrom];
+    return !parent || (before[parent.id] === 10 && existed(parent));
+  };
+  return dice.filter(
+    (die) => existed(die) && faceSymbol({ kind: die.kind, face: before[die.id] ?? die.face }, ruleset) === "skull",
+  ).length;
+}
