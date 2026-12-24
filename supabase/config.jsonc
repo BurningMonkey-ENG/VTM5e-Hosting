@@ -1,6 +1,6 @@
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
-  // For `npx supabase start` on your own computer. The live project is set up in its dashboard: see README.md.
+  // For `npx supabase start` on your own computer. The live project is set up in its dashboard: see docs/development.md.
   "project_id": "vtm5e-hosting",
   "db": { "major_version": 17 },
   "auth": {
