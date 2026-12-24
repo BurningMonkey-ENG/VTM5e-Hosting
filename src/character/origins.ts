@@ -65,8 +65,8 @@ export const PREDATOR_TYPES: Record<string, PredatorType> = {
   "Scene Queen": predator(["Dominate", "Potence"], 2, 1, "Fame 1 and Contacts 1, and the flaw Disliked or Prey Exclusion 1. Specialty in Etiquette, Leadership or Streetwise"),
   Siren: predator(["Fortitude", "Presence"], 2, 1, "Beautiful 2, and the flaw Enemy 1. Specialty in Persuasion or Subterfuge"),
 };
-/** Only these clans can take Blood Sorcery from a predator type. */
-const BLOOD_SORCERERS = ["Banu Haqim", "Tremere"];
+/** Predator types that a Ventrue cannot have. */
+const NOT_FOR_VENTRUE = ["Bagger", "Farmer"];
 
 export const AGES = {
   childer: { label: "Childer", xp: 0, extraDots: 0, humanity: 0 },
@@ -102,14 +102,12 @@ export function readOrigin(story: Choices): Origin {
   const type = Object.hasOwn(PREDATOR_TYPES, story.predatorType) ? PREDATOR_TYPES[story.predatorType] : undefined;
   const start = thinBlood ? 0 : generation === null ? 1 : generation >= 14 ? 0 : generation >= 12 ? 1 : 2;
   return {
-    problem: findProblem(story.age, generation, thinBlood),
+    problem: findProblem(story, generation, thinBlood),
     xp: age.xp,
     bloodPotency: start + (type?.bloodPotency ?? 0),
     humanity: 7 + age.humanity + (type?.humanity ?? 0),
     clanDisciplines: Object.hasOwn(CLAN_DISCIPLINES, story.clan) ? CLAN_DISCIPLINES[story.clan]! : [],
-    predatorDisciplines: (type?.disciplines ?? []).filter(
-      (name) => name !== "Blood Sorcery" || BLOOD_SORCERERS.includes(story.clan),
-    ),
+    predatorDisciplines: (type?.disciplines ?? []).filter((name) => canTakeFromPredatorType(name, story)),
     prices: { clan: story.clan === "Caitiff" ? 6 : 5, other: 7 },
     disciplineSpreads: thinBlood ? [[1]] : [[2, 1], [1, 1, 1]],
     // Thin-bloods take up to 3 thin-blood merits, each with a flaw, on top of the usual dots.
@@ -118,7 +116,15 @@ export function readOrigin(story: Choices): Origin {
   };
 }
 
-function findProblem(age: Choices["age"], generation: number | null, thinBlood: boolean): string | null {
+/** Some Disciplines of a predator type are only for some clans. */
+function canTakeFromPredatorType(name: DisciplineName, { clan, predatorType }: Choices): boolean {
+  if (name === "Blood Sorcery") return clan === "Banu Haqim" || clan === "Tremere";
+  if (name === "Oblivion" && predatorType === "Bagger") return clan === "Hecata";
+  return true;
+}
+
+function findProblem({ clan, age, predatorType }: Choices, generation: number | null, thinBlood: boolean): string | null {
+  if (clan === "Ventrue" && NOT_FOR_VENTRUE.includes(predatorType)) return `A Ventrue cannot be a ${predatorType}`;
   if (generation !== null && (generation < 10 || generation > 16)) return "Pick a generation from 10th to 16th";
   if (thinBlood) {
     if (generation !== null && generation < 14) return "Thin-bloods are 14th generation or later";

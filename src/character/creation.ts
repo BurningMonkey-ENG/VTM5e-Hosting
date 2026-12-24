@@ -49,6 +49,8 @@ export function checkCreation(traits: Traits, story: Story): Creation {
   };
   const spent = sum(Object.values(cost));
   const tooMuch = spent > origin.xp;
+  const names = traits.disciplines.map((discipline) => plainName(discipline.name)).filter(Boolean);
+  const repeated = names.find((name, index) => names.indexOf(name) !== index);
   const noClan = origin.clanDisciplines.length === 0 && disciplines > 0;
   const tooPotent = traits.bloodPotency > origin.bloodPotency;
   const paid = (price: number, free: string) =>
@@ -77,7 +79,11 @@ export function checkCreation(traits: Traits, story: Story): Creation {
     {
       area: "Disciplines",
       rule: disciplineRule(story, origin),
-      ...(noClan ? { status: "Pick a clan first", over: true } : paid(cost.disciplines, count(disciplines))),
+      ...(noClan
+        ? { status: "Pick a clan first", over: true }
+        : repeated !== undefined
+          ? { status: "The same Discipline is listed twice", over: true }
+          : paid(cost.disciplines, count(disciplines))),
     },
     {
       area: "Merits and backgrounds",
@@ -116,7 +122,7 @@ function upgradeCost(dots: readonly number[], free: readonly number[], price: nu
 /** Tries every place for the free clan dots and the predator type's dot, and returns the lowest price. */
 function disciplineCost(traits: Traits, origin: Origin): number {
   const isIn = (list: readonly string[], name: string) =>
-    list.some((entry) => entry.toLowerCase() === name.trim().toLowerCase());
+    list.some((entry) => plainName(entry) === plainName(name));
   const entries = traits.disciplines
     .map(({ name, dots }) => ({
       dots,
@@ -159,6 +165,7 @@ function disciplineRule(story: Story, origin: Origin): string {
   return `${clan}${predator}. Raising one costs ${prices}`;
 }
 
+const plainName = (name: string) => name.trim().toLowerCase();
 /** 1 + 2 + … up to `level`. Times the price, it is the XP to buy a trait from nothing. */
 const levelsCost = (level: number) => (level * (level + 1)) / 2;
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
