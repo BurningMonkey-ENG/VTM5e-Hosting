@@ -424,6 +424,33 @@ describe("rolls", () => {
     );
   });
 
+  it("let only the Storyteller set a difficulty, and keep a hidden one from the players", async () => {
+    const roll = await saveRoll(await approvedCharacter());
+    const set = (user: string, difficulty: number | null, hidden: boolean) =>
+      as(user, "select set_roll_difficulty($1, $2, $3)", [roll, difficulty, hidden]);
+    const shown = async () => (await as(ANA, "select difficulty, difficulty_hidden as hidden from rolls"))[0];
+    const secret = (user: string) => as(user, "select difficulty from hidden_difficulties");
+
+    await expect(set(ANA, 3, false)).rejects.toThrow("not_allowed");
+    await expect(set(BEN, 3, false)).rejects.toThrow("not_allowed");
+    await expect(set("anon", 3, false)).rejects.toThrow("permission denied");
+    await expect(set(ST, 21, true)).rejects.toThrow("check constraint");
+
+    await set(ST, 3, true);
+    expect(await shown()).toEqual({ difficulty: null, hidden: true });
+    expect(await secret(ST)).toEqual([{ difficulty: 3 }]);
+    expect(await secret(ANA)).toEqual([]);
+    expect(await secret(BEN)).toEqual([]);
+    await expect(as(ST, "update hidden_difficulties set difficulty = 1")).rejects.toThrow("permission denied");
+
+    await step(roll, 1, false); // The player's dice still go on.
+    await set(ST, 3, false);
+    expect(await shown()).toEqual({ difficulty: 3, hidden: false });
+    expect(await secret(ST)).toEqual([]);
+    await set(ST, null, true);
+    expect(await shown()).toEqual({ difficulty: null, hidden: false });
+  });
+
   it("mark 1 superficial Willpower per reroll and stop when none is left", async () => {
     const character = await approvedCharacter();
     const roll = await saveRoll(character);

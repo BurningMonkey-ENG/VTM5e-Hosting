@@ -111,7 +111,7 @@ export default async function Page({ params }: PageProps<"/chronicles/[id]">) {
         </section>
       </div>
 
-      <RollLog chronicleId={id} initial={rolls} people={people} />
+      <RollLog chronicleId={id} initial={rolls} people={people} storyteller={storyteller} />
     </div>
   );
 }
