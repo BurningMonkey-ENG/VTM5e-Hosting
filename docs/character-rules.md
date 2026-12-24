@@ -67,9 +67,11 @@ Only Banu Haqim and Tremere can take Blood Sorcery this way, and only Hecata can
 
 ## How the limits work
 
-- They apply when a player sends a character for approval, and to dots the player changes while it waits.
+- The player picks one of the three skill builds before setting skills. An older sheet without a build is held to the one that fits it best.
+- The sheet stops dots at what the free dots and starting XP pay for. A rating that is already higher stays until the player lowers it.
+- They also apply when a player sends a character for approval, and to dots the player changes while it waits.
 - A sheet with dots left can be sent. So can one with too few or extra flaws.
-- After approval, only the Storyteller changes clan, generation, age and predator type.
+- After approval, only the Storyteller changes clan, generation, age, predator type and skill build.
 - The Storyteller has no limits.
 - A character that was already approved can return to the same chronicle with the dots it had.
 - The Storyteller checks what the app cannot: specialties, Humanity, the dice a merit adds to rolls, and that predator type dots went to the right merits.
