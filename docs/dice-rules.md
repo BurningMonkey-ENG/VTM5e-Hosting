@@ -87,7 +87,7 @@ After the bonus dice, the player may spend Willpower to reroll 1 to 3 normal dic
 
 Each Willpower spent on a reroll marks 1 superficial Willpower damage on the character's sheet. With no undamaged Willpower left, the player cannot reroll. This applies to rolls from a character sheet, not to the free roller. `Roll.willpower` holds one entry per Willpower spent.
 
-After a reroll, the skull count above the dice also shows, in square brackets, how many skulls the roll had before its first reroll.
+When a skull is rerolled, the count above the dice also shows, in square brackets, every skull the roll has had: the ones on the dice now plus each one rerolled away. A die that was a skull twice counts twice, so the bracket is always what skulls cost the roll.
 
 | Case | Before | Reroll | Net | What it checks |
 | --- | --- | --- | --- | --- |
