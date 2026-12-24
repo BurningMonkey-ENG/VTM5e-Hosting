@@ -155,9 +155,9 @@ describe("Willpower rerolls", () => {
     ]);
   });
 
-  it("W2: a normal skull can be rerolled away", () => {
+  it("W2: a rerolled skull still subtracts 1", () => {
     const roll = spendWillpower(dice("N7 N1"), [1], scripted(4));
-    expect(scoreRoll(roll).net).toBe(1);
+    expect(scoreRoll(roll).net).toBe(0);
   });
 
   it("W3: the new face stands even if worse", () => {
@@ -170,6 +170,16 @@ describe("Willpower rerolls", () => {
     const roll = spendWillpower(start, [1], scripted(10));
     expect(scoreRoll(roll)).toMatchObject({ net: 4, crit: "clean" });
     expect(bonusOffers(roll).map((d) => d.id)).toEqual([1]);
+  });
+
+  it("W8: the new face of a rerolled skull also counts", () => {
+    const roll = spendWillpower(dice("N7 N1"), [1], scripted(8));
+    expect(scoreRoll(roll).net).toBe(1);
+  });
+
+  it("W9: a skull rerolled into another skull subtracts 2", () => {
+    const roll = spendWillpower(dice("N7 N1"), [1], scripted(1));
+    expect(scoreRoll(roll)).toMatchObject({ net: -1, bestial: true });
   });
 
   it.each([
@@ -252,6 +262,12 @@ describe("default V5", () => {
       bestial,
     });
     expect(bonusOffers(roll)).toEqual([]);
+  });
+
+  it("V7: a normal 1 subtracts nothing before or after Willpower", () => {
+    const start = dice("N7 N1", "default");
+    expect(scoreRoll(start).net).toBe(1);
+    expect(scoreRoll(spendWillpower(start, [1], scripted(8))).net).toBe(2);
   });
 });
 

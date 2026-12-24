@@ -150,7 +150,10 @@ export function scoreRoll(roll: Roll, difficulty?: Difficulty | null): Score {
   const count = (test: (die: Die) => boolean) => roll.dice.filter(test).length;
 
   const hits = count((die) => die.face >= 6);
-  const skulls = count((die) => die.face === 1);
+  // A skull keeps its -1 after Willpower rerolls it (W2).
+  const rerolledSkulls =
+    roll.willpower?.filter((reroll) => reroll.from === 1).length ?? 0;
+  const skulls = count((die) => die.face === 1) + rerolledSkulls;
   const normalTens = count((die) => die.face === 10 && die.kind === "normal");
   const hungerTens = count((die) => die.face === 10 && die.kind === "hunger");
   const pairs = Math.floor((normalTens + hungerTens) / 2);
