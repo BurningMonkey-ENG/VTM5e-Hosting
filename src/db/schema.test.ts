@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { checkCreation } from "../character/creation";
 import { AGES, CLAN_DISCIPLINES, DISCIPLINES, GENERATIONS, PREDATOR_TYPES } from "../character/origins";
-import { ALL_ATTRIBUTES, ALL_SKILLS, parseStory, parseTraits } from "../character/sheet";
+import { ALL_ATTRIBUTES, ALL_SKILLS, parseStory, parseTraits, SKILL_BUILDS } from "../character/sheet";
 
 /** Runs the real migrations in an in-memory Postgres, with stand-ins for what Supabase provides. */
 const SUPABASE = `
@@ -223,6 +223,10 @@ describe("creation limits", () => {
     ["Jack of all trades", sheet({ skills: [3, ...repeat(8, 2), ...repeat(10, 1)] }), {}, true],
     ["Balanced", sheet({ skills: [...repeat(3, 3), ...repeat(5, 2), ...repeat(7, 1)] }), {}, true],
     ["Specialist", sheet({ skills: [4, 3, 3, 3, 2, 2, 2, 1, 1, 1] }), {}, true],
+    ["Specialist skills with the Specialist build", sheet({ skills: [4, 3, 3, 3, 2, 2, 2, 1, 1, 1] }), { skillBuild: "specialist" }, true],
+    ["Specialist skills with the Balanced build", sheet({ skills: [4, 3, 3, 3, 2, 2, 2, 1, 1, 1] }), { skillBuild: "balanced" }, false],
+    ["Balanced skills with the Jack of all trades build", sheet({ skills: [...repeat(3, 3), ...repeat(5, 2), ...repeat(7, 1)] }), { skillBuild: "jack" }, false],
+    ["an unknown skill build", sheet({ skills: [4, 3, 3, 3] }), { skillBuild: "all" }, true],
     ["Balanced with one skill too many", sheet({ skills: [...repeat(3, 3), ...repeat(5, 2), ...repeat(8, 1)] }), {}, false],
     ["Specialist mixed with Jack of all trades", sheet({ skills: [4, ...repeat(10, 1)] }), {}, false],
     ["Disciplines 2 and 1", sheet({ disciplines: [["Auspex", 2], ["dominate ", 1]] }), TREMERE, true],
@@ -326,6 +330,7 @@ describe("creation limits", () => {
           predatorType: pick(Object.keys(PREDATOR_TYPES)),
           generation: pick(GENERATIONS),
           age: pick(Object.keys(AGES)),
+          skillBuild: pick([...SKILL_BUILDS, ""]),
         },
       );
     }
