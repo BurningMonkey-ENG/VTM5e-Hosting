@@ -3,9 +3,9 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { watchRolls } from "../db/live-rolls";
-import { scoreForPlayer } from "../dice/engine";
-import { mergeRoll, type SavedRoll } from "../roller/saved-roll";
+import { mergeRoll, scoreSaved, type SavedRoll } from "../roller/saved-roll";
 import { DieIcon, dieName } from "./die-icon";
+import { DifficultyForm } from "./difficulty-form";
 import { outcomeText } from "./roll-view";
 
 /** The table's rolls, newest first. New ones appear without a reload. */
@@ -13,10 +13,12 @@ export function RollLog(props: {
   chronicleId: string;
   initial: readonly SavedRoll[];
   people: readonly { id: string; username: string }[];
+  storyteller: boolean;
 }) {
-  const { chronicleId, initial, people } = props;
+  const { chronicleId, initial, people, storyteller } = props;
   const [log, setLog] = useState<readonly SavedRoll[]>(initial);
-  useEffect(() => watchRolls(chronicleId, (roll) => setLog((current) => mergeRoll(current, roll))), [chronicleId]);
+  const update = (roll: SavedRoll) => setLog((current) => mergeRoll(current, roll));
+  useEffect(() => watchRolls(chronicleId, update), [chronicleId]);
 
   return (
     <section className="grid content-start gap-2">
@@ -28,6 +30,7 @@ export function RollLog(props: {
             key={entry.id}
             entry={entry}
             roller={people.find((person) => person.id === entry.rollerId)?.username ?? "Former player"}
+            onDifficulty={storyteller ? update : undefined}
           />
         ))}
       </ol>
@@ -35,9 +38,15 @@ export function RollLog(props: {
   );
 }
 
-function LogEntry({ entry, roller }: { entry: SavedRoll; roller: string }) {
-  const { roll, pool, difficulty } = entry;
-  const score = scoreForPlayer(roll, difficulty === null ? null : { value: difficulty, hidden: false });
+function LogEntry(props: {
+  entry: SavedRoll;
+  roller: string;
+  /** Given to the Storyteller, who may change the difficulty. */
+  onDifficulty?: ((roll: SavedRoll) => void) | undefined;
+}) {
+  const { entry, roller, onDifficulty } = props;
+  const { roll, pool, difficulty, difficultyHidden } = entry;
+  const score = scoreSaved(entry);
   const { headline, detail } = outcomeText(score);
   const red = score.bestial || score.crit === "messy";
   return (
@@ -47,7 +56,7 @@ function LogEntry({ entry, roller }: { entry: SavedRoll; roller: string }) {
           <p className="text-xl font-bold break-words">{entry.characterName}</p>
           <p className="text-ash">
             {pool.parts.map((part) => `${part.label} ${String(part.dots).replace("-", "−")}`).join(" + ")}
-            {difficulty !== null && `, difficulty ${difficulty}`}
+            {difficulty !== null && `, difficulty ${difficulty}${difficultyHidden ? " (hidden from players)" : ""}`}
           </p>
         </div>
         <p className={`shrink-0 px-3 py-1 text-right font-bold ${red ? "bg-blood" : "bg-panel"}`}>
@@ -66,6 +75,7 @@ function LogEntry({ entry, roller }: { entry: SavedRoll; roller: string }) {
         {roller}, <LocalTime iso={entry.createdAt} />
         {roll.willpower.length > 0 && `, Willpower spent: ${roll.willpower.length}`}
       </p>
+      {onDifficulty && <DifficultyForm roll={entry} onSaved={onDifficulty} />}
     </li>
   );
 }
