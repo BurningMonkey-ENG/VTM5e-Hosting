@@ -30,8 +30,8 @@ export interface Reroll {
 export interface Roll {
   readonly ruleset: Ruleset;
   readonly dice: readonly Die[];
-  /** The Willpower reroll, or null while Willpower has not been spent. */
-  readonly willpower: readonly Reroll[] | null;
+  /** One entry per Willpower spent, in order, holding the dice it rerolled. */
+  readonly willpower: readonly (readonly Reroll[])[];
 }
 
 export interface Difficulty {
@@ -79,7 +79,7 @@ export function rollPool(
     bonusFrom: null,
     bonusRolled: false,
   }));
-  return { ruleset, dice, willpower: null };
+  return { ruleset, dice, willpower: [] };
 }
 
 /** Dice whose 10 still offers a bonus die. Declining means leaving it unrolled. */
@@ -104,13 +104,22 @@ export function rollBonusDie(roll: Roll, dieId: number, d10: D10): Roll {
   return { ...roll, dice: [...dice, bonus] };
 }
 
+/** Homebrew has no limit on Willpower per roll; default V5 allows one (E1). */
+export function canSpendWillpower(roll: Roll): boolean {
+  return (
+    (roll.ruleset === "homebrew" || roll.willpower.length === 0) &&
+    roll.dice.some((die) => die.kind === "normal")
+  );
+}
+
+/** Spends one Willpower to reroll 1 to 3 normal dice, rerolled ones included (E8). */
 export function spendWillpower(
   roll: Roll,
   dieIds: readonly number[],
   d10: D10,
 ): Roll {
-  if (roll.willpower) {
-    throw new DiceRuleError("Willpower was already spent on this roll"); // E1
+  if (roll.ruleset === "default" && roll.willpower.length > 0) {
+    throw new DiceRuleError("Default V5 allows one Willpower per roll"); // E1
   }
   const chosen = new Set(dieIds);
   if (chosen.size !== dieIds.length) {
@@ -135,7 +144,7 @@ export function spendWillpower(
     // A bonus die already rolled from the old face stays (E2). A new 10 makes a new offer.
     return { ...die, face, bonusRolled: false };
   });
-  return { ...roll, dice, willpower: rerolls };
+  return { ...roll, dice, willpower: [...roll.willpower, rerolls] };
 }
 
 /** Full score, as the Storyteller sees it. */
@@ -151,8 +160,9 @@ export function scoreRoll(roll: Roll, difficulty?: Difficulty | null): Score {
 
   const hits = count((die) => die.face >= 6);
   // A skull keeps its -1 after Willpower rerolls it (W2).
-  const rerolledSkulls =
-    roll.willpower?.filter((reroll) => reroll.from === 1).length ?? 0;
+  const rerolledSkulls = roll.willpower
+    .flat()
+    .filter((reroll) => reroll.from === 1).length;
   const skulls = count((die) => die.face === 1) + rerolledSkulls;
   const normalTens = count((die) => die.face === 10 && die.kind === "normal");
   const hungerTens = count((die) => die.face === 10 && die.kind === "hunger");
