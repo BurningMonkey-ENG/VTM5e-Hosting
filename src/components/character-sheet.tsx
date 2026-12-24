@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { saveSheetAction } from "../actions/characters";
+import type { Sheet } from "../character/changes";
 import { savedXp } from "../character/creation";
 import { AGES, DISCIPLINES, readOrigin } from "../character/origins";
 import type { PoolChoice } from "../character/pool";
@@ -12,7 +13,7 @@ import {
   diceText,
   GROUPS,
   MAX_ADVANTAGE_DICE,
-  parseTrackers,
+  MAX_LIST,
   SKILLS,
   traitName,
   type Advantage,
@@ -28,6 +29,7 @@ import { OriginFields } from "./origin-fields";
 import { SheetRoller } from "./sheet-roller";
 import { TrackerPanel } from "./trackers";
 import { buttonClass, ErrorNote, inputClass, primaryClass } from "./ui";
+import { useUnsavedWarning } from "./use-unsaved-warning";
 
 type Draft = Pick<Character, "name" | "traits" | "story">;
 
@@ -38,8 +40,9 @@ export function CharacterSheet(props: {
   initialRoll: SavedRoll | null;
 }) {
   const { character, dotsLocked, userId, initialRoll } = props;
-  const [saved, setSaved] = useState<Draft>(character);
-  const [draft, setDraft] = useState<Draft>(character);
+  // One state for both, so a save can tell whether anything was typed since.
+  const [{ saved, draft }, setSheet] = useState<{ saved: Draft; draft: Draft }>({ saved: character, draft: character });
+  const setDraft = (next: Draft) => setSheet((sheet) => ({ ...sheet, draft: next }));
   const [trackers, setTrackers] = useState(character.trackers);
   const [editing, setEditing] = useState(character.status === "draft");
   const [saving, setSaving] = useState(false);
@@ -51,57 +54,59 @@ export function CharacterSheet(props: {
     modifier: 0,
   });
 
-  // Saves run one after another, each on top of the version the one before it made.
-  const version = useRef(character.version);
+  const dirty = draft !== saved;
+  useUnsavedWarning(dirty);
+
+  // Saves run one after another. Trackers show at once, and go back to the last saved ones when a save fails.
   const queue = useRef<Promise<boolean>>(Promise.resolve(true));
-  function save(changes: Partial<Draft> & { trackers?: Trackers }): Promise<boolean> {
-    queue.current = queue.current.then(async (healthy) => {
-      if (!healthy) return false;
+  const waiting = useRef(0);
+  const savedTrackers = useRef(character.trackers);
+  function save(base: Partial<Sheet>, edited: Partial<Sheet>, onSaved: (sheet: Sheet) => void): Promise<boolean> {
+    waiting.current += 1;
+    queue.current = queue.current.then(async () => {
+      let ok = false;
       try {
-        const result = await saveSheetAction(character.id, version.current, changes);
+        const result = await saveSheetAction(character.id, base, edited);
+        ok = result.ok;
+        setError(result.ok ? null : result.error);
         if (result.ok) {
-          version.current = result.value;
-          setError(null);
-          return true;
+          savedTrackers.current = result.value.trackers;
+          onSaved(result.value);
         }
-        setError(result.error);
-        // A refused name can be fixed and saved again. A changed sheet cannot, until a reload.
-        return !result.error.includes("Reload");
       } catch {
-        setError("The change was not saved. Check your connection and reload the page.");
-        return false;
+        setError("The change was not saved. Check your connection and try again.");
       }
+      waiting.current -= 1;
+      if (waiting.current === 0) setTrackers(savedTrackers.current); // Later clicks are still on their way otherwise.
+      return ok;
     });
     return queue.current;
   }
 
-  const dirty = draft !== saved;
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  /** Shows a saved sheet. `typed` is the draft it came from, and anything typed after that stays. */
+  function showSaved({ name, traits, story }: Sheet, typed?: Draft) {
+    const fresh = { name, traits, story };
+    setSheet((sheet) => {
+      if (sheet.draft === sheet.saved || sheet.draft === typed) return { saved: fresh, draft: fresh };
+      return typed ? { ...sheet, saved: fresh } : sheet;
+    });
+    // Ticked merits are remembered by position, and these may have moved.
+    if (JSON.stringify(traits.advantages) !== JSON.stringify(saved.traits.advantages)) {
+      setChoice((current) => ({ ...current, advantages: [] }));
+    }
+  }
+
+  function saveTrackers(next: Trackers) {
+    setTrackers(next);
+    void save({ trackers }, { trackers: next }, (sheet) => showSaved(sheet));
+  }
 
   async function saveDraft() {
-    const next = draft;
-    // Lower Stamina or Resolve can leave less room for damage.
-    const fitted = parseTrackers(trackers, next.traits);
+    const { name, traits, story } = draft;
     setSaving(true);
-    const before = version.current;
-    const healthy = await save({
-      name: next.name,
-      story: next.story,
-      ...(dotsLocked ? {} : { traits: next.traits, trackers: fitted }),
-    });
+    const ok = await save(saved, dotsLocked ? { name, story } : { name, story, traits }, (sheet) => showSaved(sheet, draft));
     setSaving(false);
-    if (!healthy || version.current === before) return;
-    setSaved(next);
-    if (!dotsLocked) {
-      setTrackers(fitted);
-      setChoice((current) => ({ ...current, advantages: [] })); // Their positions may have moved.
-    }
-    setEditing(false);
+    if (ok) setEditing(false);
   }
 
   const { traits, story } = draft;
@@ -187,10 +192,7 @@ export function CharacterSheet(props: {
         <TrackerPanel
           traits={saved.traits}
           trackers={trackers}
-          onChange={(next) => {
-            setTrackers(next);
-            void save({ trackers: next });
-          }}
+          onChange={saveTrackers}
         />
 
         <section className="grid gap-4">
@@ -307,6 +309,7 @@ export function CharacterSheet(props: {
               <button
                 type="button"
                 className={buttonClass}
+                disabled={traits.disciplines.length >= MAX_LIST}
                 onClick={() => setTraits({ disciplines: [...traits.disciplines, { name: "", dots: 1, powers: "" }] })}
               >
                 Add discipline
@@ -391,6 +394,7 @@ export function CharacterSheet(props: {
               <button
                 type="button"
                 className={buttonClass}
+                disabled={traits.advantages.length >= MAX_LIST}
                 onClick={() => setTraits({ advantages: [...traits.advantages, { name: "", kind: "merit", dots: 1, dice: 0, when: "" }] })}
               >
                 Add merit, background or flaw
@@ -445,6 +449,7 @@ export function CharacterSheet(props: {
             <button
               type="button"
               className={`${buttonClass} justify-self-start`}
+              disabled={story.convictions.length >= MAX_LIST}
               onClick={() => setStory({ convictions: [...story.convictions, { conviction: "", touchstone: "" }] })}
             >
               Add conviction
@@ -464,9 +469,9 @@ export function CharacterSheet(props: {
           userId={userId}
           disabled={editing}
           // Hunger must be saved before the server reads it for the roll.
-          settled={() => queue.current}
+          settled={async () => waiting.current === 0 || queue.current}
           onStep={(result) => {
-            version.current = result.characterVersion;
+            savedTrackers.current = result.trackers;
             setTrackers(result.trackers);
           }}
         />

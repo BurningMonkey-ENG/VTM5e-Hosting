@@ -37,3 +37,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The roller explains the rerolled skull penalty when you spend Willpower.
 - Homebrew: Willpower can be spent more than once on the same roll. Default V5 still allows one.
 - Rows of dice stop at 8, down from 12, because rolls rarely reach 10 dice.
+
+### Fixed
+
+- A login link could send people to another website after they logged in.
+- Leaving a sheet, sending it for approval or approving it asks first when there are unsaved changes.
+- The player and the Storyteller can change different parts of the same sheet at the same time. Before, one of them had to reload, and a Hunger click just after approval was lost.
+- Sign-up says when the password is too long or the email already has an account.
+- Lists on a sheet stop at 40 entries. Before, extra ones seemed to save and then disappeared.

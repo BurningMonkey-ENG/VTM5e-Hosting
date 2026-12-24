@@ -82,6 +82,9 @@ function authError(error: { code?: string | undefined; message: string }): Error
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
       return new UserError("Too many tries. Wait a few minutes and try again.");
+    case "user_already_exists":
+    case "email_exists":
+      return new UserError("That email already has an account. Log in, or reset your password.");
     case "email_address_invalid":
     case "email_address_not_authorized":
       return new UserError("We can't send email to that address.");
