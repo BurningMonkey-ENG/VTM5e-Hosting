@@ -6,4 +6,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Web dice roller with symbol dice, bonus dice, Willpower rerolls, an optional difficulty and both rulesets. Dice are rolled on the server.
 - Dice engine for the homebrew and default V5 rules, with a case-by-case specification and tests.
