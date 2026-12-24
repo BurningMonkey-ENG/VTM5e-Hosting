@@ -4,6 +4,10 @@
 - If a dice case is not in `docs/dice-rules.md`, ask the user. Do not pick a rule silently.
 - `src/dice/engine.ts` stays pure: no UI, database or random source inside. Callers pass in a d10; the server uses `secureD10`.
 - Players only ever receive `scoreForPlayer`, never `scoreRoll`, so a hidden difficulty stays hidden.
+- Code that knows about Supabase stays in `src/db`, `src/proxy.ts` and `supabase/`, so the database can be replaced later.
+- Permissions are enforced in `supabase/migrations`, never only in a page. A permission change adds a new migration and a case in `src/db/schema.test.ts`.
+- Never edit a merged migration. Production builds apply each file once.
+- `adminDb` skips the access rules. Check who is asking before using it.
 - Before pushing, run `npm run typecheck` and `npm test`.
 - Update `CHANGELOG.md` in every pull request.
 - The repository is public: never commit secrets, real player data or rulebook text.

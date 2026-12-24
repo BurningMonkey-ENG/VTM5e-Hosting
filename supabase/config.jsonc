@@ -1,0 +1,23 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // For `npx supabase start` on your own computer. The live project is set up in its dashboard: see docs/development.md.
+  "project_id": "vtm5e-hosting",
+  "db": { "major_version": 17 },
+  "auth": {
+    "site_url": "http://localhost:3000",
+    "minimum_password_length": 8,
+    "email": {
+      "enable_confirmations": true,
+      "template": {
+        "confirmation": {
+          "subject": "Verify your email",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Reset your password",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      }
+    }
+  }
+}

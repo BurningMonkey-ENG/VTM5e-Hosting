@@ -59,7 +59,7 @@ export function applyRollRequest(body: unknown, d10: D10): Roll {
 }
 
 /** Rolls each bonus die on offer once. A new 10 offers another die, which is left to the player. */
-function rollAllBonusDice(roll: Roll, d10: D10): Roll {
+export function rollAllBonusDice(roll: Roll, d10: D10): Roll {
   const offers = bonusOffers(roll);
   if (offers.length === 0) throw new DiceRuleError("This roll offers no bonus dice");
   return offers.reduce((current, die) => rollBonusDie(current, die.id, d10), roll);
