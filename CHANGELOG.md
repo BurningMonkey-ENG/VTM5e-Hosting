@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A button that rolls all the bonus dice on offer at once.
 - A count of successes, fails, skulls and crits above the dice.
 - The official Dark Pack logo, next to the legal notice.
 - Web dice roller with symbol dice, bonus dice, Willpower rerolls, an optional difficulty and both rulesets. Dice are rolled on the server.
