@@ -50,7 +50,7 @@ body {
 
 @media (width < 80rem) {
   .dice-rows:has(> :nth-child(11)) {
-    max-height: 10.75rem;
+    max-height: 10rem;
     @apply numbered-rows;
   }
 

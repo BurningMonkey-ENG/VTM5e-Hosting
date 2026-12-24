@@ -2,7 +2,7 @@ import { describe, expect, it, test } from "vitest";
 
 import { DiceRuleError, type D10, type Roll } from "../dice/engine";
 import { applyRollRequest, BadRequestError, MAX_POOL } from "./request";
-import { faceSymbol } from "./symbols";
+import { countFaces, faceSymbol } from "./symbols";
 
 const always = (face: number): D10 => () => face;
 
@@ -88,5 +88,20 @@ describe("die faces", () => {
   it("shows a normal 1 as blank in default V5, but keeps the hunger skull", () => {
     expect(faceSymbol({ kind: "normal", face: 1 }, "default")).toBe("blank");
     expect(faceSymbol({ kind: "hunger", face: 1 }, "default")).toBe("skull");
+  });
+
+  it.each([
+    ["homebrew", { successes: 2, fails: 1, skulls: 2, crits: 2 }],
+    ["default", { successes: 2, fails: 2, skulls: 1, crits: 2 }],
+  ] as const)("counts each die once in %s", (ruleset, expected) => {
+    const faces = [10, 1, 7, 10, 6, 3, 1];
+    const dice = faces.map((face, id) => ({
+      id,
+      kind: id < 2 ? ("hunger" as const) : ("normal" as const),
+      face,
+      bonusFrom: null,
+      bonusRolled: false,
+    }));
+    expect(countFaces({ dice, ruleset })).toEqual(expected);
   });
 });
