@@ -76,7 +76,6 @@ export type RollStep =
 export interface StepResult {
   roll: SavedRoll;
   /** The sheet after the step, because Willpower marks damage on it. */
-  characterVersion: number;
   trackers: Trackers;
 }
 
@@ -106,10 +105,9 @@ export async function addToRoll(
       p_roll: roll,
       p_spend_willpower: step.kind === "willpower",
     }),
-  ) as { rollVersion: number; characterVersion: number; trackers: unknown };
+  ) as { rollVersion: number; trackers: unknown };
   return {
     roll: savedRoll({ ...saved, roll, version: result.rollVersion }),
-    characterVersion: result.characterVersion,
     trackers: parseTrackers(result.trackers, character.traits),
   };
 }

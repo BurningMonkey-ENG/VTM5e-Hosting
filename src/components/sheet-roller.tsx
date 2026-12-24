@@ -40,7 +40,7 @@ export function SheetRoller(props: {
     setError(null);
     try {
       if (!(await settled())) {
-        setError("The sheet has a change that was not saved. Reload the page first.");
+        setError("Your last change to the sheet was not saved. Check the sheet, then roll again.");
         return;
       }
       const result = await work();
