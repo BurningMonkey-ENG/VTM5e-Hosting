@@ -1,5 +1,5 @@
-import { DiceRuleError } from "../dice/engine";
-import { MAX_POOL } from "../roller/request";
+import { DiceRuleError } from "@/dice/engine";
+import { MAX_POOL } from "@/roller/request";
 import { ALL_ATTRIBUTES, ALL_SKILLS, traitName, type AdvantageKind, type Attribute, type Skill, type Traits } from "./sheet";
 
 /** What the player picked. The dots always come from the saved sheet, never from the browser. */

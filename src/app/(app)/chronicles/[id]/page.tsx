@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { removeMemberAction, resetInviteAction } from "../../../../actions/chronicles";
-import { InviteLink } from "../../../../components/invite-link";
-import { RollLog } from "../../../../components/roll-log";
-import { StatusBadge } from "../../../../components/status-badge";
-import { ActionForm } from "../../../../components/ui";
-import { requireUser } from "../../../../db/auth";
-import { getChronicle, listTableCharacters } from "../../../../db/chronicles";
-import { listRolls } from "../../../../db/rolls";
+import { removeMemberAction, resetInviteAction } from "@/actions/chronicles";
+import { InviteLink } from "@/components/chronicle/invite-link";
+import { RollLog } from "@/components/chronicle/roll-log";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { ActionForm } from "@/components/ui/forms";
+import { requireUser } from "@/db/auth";
+import { getChronicle, listTableCharacters } from "@/db/chronicles";
+import { listRolls } from "@/db/rolls";
 
 export const metadata: Metadata = { title: "Chronicle" };
 

@@ -1,5 +1,5 @@
-import type { Pool } from "../character/pool";
-import { scoreForPlayer, scoreRoll, type PlayerScore, type Roll } from "../dice/engine";
+import type { Pool } from "@/character/pool";
+import { scoreForPlayer, scoreRoll, type PlayerScore, type Roll } from "@/dice/engine";
 
 /** A roll in a chronicle's log. Everyone at the table may see all of it, except a hidden difficulty. */
 export interface SavedRoll {

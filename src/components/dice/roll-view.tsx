@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-import { bonusOffers, canSpendWillpower, type PlayerScore, type Roll } from "../dice/engine";
-import { countFaces, totalSkulls } from "../roller/symbols";
+import { bonusOffers, canSpendWillpower, type PlayerScore, type Roll } from "@/dice/engine";
+import { countFaces, totalSkulls } from "@/roller/symbols";
 import { dieName, DieIcon } from "./die-icon";
 
 export const MAX_REROLLS = 3;

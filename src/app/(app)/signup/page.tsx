@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { SignUpForm } from "../../../components/auth-forms";
-import { queryValue } from "../../../components/form-page";
-import { Welcome } from "../../../components/welcome";
+import { SignUpForm } from "@/components/auth/auth-forms";
+import { queryValue } from "@/components/ui/form-page";
+import { Welcome } from "@/components/auth/welcome";
 
 export const metadata: Metadata = { title: "Create account" };
 

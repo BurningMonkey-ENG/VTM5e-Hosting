@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { buttonClass, inputClass } from "./ui";
+import { buttonClass, inputClass } from "@/components/ui/forms";
 
 export function InviteLink({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);

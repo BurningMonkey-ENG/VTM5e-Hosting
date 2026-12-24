@@ -2,7 +2,7 @@
 
 import { useActionState, useId, type ReactNode } from "react";
 
-import type { FormState } from "../actions/auth";
+import type { FormState } from "@/actions/auth";
 
 export const buttonClass =
   "inline-flex min-h-11 cursor-pointer items-center justify-center border-2 border-bone px-4 font-bold hover:bg-panel disabled:cursor-default disabled:opacity-40";

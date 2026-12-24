@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Credits } from "../../components/credits";
-import { Roller } from "../../components/roller";
-import { currentUser } from "../../db/auth";
+import { Credits } from "@/components/ui/credits";
+import { Roller } from "@/components/dice/roller";
+import { currentUser } from "@/db/auth";
 
 export const metadata: Metadata = { title: "Dice roller" };
 

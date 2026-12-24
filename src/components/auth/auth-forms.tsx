@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 
-import { confirmAction, forgotAction, logInAction, resetAction, signUpAction } from "../actions/auth";
-import { ActionForm, Field } from "./ui";
+import { confirmAction, forgotAction, logInAction, resetAction, signUpAction } from "@/actions/auth";
+import { ActionForm, Field } from "@/components/ui/forms";
 
 export function SignUpForm({ next }: { next: string }) {
   return (

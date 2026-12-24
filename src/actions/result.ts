@@ -1,7 +1,7 @@
 import "server-only";
 
-import { UserError } from "../db/server";
-import { DiceRuleError } from "../dice/engine";
+import { UserError } from "@/db/server";
+import { DiceRuleError } from "@/dice/engine";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 

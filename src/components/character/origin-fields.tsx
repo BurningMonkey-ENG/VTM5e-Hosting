@@ -1,6 +1,6 @@
-import { AGES, GENERATIONS, PREDATOR_TYPES, type Age } from "../character/origins";
-import { CLANS, type Story } from "../character/sheet";
-import { inputClass } from "./ui";
+import { AGES, GENERATIONS, PREDATOR_TYPES, type Age } from "@/character/origins";
+import { CLANS, type Story } from "@/character/sheet";
+import { inputClass } from "@/components/ui/forms";
 
 /** The choices that decide a character's free dots, Blood Potency and starting XP. */
 export function OriginFields({ story, onChange }: { story: Story; onChange: (change: Partial<Story>) => void }) {

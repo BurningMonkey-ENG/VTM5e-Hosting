@@ -2,11 +2,11 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { watchRolls } from "../db/live-rolls";
-import { mergeRoll, scoreSaved, type SavedRoll } from "../roller/saved-roll";
-import { DieIcon, dieName } from "./die-icon";
+import { watchRolls } from "@/db/live-rolls";
+import { mergeRoll, scoreSaved, type SavedRoll } from "@/roller/saved-roll";
+import { DieIcon, dieName } from "@/components/dice/die-icon";
+import { outcomeText } from "@/components/dice/roll-view";
 import { DifficultyForm } from "./difficulty-form";
-import { outcomeText } from "./roll-view";
 
 /** The table's rolls, newest first. New ones appear without a reload. */
 export function RollLog(props: {

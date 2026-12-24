@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { logOutAction } from "../../actions/auth";
-import { Credits } from "../../components/credits";
-import { currentUser } from "../../db/auth";
+import { logOutAction } from "@/actions/auth";
+import { Credits } from "@/components/ui/credits";
+import { currentUser } from "@/db/auth";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await currentUser();

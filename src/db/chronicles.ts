@@ -1,7 +1,7 @@
 import "server-only";
 
-import type { CharacterStatus } from "../character/sheet";
-import type { Ruleset } from "../dice/engine";
+import type { CharacterStatus } from "@/character/sheet";
+import type { Ruleset } from "@/dice/engine";
 import { check, userDb } from "./server";
 
 export interface ChronicleSummary {

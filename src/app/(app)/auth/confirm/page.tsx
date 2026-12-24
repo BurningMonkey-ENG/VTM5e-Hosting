@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { ConfirmForm } from "../../../../components/auth-forms";
-import { FormPage, queryValue } from "../../../../components/form-page";
+import { ConfirmForm } from "@/components/auth/auth-forms";
+import { FormPage, queryValue } from "@/components/ui/form-page";
 
 export const metadata: Metadata = { title: "Confirm", referrer: "no-referrer" };
 
