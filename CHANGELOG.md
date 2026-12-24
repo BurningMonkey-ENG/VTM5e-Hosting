@@ -24,7 +24,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- On wide screens the dice use the full width, up to 12 in a row, and the character sheet page is wider.
+- On wide screens up to 8 dice sit in a row, and the character sheet page is wider.
 - The credits say only once that the app is not official.
 - The README introduces the live app. Steps for developers moved to `docs/development.md`.
 - Dice are drawn as a sharper D10, with the ankh and skull centred by eye on the front face. A crit gives that face a white edge, with stars on a normal die and curved fangs on a hunger die.
