@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-The app starts at `http://localhost:3000`. The free roller works without a database. For accounts and sheets, install Docker and run a local Supabase:
+The app starts at `http://localhost:3000`. The free roller, at `/roller`, works without a database. For accounts and sheets, install Docker and run a local Supabase:
 
 ```sh
 npx supabase start
