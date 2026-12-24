@@ -11,6 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Creation limits: players can only send a character for approval within the V5 starting dots, or with 1 dot in each of three Disciplines. A small window next to each part of the sheet counts what is left there. The rules are in `docs/character-rules.md`.
 - Clan, generation, age and predator type decide a new character's Blood Potency, free dots and starting XP. The XP can be spent on dots, Blood Potency included, or saved.
 - Type a number over the dice pool, Hunger, difficulty or modifier, as well as using the plus and minus buttons.
+- The Storyteller can set, change or remove the difficulty of a roll in the chronicle's log, and hide it from the players until they choose to reveal it.
 - Each roll from a sheet lists what made up its pool: attribute, skill, merits, backgrounds, flaws and modifier.
 - Each merit, background and flaw on a sheet has its own effect on rolls, from −5 to +5 dice, and a note on when it applies. Merits on older sheets keep adding their dots until changed.
 - Accounts with a username, password and verified email, and password reset by email.
@@ -48,3 +49,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The player and the Storyteller can change different parts of the same sheet at the same time. Before, one of them had to reload, and a Hunger click just after approval was lost.
 - Sign-up says when the password is too long or the email already has an account.
 - Lists on a sheet stop at 40 entries. Before, extra ones seemed to save and then disappeared.
+- An approved character taken back to draft is checked against the creation limits again if its clan, generation, age or predator type changed.

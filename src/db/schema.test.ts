@@ -396,6 +396,21 @@ describe("creation limits", () => {
     await expect(as(ANA, "update characters set approved_in = $1", [other!.id])).rejects.toThrow("permission denied");
     await submit(id);
   });
+
+  it.each([["clan", "Tremere"], ["generation", "10th"], ["age", "ancilla"], ["predatorType", "Siren"]])(
+    "check a returning character again when its %s changed",
+    async (key, value) => {
+      const id = await approvedCharacter();
+      await setTraits(ST, id, MAXED);
+      await as(ANA, "select release_character($1)", [id]);
+      const setStory = (story: object) => as(ANA, "update characters set story = $2 where id = $1", [id, story]);
+      await setStory({ [key]: value });
+      await expect(submit(id)).rejects.toThrow("over_creation_limits");
+      await setStory({ concept: "Thief" });
+      await submit(id);
+      await expect(setStory({ [key]: value })).rejects.toThrow("over_creation_limits");
+    },
+  );
 });
 
 describe("rolls", () => {
@@ -422,6 +437,33 @@ describe("rolls", () => {
     await expect(as(ANA, "select save_roll_step(gen_random_uuid(), $1, 1, '{}', false)", [ANA])).rejects.toThrow(
       "permission denied",
     );
+  });
+
+  it("let only the Storyteller set a difficulty, and keep a hidden one from the players", async () => {
+    const roll = await saveRoll(await approvedCharacter());
+    const set = (user: string, difficulty: number | null, hidden: boolean) =>
+      as(user, "select set_roll_difficulty($1, $2, $3)", [roll, difficulty, hidden]);
+    const shown = async () => (await as(ANA, "select difficulty, difficulty_hidden as hidden from rolls"))[0];
+    const secret = (user: string) => as(user, "select difficulty from hidden_difficulties");
+
+    await expect(set(ANA, 3, false)).rejects.toThrow("not_allowed");
+    await expect(set(BEN, 3, false)).rejects.toThrow("not_allowed");
+    await expect(set("anon", 3, false)).rejects.toThrow("permission denied");
+    await expect(set(ST, 21, true)).rejects.toThrow("check constraint");
+
+    await set(ST, 3, true);
+    expect(await shown()).toEqual({ difficulty: null, hidden: true });
+    expect(await secret(ST)).toEqual([{ difficulty: 3 }]);
+    expect(await secret(ANA)).toEqual([]);
+    expect(await secret(BEN)).toEqual([]);
+    await expect(as(ST, "update hidden_difficulties set difficulty = 1")).rejects.toThrow("permission denied");
+
+    await step(roll, 1, false); // The player's dice still go on.
+    await set(ST, 3, false);
+    expect(await shown()).toEqual({ difficulty: 3, hidden: false });
+    expect(await secret(ST)).toEqual([]);
+    await set(ST, null, true);
+    expect(await shown()).toEqual({ difficulty: null, hidden: false });
   });
 
   it("mark 1 superficial Willpower per reroll and stop when none is left", async () => {

@@ -73,7 +73,7 @@ Only Banu Haqim and Tremere can take Blood Sorcery this way, and only Hecata can
 - A sheet with dots left can be sent. So can one with too few or extra flaws.
 - After approval, only the Storyteller changes clan, generation, age, predator type and skill build.
 - The Storyteller has no limits.
-- A character that was already approved can return to the same chronicle with the dots it had.
+- A character that was already approved can return to the same chronicle with the dots it had. If its clan, generation, age or predator type changed, the limits apply again.
 - The Storyteller checks what the app cannot: specialties, Humanity, the dice a merit adds to rolls, and that predator type dots went to the right merits.
 
 [`src/character/creation.ts`](../src/character/creation.ts) shows the limits on the sheet, and the database enforces them. A test runs the same sheets through both.

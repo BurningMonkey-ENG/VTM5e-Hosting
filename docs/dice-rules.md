@@ -103,7 +103,7 @@ When a skull is rerolled, the count above the dice also shows, in square bracket
 
 ## Difficulty and flags
 
-The Storyteller may set a difficulty before or after the roll. It never changes the net score. The crit, messy crit and bestial flags go to both the player and the Storyteller, and nothing happens automatically.
+The Storyteller may set a difficulty before or after the roll. It never changes the net score. While it is hidden, a player sees that there is one, but not its number or whether the roll passed. The crit, messy crit and bestial flags go to both the player and the Storyteller, and nothing happens automatically.
 
 | Case | Net | Difficulty | Player sees | Storyteller sees |
 | --- | --- | --- | --- | --- |
