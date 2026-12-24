@@ -2,6 +2,7 @@ import { describe, expect, it, test } from "vitest";
 
 import {
   bonusOffers,
+  canSpendWillpower,
   DiceRuleError,
   rollBonusDie,
   rollPool,
@@ -29,7 +30,7 @@ function scripted(...faces: number[]): D10 {
 function dice(notation: string, ruleset: Ruleset = "homebrew"): Roll {
   return {
     ruleset,
-    willpower: null,
+    willpower: [],
     dice: notation.split(" ").map((text, id) => ({
       id,
       kind: (text[0] === "H" ? "hunger" : "normal") satisfies DieKind,
@@ -149,9 +150,11 @@ describe("Willpower rerolls", () => {
     expect(show(roll)).toBe("N10 N6 N7 H7 N1");
     expect(scoreRoll(roll).net).toBe(3);
     expect(roll.willpower).toEqual([
-      { dieId: 1, from: 2, to: 6 },
-      { dieId: 2, from: 2, to: 7 },
-      { dieId: 4, from: 3, to: 1 },
+      [
+        { dieId: 1, from: 2, to: 6 },
+        { dieId: 2, from: 2, to: 7 },
+        { dieId: 4, from: 3, to: 1 },
+      ],
     ]);
   });
 
@@ -272,9 +275,33 @@ describe("default V5", () => {
 });
 
 describe("edge cases", () => {
-  it("E1: Willpower works once per roll", () => {
-    const roll = spendWillpower(dice("N2 N3"), [0], scripted(4));
+  it("E1: homebrew allows more than one Willpower per roll", () => {
+    const start = dice("N2 N2 N2 N2 N2");
+    const first = spendWillpower(start, [0, 1, 2], scripted(6, 7, 3));
+    expect(canSpendWillpower(first)).toBe(true);
+    const second = spendWillpower(first, [3, 4], scripted(8, 9));
+    expect(show(second)).toBe("N6 N7 N3 N8 N9");
+    expect(second.willpower.map((spend) => spend.length)).toEqual([3, 2]);
+    expect(canSpendWillpower(second)).toBe(true);
+  });
+
+  it("E1: default V5 allows one Willpower per roll", () => {
+    const start = dice("N2 N3", "default");
+    expect(canSpendWillpower(start)).toBe(true);
+    const roll = spendWillpower(start, [0], scripted(4));
+    expect(canSpendWillpower(roll)).toBe(false);
     expect(() => spendWillpower(roll, [1], scripted(9))).toThrow(DiceRuleError);
+  });
+
+  it("E8: a die can be rerolled again, and each skull on the way still costs 1", () => {
+    const first = spendWillpower(dice("N7 N1"), [1], scripted(1));
+    const second = spendWillpower(first, [1], scripted(8));
+    expect(show(second)).toBe("N7 N8");
+    expect(scoreRoll(second).net).toBe(0);
+  });
+
+  it("cannot spend Willpower without a normal die", () => {
+    expect(canSpendWillpower(dice("H2 H3"))).toBe(false);
   });
 
   it("E2: a bonus die stays when its 10 is rerolled", () => {
