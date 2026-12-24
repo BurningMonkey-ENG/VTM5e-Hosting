@@ -394,9 +394,27 @@ function Actions(props: {
     const first = matching[0];
     return first ? [{ kind, first, count: matching.length }] : [];
   });
+  // With the "all" button there are up to four, and phones need them in one row.
+  const several = offers.length > 1;
   const spent = roll.willpower.length;
   return (
-    <div className="flex flex-wrap items-center gap-2 md:gap-3">
+    <div
+      className={`flex flex-wrap items-center md:gap-3 ${several ? "gap-1.5 max-md:*:px-1 max-md:*:text-sm md:*:px-3.5 md:*:text-base" : "gap-2"}`}
+    >
+      {several && (
+        <button
+          type="button"
+          className={`${button} bg-bone text-night hover:bg-white`}
+          disabled={pending}
+          onClick={() => onSend({ action: "all-bonus", roll })}
+        >
+          <span className="max-md:hidden">Roll all {offers.length} bonus dice</span>
+          <span className="md:hidden">
+            <span className="sr-only">Roll </span>
+            <span className="inline-block first-letter:uppercase">all</span> bonus ({offers.length})
+          </span>
+        </button>
+      )}
       {groups.map(({ kind, first, count }) => (
         <button
           key={kind}
@@ -410,7 +428,8 @@ function Actions(props: {
           </span>
           <span className="md:hidden">
             <span className="sr-only">Roll a </span>
-            <span className="inline-block first-letter:uppercase">{kind}</span> bonus
+            <span className="inline-block first-letter:uppercase">{kind}</span>
+            <span className={several ? "sr-only" : ""}> bonus</span>
             {count > 1 && ` (${count})`}
           </span>
         </button>
