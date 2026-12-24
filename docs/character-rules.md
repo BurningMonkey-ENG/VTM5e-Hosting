@@ -1,24 +1,73 @@
-# Character creation limits
+# Character creation
 
 The official V5 creation rules, with two changes from our table: homebrew merits, and a third way to spread Discipline dots.
 
-| Area | Limit |
+## Free dots
+
+| Area | Free dots |
 | --- | --- |
 | Attributes | One at 4, three at 3, four at 2, one at 1 |
 | Skills, Jack of all trades | One at 3, eight at 2, ten at 1 |
 | Skills, Balanced | Three at 3, five at 2, seven at 1 |
 | Skills, Specialist | One at 4, three at 3, three at 2, three at 1 |
-| Disciplines | 2 dots in one and 1 in another, or 1 dot in each of three (homebrew). The predator type adds 1 dot |
-| Merits and backgrounds | 7 dots, homebrew merits included. The predator type can add up to 3 |
-| Flaws | 2 dots, plus any from the predator type |
-| Blood Potency | 1, or 0 for a thin-blood |
+| Disciplines | 2 dots in one clan Discipline and 1 in another, or 1 dot in each of three (homebrew). Caitiff pick any. Thin-bloods get 1 dot of Thin-Blood Alchemy, with its merit |
+| Merits and backgrounds | 7 dots, homebrew merits included. Thin-bloods get 3 more for thin-blood merits |
+| Flaws | 2 dots |
+
+## Generation and age
+
+| Age | Generation | Blood Potency | Starting XP | Other |
+| --- | --- | --- | --- | --- |
+| Childer | 14th to 16th | 0 | 0 | |
+| Childer | 12th or 13th | 1 | 0 | |
+| Neonate | 12th or 13th | 1 | 15 | |
+| Ancilla | 10th or 11th | 2 | 35 | 2 more merit dots, 2 more flaw dots, 1 less Humanity |
+
+Thin-bloods are childer of the 14th generation or later, with Blood Potency 0. Humanity starts at 7.
+
+## Predator types
+
+Each type gives one free dot in one of its Disciplines, a specialty and the dots below. The free dots count on top of the ones above.
+
+| Type | Discipline | Merits and backgrounds | Flaws | Other |
+| --- | --- | --- | --- | --- |
+| Alleycat | Celerity or Potence | 3 | | Humanity −1 |
+| Bagger | Blood Sorcery, Oblivion or Obfuscate | 3 | 2 | |
+| Blood Leech | Celerity or Protean | | 4 | Humanity −1, Blood Potency +1 |
+| Cleaver | Animalism or Dominate | 2 | 1 | |
+| Consensualist | Auspex or Fortitude | | 2 | Humanity +1 |
+| Extortionist | Dominate or Potence | 3 | 2 | |
+| Farmer | Animalism or Protean | | 2 | Humanity +1 |
+| Graverobber | Fortitude or Oblivion | 4 | 2 | |
+| Osiris | Blood Sorcery or Presence | 3 | 2 | |
+| Sandman | Auspex or Obfuscate | 1 | | |
+| Scene Queen | Dominate or Potence | 2 | 1 | |
+| Siren | Fortitude or Presence | 2 | 1 | |
+
+Only Banu Haqim and Tremere can take Blood Sorcery this way.
+
+## Spending starting XP
+
+| Trait | Cost |
+| --- | --- |
+| Attribute | 5 × the new level |
+| Skill | 3 × the new level |
+| Clan Discipline | 5 × the new level |
+| Other Discipline | 7 × the new level |
+| Discipline of a Caitiff | 6 × the new level |
+| Merit or background | 3 per dot |
+
+- The app finds the cheapest way to reach the dots on the sheet, so players only set the dots they want.
+- Nobody has to spend it. What is left stays saved on the character.
+- XP cannot raise Blood Potency at creation.
 
 ## How the limits work
 
 - They apply when a player sends a character for approval, and to dots the player changes while it waits.
 - A sheet with dots left can be sent. So can one with too few or extra flaws.
-- The Storyteller has no limits, and can add dots for an older vampire or starting experience.
+- After approval, only the Storyteller changes clan, generation, age and predator type.
+- The Storyteller has no limits.
 - A character that was already approved can return to the same chronicle with the dots it had.
-- The Storyteller checks what the app cannot: clan Disciplines, specialties, the dice a merit adds to rolls, and what the predator type really gives.
+- The Storyteller checks what the app cannot: specialties, Humanity, the dice a merit adds to rolls, and that predator type dots went to the right merits.
 
 [`src/character/creation.ts`](../src/character/creation.ts) shows the limits on the sheet, and the database enforces them. A test runs the same sheets through both.

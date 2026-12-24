@@ -35,7 +35,7 @@ It works in the browser on phones, tablets and computers.
 ## Documentation
 
 - [Dice rules](docs/dice-rules.md): every rule, case by case. Each case has a test.
-- [Character creation limits](docs/character-rules.md): the dots a new character may have.
+- [Character creation](docs/character-rules.md): the dots and XP a new character may have.
 - [Decisions](docs/decisions): the main technical choices and the reasons for them.
 - [Development guide](docs/development.md): how to run, test and deploy the app.
 - [Changelog](CHANGELOG.md)
