@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 
-import { setDifficultyAction } from "../actions/rolls";
-import type { SavedRoll } from "../roller/saved-roll";
-import { Stepper } from "./stepper";
-import { buttonClass, ErrorNote, primaryClass } from "./ui";
+import { setDifficultyAction } from "@/actions/rolls";
+import type { SavedRoll } from "@/roller/saved-roll";
+import { Stepper } from "@/components/ui/stepper";
+import { buttonClass, ErrorNote, primaryClass } from "@/components/ui/forms";
 
 /** Lets the Storyteller set, hide, reveal or remove the difficulty of a roll that was already made. */
 export function DifficultyForm({ roll, onSaved }: { roll: SavedRoll; onSaved: (roll: SavedRoll) => void }) {

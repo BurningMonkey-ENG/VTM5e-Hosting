@@ -1,5 +1,5 @@
-import type { Die, Ruleset } from "../dice/engine";
-import { faceSymbol, type FaceSymbol } from "../roller/symbols";
+import type { Die, Ruleset } from "@/dice/engine";
+import { faceSymbol, type FaceSymbol } from "@/roller/symbols";
 
 const SYMBOL_NAMES: Record<FaceSymbol, string> = {
   blank: "blank",

@@ -1,7 +1,7 @@
-import { poolTotal, type Pool, type PoolPart } from "../character/pool";
-import { diceText } from "../character/sheet";
-import type { Roll } from "../dice/engine";
-import { MAX_POOL } from "../roller/request";
+import { poolTotal, type Pool, type PoolPart } from "@/character/pool";
+import { diceText } from "@/character/sheet";
+import type { Roll } from "@/dice/engine";
+import { MAX_POOL } from "@/roller/request";
 
 const KIND_NAMES: Record<NonNullable<PoolPart["kind"]>, string> = {
   attribute: "Attribute",

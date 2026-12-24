@@ -40,12 +40,29 @@ In the Supabase dashboard, under Authentication:
 
 | Path | Contents |
 | --- | --- |
+| [`src/app`](../src/app) | Pages and API routes. Folder names are the web addresses, apart from `(app)`, which only groups the pages that share a header |
+| [`src/components`](../src/components) | What pages are built from, grouped by feature (see below) |
+| [`src/actions`](../src/actions) | What forms and buttons run on the server |
+| [`src/character`](../src/character) | The sheet's fields and limits, and how it builds a dice pool |
 | [`src/dice`](../src/dice) | The dice engine: rules only, no UI or database code |
 | [`src/roller`](../src/roller) | Checks on roll requests, dice symbols and the roll log |
-| [`src/character`](../src/character) | The sheet's fields and limits, and how it builds a dice pool |
 | [`src/db`](../src/db) | The code that talks to Supabase, apart from the login refresh in `src/proxy.ts` |
-| [`src/actions`](../src/actions) | What forms and buttons run on the server |
-| [`src/app`](../src/app), [`src/components`](../src/components) | Pages and their parts |
-| [`supabase/migrations`](../supabase/migrations) | Tables, and the rules for who may read or change what |
+| [`supabase`](../supabase) | Database migrations (tables, and the rules for who may read or change what), email templates and local settings |
+| [`scripts`](../scripts) | Applies new migrations during a production build |
+| [`docs`](.) | Rules, decisions and this guide |
+
+Components go in the folder of the feature they belong to:
+
+| Folder in `src/components` | Contents |
+| --- | --- |
+| `auth` | Login, sign-up and password forms |
+| `character` | The character sheet, its creation steps and its dice panel |
+| `chronicle` | Invite link, roll log and the Storyteller's difficulty form |
+| `dice` | Dice, roll results and the free roller |
+| `ui` | Small parts that several features share: buttons, form fields, badges |
+
+A test sits next to the file it tests. Imports from another folder start with `@/`, which stands for `src/`. Imports from the same folder start with `./`.
+
+The settings files at the top level (`package.json`, `tsconfig.json`, `vercel.json` and so on) have to stay there, because the tools look for them there.
 
 On the free roller the browser holds the roll between steps, so a result there is not proof of what the server rolled. Rolls from a character sheet are stored by the server.

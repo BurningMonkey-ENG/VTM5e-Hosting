@@ -2,7 +2,7 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 
-import { savedRoll, type RollRow, type SavedRoll } from "../roller/saved-roll";
+import { savedRoll, type RollRow, type SavedRoll } from "@/roller/saved-roll";
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./env";
 
 /** Calls back for every roll made or changed in a chronicle. Returns a function that stops listening. */

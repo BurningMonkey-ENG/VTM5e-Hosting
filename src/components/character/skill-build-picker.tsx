@@ -1,5 +1,5 @@
-import { SKILL_SPREADS } from "../character/creation";
-import type { Story } from "../character/sheet";
+import { SKILL_SPREADS } from "@/character/creation";
+import type { Story } from "@/character/sheet";
 
 /** How the player spreads the free skill dots. */
 export function SkillBuildPicker(props: { value: Story["skillBuild"]; onChange: (build: Story["skillBuild"]) => void }) {

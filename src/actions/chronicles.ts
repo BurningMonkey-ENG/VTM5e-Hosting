@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { requireUser } from "../db/auth";
-import { createChronicle, joinChronicle, removeMember, resetInvite } from "../db/chronicles";
-import { UserError } from "../db/server";
+import { requireUser } from "@/db/auth";
+import { createChronicle, joinChronicle, removeMember, resetInvite } from "@/db/chronicles";
+import { UserError } from "@/db/server";
 import type { FormState } from "./auth";
 import { attempt, field } from "./result";
 

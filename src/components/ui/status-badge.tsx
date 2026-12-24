@@ -1,4 +1,4 @@
-import type { CharacterStatus } from "../character/sheet";
+import type { CharacterStatus } from "@/character/sheet";
 
 const LABELS: Record<CharacterStatus, string> = {
   draft: "Draft",
