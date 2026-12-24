@@ -65,17 +65,19 @@ Each 10 offers one bonus die of the same type as the die that rolled it. The pla
 
 ## Willpower rerolls
 
-After the bonus dice, the player may spend Willpower to reroll 1 to 3 normal dice. Bonus dice can be chosen if they are normal. Hunger dice never can. The new face replaces the old one, even if it is worse.
+After the bonus dice, the player may spend Willpower to reroll 1 to 3 normal dice. Bonus dice can be chosen if they are normal. Hunger dice never can. The new face replaces the old one, even if it is worse. A rerolled skull keeps its −1, and the new face counts as well.
 
 | Case | Before | Reroll | Net | What it checks |
 | --- | --- | --- | --- | --- |
 | W1 | N10 N2 N2 H7, bonus N3 | N2 N2 N3 become N6 N7 N1 | 2, then 3 | Original and bonus dice reroll together |
-| W2 | N7 N1 | N1 becomes N4 | 0, then 1 | A normal skull can be rerolled away |
+| W2 | N7 N1 | N1 becomes N4 | 0, then 0 | A rerolled skull still subtracts 1 |
 | W3 | N7 N3 | N3 becomes N1 | 1, then 0 | The new face stands even if worse |
 | W4 | N10 N4 | N4 becomes N10 | 1, then 4 | A rerolled 10 makes a clean crit and offers a bonus die |
 | W5 | N7 H2 | H2 chosen | Stays 1 | Refused: hunger die |
 | W6 | H10, bonus H3 | H3 chosen | Stays 1 | Refused: hunger bonus die |
 | W7 | N2 N3 N4 N5 | All four chosen | Stays 0 | Refused: more than 3 dice |
+| W8 | N7 N1 | N1 becomes N8 | 0, then 1 | The new face of a rerolled skull also counts |
+| W9 | N7 N1 | N1 becomes N1 | 0, then −1 | A second skull subtracts again |
 
 ## Difficulty and flags
 
@@ -101,6 +103,7 @@ When the chronicle uses default V5, there are no bonus dice and 1s do not subtra
 | V4 | N7 H1 | 3 | 1 | Failed and bestial |
 | V5 | N7 N8 H1 | 1 | 2 | Passed, not bestial |
 | V6 | N10 N10 H10 | None | 5 | Messy crit (clean in homebrew, see T5) |
+| V7 | N7 N1, then N1 rerolled to N8 | None | 1, then 2 | Success, the 1 never subtracts |
 
 ## Edge cases
 
