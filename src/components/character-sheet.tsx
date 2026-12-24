@@ -19,6 +19,7 @@ import {
 } from "../character/sheet";
 import type { Character } from "../db/characters";
 import type { SavedRoll } from "../roller/saved-roll";
+import { CreationLimits } from "./creation-limits";
 import { Dots } from "./dots";
 import { SheetRoller } from "./sheet-roller";
 import { TrackerPanel } from "./trackers";
@@ -155,6 +156,8 @@ export function CharacterSheet(props: {
           )}
           {error && <ErrorNote>{error}</ErrorNote>}
         </header>
+
+        {character.status !== "approved" && <CreationLimits traits={traits} />}
 
         <TrackerPanel
           traits={saved.traits}

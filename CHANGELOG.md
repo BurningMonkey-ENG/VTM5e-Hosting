@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Creation limits: players can only send a character for approval within the V5 starting dots, or with 1 dot in each of three Disciplines. The sheet counts what is left. The rules are in `docs/character-rules.md`.
 - Accounts with a username, password and verified email, and password reset by email.
 - Chronicles with invite links. The Storyteller approves characters and can remove players.
 - V5 character sheet with Health, Willpower, Hunger and Humanity trackers. Dots lock once the Storyteller approves the character.
