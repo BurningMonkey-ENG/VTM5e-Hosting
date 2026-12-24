@@ -1,0 +1,25 @@
+"use client";
+
+import { useState } from "react";
+
+import { buttonClass, inputClass } from "./ui";
+
+export function InviteLink({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const path = `/join/${code}`;
+  return (
+    <div className="flex gap-2">
+      <input readOnly aria-label="Invite link" value={path} className={inputClass} onFocus={(event) => event.target.select()} />
+      <button
+        type="button"
+        className={`${buttonClass} shrink-0`}
+        onClick={async () => {
+          await navigator.clipboard.writeText(new URL(path, window.location.origin).href);
+          setCopied(true);
+        }}
+      >
+        {copied ? "Copied" : "Copy link"}
+      </button>
+    </div>
+  );
+}

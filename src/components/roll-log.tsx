@@ -1,0 +1,83 @@
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+import { watchRolls } from "../db/live-rolls";
+import { scoreForPlayer } from "../dice/engine";
+import { mergeRoll, type SavedRoll } from "../roller/saved-roll";
+import { DieIcon, dieName } from "./die-icon";
+import { outcomeText } from "./roll-view";
+
+/** The table's rolls, newest first. New ones appear without a reload. */
+export function RollLog(props: {
+  chronicleId: string;
+  initial: readonly SavedRoll[];
+  people: readonly { id: string; username: string }[];
+}) {
+  const { chronicleId, initial, people } = props;
+  const [log, setLog] = useState<readonly SavedRoll[]>(initial);
+  useEffect(() => watchRolls(chronicleId, (roll) => setLog((current) => mergeRoll(current, roll))), [chronicleId]);
+
+  return (
+    <section className="grid content-start gap-2">
+      <h2 className="text-2xl font-bold">Rolls</h2>
+      {log.length === 0 && <p>No rolls yet. Approved characters roll from their sheet, and the results show here.</p>}
+      <ol aria-live="polite">
+        {log.map((entry) => (
+          <LogEntry
+            key={entry.id}
+            entry={entry}
+            roller={people.find((person) => person.id === entry.rollerId)?.username ?? "Former player"}
+          />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function LogEntry({ entry, roller }: { entry: SavedRoll; roller: string }) {
+  const { roll, pool, difficulty } = entry;
+  const score = scoreForPlayer(roll, difficulty === null ? null : { value: difficulty, hidden: false });
+  const { headline, detail } = outcomeText(score);
+  const red = score.bestial || score.crit === "messy";
+  return (
+    <li className="grid gap-2 border-b-2 border-line py-4">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xl font-bold break-words">{entry.characterName}</p>
+          <p className="text-ash">
+            {pool.parts.map((part) => `${part.label} ${String(part.dots).replace("-", "−")}`).join(" + ")}
+            {difficulty !== null && `, difficulty ${difficulty}`}
+          </p>
+        </div>
+        <p className={`shrink-0 px-3 py-1 text-right font-bold ${red ? "bg-blood" : "bg-panel"}`}>
+          {headline} <span className="font-display text-2xl">{String(score.net).replace("-", "−")}</span>
+          {detail && <span className="block text-sm font-normal">{detail}</span>}
+        </p>
+      </div>
+      <ul className="flex flex-wrap gap-1.5">
+        {roll.dice.map((die) => (
+          <li key={die.id} role="img" aria-label={dieName(die, roll.ruleset)} className="w-8">
+            <DieIcon die={die} ruleset={roll.ruleset} />
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm text-ash">
+        {roller}, <LocalTime iso={entry.createdAt} />
+        {roll.willpower.length > 0 && `, Willpower spent: ${roll.willpower.length}`}
+      </p>
+    </li>
+  );
+}
+
+/** The server does not know the reader's time zone, so the time appears once the page runs in the browser. */
+function LocalTime({ iso }: { iso: string }) {
+  const inBrowser = useSyncExternalStore(noUpdates, () => true, () => false);
+  return (
+    <time dateTime={iso}>
+      {inBrowser ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "…"}
+    </time>
+  );
+}
+
+const noUpdates = () => () => {};
