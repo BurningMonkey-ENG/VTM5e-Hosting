@@ -14,33 +14,47 @@ export function dieName(die: Die, ruleset: Ruleset): string {
   return `${die.kind === "hunger" ? "Hunger" : "Normal"} die, ${symbol}`;
 }
 
-/** A flat d10 outline, solid red for Hunger, with our own drawing of the symbol it rolled. */
+const INK = "#f4f4f2";
+
+/** A d10 seen from the front, solid red for Hunger, with our own drawing of the symbol it rolled. */
 export function DieIcon({ die, ruleset }: { die: Die; ruleset: Ruleset }) {
   const hunger = die.kind === "hunger";
-  const face = hunger ? "#c4142a" : "#0c0c0e";
+  const fill = hunger ? "#c4142a" : "#0c0c0e";
+  const symbol = faceSymbol(die, ruleset);
   return (
-    <svg viewBox="0 0 100 108" className="block w-full" aria-hidden="true">
+    <svg
+      viewBox="0 0 100 116"
+      className="block w-full"
+      aria-hidden="true"
+      strokeLinejoin="round"
+    >
       <path
-        d="M50 3 96 38v32L50 105 4 70V38Z"
-        fill={face}
-        stroke={hunger ? face : INK}
+        d="M50 2 96 53v10L50 114 4 63V53Z"
+        fill={fill}
+        stroke={hunger ? fill : INK}
         strokeWidth="3"
-        strokeLinejoin="round"
       />
-      <Symbol symbol={faceSymbol(die, ruleset)} hole={face} />
+      {/* The front face, and the edges that run from it to the outline. */}
+      <path
+        d="M50 2 87 66 50 93 13 66ZM4 63 13 66M96 63 87 66M50 93v21"
+        fill="none"
+        stroke={INK}
+        strokeOpacity="0.5"
+        strokeWidth="2"
+      />
+      <Symbol symbol={symbol} hole={fill} />
     </svg>
   );
 }
 
-const INK = "#f4f4f2";
-
+/** Symbols sit in the middle of the front face, clear of its edges. */
 function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
   switch (symbol) {
     case "blank":
       return null;
     case "skull":
       return (
-        <g>
+        <g transform="translate(10 17.6) scale(0.8)">
           <path
             d="M50 29c-12 0-19 8-19 18 0 6 3 10 7 12v8h24v-8c4-2 7-6 7-12 0-10-7-18-19-18Z"
             fill={INK}
@@ -55,41 +69,33 @@ function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
       return <Ankh />;
     case "crit":
       return (
-        <g>
-          <Rays />
+        <>
+          <BoldEdge />
           <Ankh />
-        </g>
+        </>
       );
     case "fanged-crit":
       return (
-        <g>
-          <Rays />
+        <>
+          <BoldEdge />
           <Ankh />
-          <path
-            d="M29 57h13l-6.5 17ZM58 57h13l-6.5 17Z"
-            fill={INK}
-          />
-        </g>
+          <path d="M36 61h8l-4 12ZM56 61h8l-4 12Z" fill={INK} />
+        </>
       );
   }
 }
 
 function Ankh() {
   return (
-    <g fill="none" stroke={INK} strokeWidth="6">
-      <path d="M50 49c-6-6-9-10-9-15a9 9 0 0 1 18 0c0 5-3 9-9 15Z" />
-      <path d="M50 48v28M34 52h32" />
+    <g fill="none" stroke={INK} strokeWidth="5.4" strokeLinejoin="miter">
+      <path d="M50 55c-5.8-5-7.6-8.6-7.6-12.1a7.6 7.6 0 0 1 15.2 0c0 3.5-1.8 7.1-7.6 12.1Z" />
+      <path d="M50 53.6v23.8M35.6 56.4h28.8" />
     </g>
   );
 }
 
-function Rays() {
+function BoldEdge() {
   return (
-    <path
-      d="M50 19v-9M36 24l-4-7M64 24l4-7M31 37l-8-2M69 37l8-2"
-      stroke={INK}
-      strokeWidth="4"
-      strokeLinecap="round"
-    />
+    <path d="M50 9 83.5 65 50 89.5 16.5 65Z" fill="none" stroke={INK} strokeWidth="6" />
   );
 }
