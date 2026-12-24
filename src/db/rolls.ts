@@ -2,7 +2,8 @@ import "server-only";
 
 import { buildPool, type PoolChoice } from "../character/pool";
 import { parseTrackers, undamaged, willpowerMax, type Trackers } from "../character/sheet";
-import { rollBonusDie, rollPool, spendWillpower, type D10 } from "../dice/engine";
+import { rollBonusDie, rollPool, spendWillpower, type D10, type Roll } from "../dice/engine";
+import { rollAllBonusDice } from "../roller/request";
 import { savedRoll, type RollRow, type SavedRoll } from "../roller/saved-roll";
 import { getCharacter } from "./characters";
 import { getChronicle, isId } from "./chronicles";
@@ -67,7 +68,10 @@ export async function rollForCharacter(
   return savedRoll(row as RollRow);
 }
 
-export type RollStep = { kind: "bonus"; dieId: number } | { kind: "willpower"; dieIds: number[] };
+export type RollStep =
+  | { kind: "bonus"; dieId: number }
+  | { kind: "all-bonus" }
+  | { kind: "willpower"; dieIds: number[] };
 
 export interface StepResult {
   roll: SavedRoll;
@@ -92,8 +96,7 @@ export async function addToRoll(
     throw new UserError("No undamaged Willpower is left.");
   }
 
-  const roll =
-    step.kind === "bonus" ? rollBonusDie(saved.roll, step.dieId, d10) : spendWillpower(saved.roll, step.dieIds, d10);
+  const roll = applyStep(saved.roll, step, d10);
   // The database checks the version, the roller and the Willpower again, in one transaction.
   const result = check(
     await adminDb().rpc("save_roll_step", {
@@ -109,4 +112,15 @@ export async function addToRoll(
     characterVersion: result.characterVersion,
     trackers: parseTrackers(result.trackers, character.traits),
   };
+}
+
+function applyStep(roll: Roll, step: RollStep, d10: D10): Roll {
+  switch (step.kind) {
+    case "bonus":
+      return rollBonusDie(roll, step.dieId, d10);
+    case "all-bonus":
+      return rollAllBonusDice(roll, d10);
+    case "willpower":
+      return spendWillpower(roll, step.dieIds, d10);
+  }
 }
