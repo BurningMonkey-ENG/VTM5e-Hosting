@@ -11,6 +11,7 @@ import {
   type Ruleset,
 } from "../dice/engine";
 import { MAX_POOL, type RollRequest } from "../roller/request";
+import { countFaces } from "../roller/symbols";
 import { dieName, DieIcon } from "./die-icon";
 
 const MAX_REROLLS = 3;
@@ -106,7 +107,7 @@ export function Roller() {
         className="order-1 flex min-w-0 flex-col max-md:flex-1 md:order-none md:col-start-2 md:row-span-3 md:row-start-1 md:border-l-2 md:border-line"
       >
         <Outcome score={score} />
-        <div className="grid gap-4.5 px-4 py-4.5 empty:hidden md:gap-6 md:px-8 md:py-8 lg:px-12">
+        <div className="grid gap-3.5 px-4 py-3.5 empty:hidden md:gap-5 md:px-8 md:py-7 lg:px-12">
           {error && (
             <p role="alert" className="border-2 border-bone p-3">
               {error}
@@ -114,6 +115,7 @@ export function Roller() {
           )}
           {roll && (
             <>
+              <Counts roll={roll} />
               <Dice key={rollCount} roll={roll} chosen={chosen} onToggle={toggle} />
               <Actions
                 roll={roll}
@@ -223,7 +225,7 @@ function Outcome({ score }: { score: PlayerScore | null }) {
   return (
     <div
       aria-live="polite"
-      className={`flex min-h-38 items-center justify-between gap-3 px-4 py-3 md:min-h-72 md:flex-1 md:px-8 md:py-9 lg:px-12 ${colour}`}
+      className={`flex min-h-38 items-center justify-between gap-3 px-4 py-3 md:min-h-72 md:flex-1 md:px-8 md:py-6 lg:px-12 ${colour}`}
     >
       <div className="min-w-0">
         <p className={`font-display leading-[0.86] font-bold ${headlineSize}`}>{headline}</p>
@@ -257,6 +259,28 @@ function outcomeText(score: PlayerScore): { headline: string; detail: string | n
           : `Failed by ${-margin}`;
   if (notes.length === 0) return { headline: result, detail: passed };
   return { headline: notes.join(" and "), detail: passed ?? result };
+}
+
+function Counts({ roll }: { roll: Roll }) {
+  const { successes, fails, skulls, crits } = countFaces(roll);
+  const counts = [
+    { one: "success", many: "successes", count: successes },
+    { one: "fail", many: "fails", count: fails },
+    { one: "skull", many: "skulls", count: skulls },
+    { one: "crit", many: "crits", count: crits },
+  ];
+  return (
+    <ul
+      aria-label="Dice count"
+      className="flex justify-between gap-2 leading-none md:justify-start md:gap-8 md:text-xl"
+    >
+      {counts.map(({ one, many, count }) => (
+        <li key={one} className={`whitespace-nowrap ${count === 0 ? "text-ash" : ""}`}>
+          <span className="text-xl font-bold md:text-3xl">{count}</span> {count === 1 ? one : many}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function Dice(props: {
