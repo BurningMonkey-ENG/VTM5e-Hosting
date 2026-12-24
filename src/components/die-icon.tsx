@@ -57,7 +57,7 @@ function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
       return null;
     case "skull":
       return (
-        <g transform="translate(10 21.6) scale(0.8)">
+        <g transform="translate(10 13.6) scale(0.8)">
           <path
             d="M50 29c-12 0-19 8-19 18 0 6 3 10 7 12v8h24v-8c4-2 7-6 7-12 0-10-7-18-19-18Z"
             fill={INK}
