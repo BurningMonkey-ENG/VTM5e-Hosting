@@ -1,0 +1,91 @@
+import { describe, expect, it, test } from "vitest";
+
+import { DiceRuleError, type D10, type Roll } from "../dice/engine";
+import { applyRollRequest, BadRequestError, MAX_POOL } from "./request";
+import { faceSymbol } from "./symbols";
+
+const always = (face: number): D10 => () => face;
+
+const start = applyRollRequest(
+  { action: "roll", pool: 3, hunger: 1, ruleset: "homebrew" },
+  always(10),
+);
+
+describe("roll requests", () => {
+  it("rolls a pool with its hunger dice", () => {
+    expect(start.dice.map((d) => d.kind)).toEqual([
+      "hunger",
+      "normal",
+      "normal",
+    ]);
+  });
+
+  it("carries a roll through bonus dice and Willpower as JSON", () => {
+    const send = (roll: Roll) => JSON.parse(JSON.stringify(roll)) as unknown;
+    const bonus = applyRollRequest(
+      { action: "bonus", roll: send(start), dieId: 0 },
+      always(4),
+    );
+    expect(bonus.dice[3]).toMatchObject({ kind: "hunger", bonusFrom: 0 });
+    const rerolled = applyRollRequest(
+      { action: "willpower", roll: send(bonus), dieIds: [1] },
+      always(7),
+    );
+    expect(rerolled.willpower).toEqual([{ dieId: 1, from: 10, to: 7 }]);
+    expect(() =>
+      applyRollRequest(
+        { action: "willpower", roll: send(rerolled), dieIds: [2] },
+        always(7),
+      ),
+    ).toThrow(DiceRuleError);
+  });
+
+  it("refuses a pool above the server limit", () => {
+    expect(() =>
+      applyRollRequest(
+        { action: "roll", pool: MAX_POOL + 1, hunger: 0, ruleset: "homebrew" },
+        always(5),
+      ),
+    ).toThrow(DiceRuleError);
+  });
+
+  const withDie = (change: object) => ({
+    action: "bonus",
+    dieId: 0,
+    roll: { ...start, dice: [{ ...start.dice[0], ...change }] },
+  });
+
+  it.each([
+    ["no body", null],
+    ["an unknown action", { action: "cheat" }],
+    ["a text pool", { action: "roll", pool: "5", hunger: 0, ruleset: "homebrew" }],
+    ["an unknown ruleset", { action: "roll", pool: 5, hunger: 0, ruleset: "v20" }],
+    ["a missing roll", { action: "bonus", dieId: 0 }],
+    ["a roll without dice", { action: "bonus", dieId: 0, roll: { ...start, dice: [] } }],
+    ["a face that is not on a d10", withDie({ face: 11 })],
+    ["an unknown die kind", withDie({ kind: "gold" })],
+    ["a die id out of order", withDie({ id: 7 })],
+    ["dice that are not a list", { action: "willpower", roll: start, dieIds: 1 }],
+  ])("refuses %s", (_name, body) => {
+    expect(() => applyRollRequest(body, always(5))).toThrow(BadRequestError);
+  });
+});
+
+describe("die faces", () => {
+  test.each([
+    [1, "skull", "skull"],
+    [2, "blank", "blank"],
+    [5, "blank", "blank"],
+    [6, "ankh", "ankh"],
+    [9, "ankh", "ankh"],
+    [10, "crit", "fanged-crit"],
+  ])("a %i shows %s on a normal die and %s on a hunger die", (face, n, h) => {
+    expect(faceSymbol({ kind: "normal", face }, "homebrew")).toBe(n);
+    expect(faceSymbol({ kind: "hunger", face }, "homebrew")).toBe(h);
+  });
+
+  it("shows a normal 1 as blank in default V5, but keeps the hunger skull", () => {
+    expect(faceSymbol({ kind: "normal", face: 1 }, "default")).toBe("blank");
+    expect(faceSymbol({ kind: "hunger", face: 1 }, "default")).toBe("skull");
+  });
+});
