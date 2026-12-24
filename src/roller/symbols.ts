@@ -1,4 +1,4 @@
-import type { Die, Ruleset } from "../dice/engine";
+import type { Die, Roll, Ruleset } from "../dice/engine";
 
 export type FaceSymbol = "blank" | "skull" | "ankh" | "crit" | "fanged-crit";
 
@@ -14,4 +14,24 @@ export function faceSymbol(
     return "skull";
   }
   return "blank";
+}
+
+export interface FaceCounts {
+  readonly successes: number;
+  readonly fails: number;
+  readonly skulls: number;
+  readonly crits: number;
+}
+
+/** Counts the dice by the symbol they show now. Each die is counted once, so a 10 is only a crit. */
+export function countFaces({ dice, ruleset }: Pick<Roll, "dice" | "ruleset">): FaceCounts {
+  const symbols = dice.map((die) => faceSymbol(die, ruleset));
+  const count = (...wanted: FaceSymbol[]) =>
+    symbols.filter((symbol) => wanted.includes(symbol)).length;
+  return {
+    successes: count("ankh"),
+    fails: count("blank"),
+    skulls: count("skull"),
+    crits: count("crit", "fanged-crit"),
+  };
 }

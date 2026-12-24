@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Grenze } from "next/font/google";
+import { Alegreya_Sans, Grenze } from "next/font/google";
 import type { ReactNode } from "react";
 
 import "./globals.css";
 
 const grenze = Grenze({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["600", "700"],
   variable: "--font-grenze",
+});
+
+const alegreyaSans = Alegreya_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-alegreya-sans",
 });
 
 export const metadata: Metadata = {
@@ -16,11 +22,11 @@ export const metadata: Metadata = {
     "Roll Vampire: The Masquerade 5th Edition dice with homebrew or default rules.",
 };
 
-export const viewport: Viewport = { themeColor: "#15161c" };
+export const viewport: Viewport = { themeColor: "#0c0c0e" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={grenze.variable}>
+    <html lang="en" className={`${grenze.variable} ${alegreyaSans.variable}`}>
       <body>{children}</body>
     </html>
   );
