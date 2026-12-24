@@ -28,6 +28,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Deleting an account no longer has to read every saved roll.
 - Clan, generation and predator type lock after approval, because they decide the free dots.
 - The site opens on login and sign-up, with a tab to the free roller. The roller moved to `/roller`.
 - On wide screens the dice use the full width, up to 12 in a row, and the character sheet page is wider.

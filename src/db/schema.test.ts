@@ -208,6 +208,16 @@ function sheet(dots: {
 const repeat = (count: number, dots: number) => Array<number>(count).fill(dots);
 const MAXED = sheet({ attributes: repeat(9, 5), skills: repeat(27, 5), disciplines: [["Auspex", 5]], bloodPotency: 10 });
 
+it("has an index for every foreign key, so deleting a row does not scan whole tables", async () => {
+  const { rows } = await db.query(`
+    select conrelid::regclass::text as "table", conname as key from pg_constraint as c
+    where contype = 'f' and connamespace = 'public'::regnamespace and not exists (
+      select 1 from pg_index as i
+      where i.indrelid = c.conrelid and (i.indkey::int2[])[0:cardinality(c.conkey) - 1] @> c.conkey
+    )`);
+  expect(rows).toEqual([]);
+});
+
 describe("creation limits", () => {
   // [what it checks, sheet, story, allowed]. The sheet and the database must agree on each one.
   const TREMERE = { clan: "Tremere" };
