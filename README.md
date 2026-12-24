@@ -1,63 +1,47 @@
-# VTM5e-Hosting
+# V5 Table
 
-ASE project for VTM5e online host service
+A web app for playing Vampire: The Masquerade 5th Edition, with online character sheets, a dice roller for homebrew or default V5 rules, and a shared roll log.
 
-A web app for a Vampire: The Masquerade 5th Edition table: character sheets, a dice roller for the table's homebrew rules, and a shared roll history. Players sign up, join a chronicle by invite link and roll from their sheet. XP spending, notes and more Storyteller tools come next.
+**[Open the app](https://vtm-5e-hosting.vercel.app)**
 
-## Run the app
+![A character sheet with trackers and attributes on the left and the result of a roll on the right](docs/images/character-sheet.png)
 
-Requires Node.js 22.12 or later.
+## Features
 
-```sh
-npm ci
-npm run dev
-```
+- **Character sheets:** the V5 sheet, with trackers for Health, Willpower, Hunger and Humanity. Dots lock once the Storyteller approves a character.
+- **Dice from the sheet:** pick an attribute and a skill, and the app builds the pool and adds Hunger dice. Bonus dice and Willpower rerolls are part of the roll.
+- **Chronicles:** a Storyteller creates a chronicle and invites players with a link.
+- **Shared roll log:** every roll from a sheet is made and stored by the server. Nobody can edit it.
+- **Free roller:** roll without an account.
+- **Little personal data:** an account needs a username, a password and an email. The email is only for verification and password resets.
 
-Open http://localhost:3000. The free roller works without a database. For accounts and sheets, install Docker and run a local Supabase:
+It works in the browser on phones, tablets and computers.
 
-```sh
-npx supabase start
-```
+## Getting started
 
-It creates the tables and prints the values for `.env.local` (see `.env.example`). Emails sent locally show up in the mail page it links to.
+**Players:** open the invite link from your Storyteller and create an account. Then create a character and send it for approval.
 
-## Live setup
+**Storytellers:** [create an account](https://vtm-5e-hosting.vercel.app/signup), start a chronicle, and share its invite link. Approve each character when it arrives.
 
-Vercel hosts the app and fills in the database settings through its Supabase integration. Each production build first applies new files from `supabase/migrations`. Never edit a migration that is already merged: add a new one.
+## Built with
 
-In the Supabase dashboard, under Authentication:
+| Part | Technology |
+| --- | --- |
+| Web app | Next.js, React, TypeScript, Tailwind CSS |
+| Accounts, database and live updates | Supabase (Postgres with row-level security) |
+| Hosting | Vercel |
+| Tests | Vitest, run by GitHub Actions on every pull request |
 
-1. **URL Configuration:** set the Site URL to the live address.
-2. **Emails, SMTP Settings:** add a mailbox to send from. Without one, only the project's own team gets emails.
-3. **Emails, Templates:** paste `supabase/templates/confirmation.html` into "Confirm signup" and `recovery.html` into "Reset password".
+## Documentation
 
-## Run the tests
+- [Dice rules](docs/dice-rules.md): every rule, case by case. Each case has a test.
+- [Decisions](docs/decisions): the main technical choices and the reasons for them.
+- [Development guide](docs/development.md): how to run, test and deploy the app.
+- [Changelog](CHANGELOG.md)
 
-```sh
-npm test
-npm run typecheck
-```
+## Project status
 
-## Dice engine
-
-- [`docs/dice-rules.md`](docs/dice-rules.md) lists the rules case by case.
-- [`src/dice/engine.ts`](src/dice/engine.ts) applies them, with no UI or database code.
-- [`src/dice/engine.test.ts`](src/dice/engine.test.ts) tests every case under its id, such as B8.
-
-## Web roller
-
-- [`src/roller/request.ts`](src/roller/request.ts) checks each request and passes it to the engine.
-- [`src/app/api/roll/route.ts`](src/app/api/roll/route.ts) rolls on the server with a secure random source.
-- [`src/components`](src/components) holds the roll screen and our own die drawings.
-
-On the free roller the browser holds the roll between steps, so a result there is not proof of what the server rolled. Rolls from a character sheet are stored by the server and cannot be changed.
-
-## Accounts, sheets and history
-
-- [`supabase/migrations`](supabase/migrations) holds the tables and the rules for who may read or change what.
-- [`src/db`](src/db) is the only code that talks to Supabase.
-- [`src/character`](src/character) holds the sheet's fields and builds dice pools.
-- [`docs/decisions`](docs/decisions) explains the main choices.
+Built for the Agentic Software Engineering (ASE) course and under active development. XP spending, player notes and more Storyteller tools come next.
 
 ## Credits
 
