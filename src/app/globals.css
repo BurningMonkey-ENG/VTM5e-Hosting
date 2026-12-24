@@ -34,7 +34,7 @@ body {
 }
 
 /*
- * The wider the space for the dice, the more sit in a row, from 5 up to 12. Past two rows,
+ * The wider the space for the dice, the more sit in a row, from 5 up to 8. Past two rows,
  * the rows get numbers and the list scrolls, with the top of the next row showing.
  */
 .dice-box {
@@ -98,7 +98,7 @@ body {
   }
 }
 
-@container (55rem <= width < 69rem) {
+@container (width >= 55rem) {
   .dice-rows {
     grid-template-columns: repeat(8, minmax(0, 5.75rem));
     gap: 1rem;
@@ -110,38 +110,6 @@ body {
   }
 
   .dice-rows:has(> :nth-child(17)) > :nth-child(8n + 1)::before {
-    @apply row-number;
-  }
-}
-
-@container (69rem <= width < 82rem) {
-  .dice-rows {
-    grid-template-columns: repeat(10, minmax(0, 5.75rem));
-    gap: 1rem;
-  }
-
-  .dice-rows:has(> :nth-child(21)) {
-    max-height: 17.25rem;
-    @apply numbered-rows;
-  }
-
-  .dice-rows:has(> :nth-child(21)) > :nth-child(10n + 1)::before {
-    @apply row-number;
-  }
-}
-
-@container (width >= 82rem) {
-  .dice-rows {
-    grid-template-columns: repeat(12, minmax(0, 5.75rem));
-    gap: 1rem;
-  }
-
-  .dice-rows:has(> :nth-child(25)) {
-    max-height: 17.25rem;
-    @apply numbered-rows;
-  }
-
-  .dice-rows:has(> :nth-child(25)) > :nth-child(12n + 1)::before {
     @apply row-number;
   }
 }
