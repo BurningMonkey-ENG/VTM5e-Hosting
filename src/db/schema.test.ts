@@ -2,6 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { checkCreation } from "../character/creation";
+import { ALL_ATTRIBUTES, ALL_SKILLS, parseTraits } from "../character/sheet";
+
 /** Runs the real migrations in an in-memory Postgres, with stand-ins for what Supabase provides. */
 const SUPABASE = `
   create role anon; create role authenticated; create role service_role bypassrls;
@@ -179,6 +182,102 @@ describe("characters", () => {
     await approvedCharacter();
     await as(ANA, "delete from characters");
     expect(await as(ANA, "select id from characters")).toHaveLength(1);
+  });
+});
+
+/** A sheet with these dots, given to the traits in order. */
+function sheet(dots: {
+  attributes?: number[];
+  skills?: number[];
+  disciplines?: number[];
+  merits?: number[];
+  flaws?: number[];
+  bloodPotency?: number;
+}) {
+  const merits = (dots.merits ?? []).map((value) => ({ name: "Merit", kind: "merit", dots: value }));
+  const flaws = (dots.flaws ?? []).map((value) => ({ name: "Flaw", kind: "flaw", dots: value }));
+  return {
+    attributes: Object.fromEntries((dots.attributes ?? []).map((value, index) => [ALL_ATTRIBUTES[index], value])),
+    skills: Object.fromEntries((dots.skills ?? []).map((value, index) => [ALL_SKILLS[index], { dots: value }])),
+    disciplines: (dots.disciplines ?? []).map((value) => ({ name: "Auspex", dots: value })),
+    advantages: [...merits, ...flaws],
+    bloodPotency: dots.bloodPotency ?? 1,
+  };
+}
+const repeat = (count: number, dots: number) => Array<number>(count).fill(dots);
+const MAXED = sheet({ attributes: repeat(9, 5), skills: repeat(27, 5), disciplines: [5, 5], bloodPotency: 10 });
+
+describe("creation limits", () => {
+  // [what it checks, sheet, allowed]. The sheet and the database must agree on each one.
+  const cases: [string, unknown, boolean][] = [
+    ["an empty sheet", {}, true],
+    ["the attribute spread, in any order", sheet({ attributes: [1, 2, 2, 2, 2, 3, 3, 3, 4] }), true],
+    ["a second attribute at 4", sheet({ attributes: [4, 4] }), false],
+    ["an attribute at 5", sheet({ attributes: [5] }), false],
+    ["five attributes at 3", sheet({ attributes: repeat(5, 3) }), false],
+    ["no attribute at 1", sheet({ attributes: repeat(9, 2) }), false],
+    ["Jack of all trades", sheet({ skills: [3, ...repeat(8, 2), ...repeat(10, 1)] }), true],
+    ["Balanced", sheet({ skills: [...repeat(3, 3), ...repeat(5, 2), ...repeat(7, 1)] }), true],
+    ["Specialist", sheet({ skills: [4, 3, 3, 3, 2, 2, 2, 1, 1, 1] }), true],
+    ["Balanced with one skill too many", sheet({ skills: [...repeat(3, 3), ...repeat(5, 2), ...repeat(8, 1)] }), false],
+    ["Specialist mixed with Jack of all trades", sheet({ skills: [4, ...repeat(10, 1)] }), false],
+    ["a skill at 5", sheet({ skills: [5] }), false],
+    ["Disciplines 2 and 1", sheet({ disciplines: [2, 1] }), true],
+    ["Disciplines 1, 1 and 1 (homebrew)", sheet({ disciplines: [1, 1, 1] }), true],
+    ["Disciplines with the predator type's dot", sheet({ disciplines: [3, 1] }), true],
+    ["a Discipline at 4", sheet({ disciplines: [4] }), false],
+    ["5 Discipline dots", sheet({ disciplines: [2, 2, 1] }), false],
+    ["10 merit dots, 3 from the predator type", sheet({ merits: [5, 5] }), true],
+    ["11 merit dots", sheet({ merits: [5, 5, 1] }), false],
+    ["many flaws", sheet({ merits: [5, 2], flaws: [5, 5] }), true],
+    ["Blood Potency 2", sheet({ bloodPotency: 2 }), false],
+    ["everything at its maximum", MAXED, false],
+    ["numbers past the maximum", { attributes: { strength: 99 }, bloodPotency: 1e30 }, false],
+    ["values of the wrong type", { attributes: "x", skills: [1], disciplines: { dots: 5 }, advantages: [7, null] }, true],
+    ["a merit of an unknown kind", { advantages: repeat(3, 5).map((dots) => ({ kind: "gift", dots })) }, false],
+  ];
+  it.each(cases)("%s", async (_, traits, allowed) => {
+    const { rows } = await db.query("select private.within_creation_limits($1) as allowed", [traits]);
+    expect(rows).toEqual([{ allowed }]);
+    expect(checkCreation(parseTraits(traits)).every((check) => !check.over)).toBe(allowed);
+  });
+
+  const submit = (id: string, to = chronicle) => as(ANA, "select submit_character($1, $2)", [id, to]);
+  const setTraits = (user: string, id: string, traits: unknown) =>
+    as(user, "update characters set traits = $1 where id = $2", [traits, id]);
+
+  it("stop a player who hands in too many dots, or adds them while waiting", async () => {
+    const id = await createCharacter(ANA, "Max");
+    await setTraits(ANA, id, MAXED);
+    await expect(submit(id)).rejects.toThrow("over_creation_limits");
+    await setTraits(ANA, id, sheet({ attributes: [4] }));
+    await submit(id);
+    await expect(setTraits(ANA, id, MAXED)).rejects.toThrow("over_creation_limits");
+    await setTraits(ANA, id, sheet({ attributes: [3] }));
+  });
+
+  it("do not bind the Storyteller, and leave the player free to edit the rest", async () => {
+    const id = await createCharacter(ANA, "Elder");
+    await submit(id);
+    await setTraits(ST, id, MAXED);
+    await as(ANA, "update characters set name = 'Old one' where id = $1", [id]);
+    await as(ST, "select approve_character($1, (select version from characters where id = $1))", [id]);
+    expect(await as(ANA, "select status from characters")).toEqual([{ status: "approved" }]);
+  });
+
+  it("let an approved character return to its own chronicle only, with the same dots", async () => {
+    const id = await approvedCharacter();
+    await setTraits(ST, id, MAXED);
+    await as(ANA, "select release_character($1)", [id]);
+    await as(BEN, "insert into chronicles (name) values ('Other')");
+    const [other] = await as<{ id: string; code: string }>(
+      BEN,
+      "select chronicle_id as id, code from chronicle_invites",
+    );
+    await as(ANA, "select join_chronicle($1)", [other!.code]);
+    await expect(submit(id, other!.id)).rejects.toThrow("over_creation_limits");
+    await expect(as(ANA, "update characters set approved_in = $1", [other!.id])).rejects.toThrow("permission denied");
+    await submit(id);
   });
 });
 
