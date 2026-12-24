@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { saveSheetAction } from "../actions/characters";
+import { savedXp } from "../character/creation";
+import { AGES, DISCIPLINES, readOrigin } from "../character/origins";
 import type { PoolChoice } from "../character/pool";
 import {
   ATTRIBUTES,
   bloodValues,
-  CLANS,
   diceText,
   GROUPS,
   MAX_ADVANTAGE_DICE,
@@ -21,7 +22,9 @@ import {
 } from "../character/sheet";
 import type { Character } from "../db/characters";
 import type { SavedRoll } from "../roller/saved-roll";
+import { CreationLimits } from "./creation-limits";
 import { Dots } from "./dots";
+import { OriginFields } from "./origin-fields";
 import { SheetRoller } from "./sheet-roller";
 import { TrackerPanel } from "./trackers";
 import { buttonClass, ErrorNote, inputClass, primaryClass } from "./ui";
@@ -107,6 +110,7 @@ export function CharacterSheet(props: {
   const editDots = editing && !dotsLocked;
   const canRoll = character.status === "approved";
   const picking = canRoll && !editing;
+  const unspent = savedXp(saved.traits, saved.story);
   const blood = bloodValues(traits.bloodPotency);
 
   return (
@@ -157,6 +161,28 @@ export function CharacterSheet(props: {
           )}
           {error && <ErrorNote>{error}</ErrorNote>}
         </header>
+
+        {editDots && (
+          <OriginFields
+            story={story}
+            onChange={(change) => {
+              const next = { ...story, ...change };
+              const { bloodPotency } = traits;
+              // Blood Potency follows the choices until someone sets it by hand.
+              const follows = bloodPotency === 0 || bloodPotency === readOrigin(story).bloodPotency;
+              setDraft({
+                ...draft,
+                story: next,
+                traits: follows ? { ...traits, bloodPotency: readOrigin(next).bloodPotency } : traits,
+              });
+            }}
+          />
+        )}
+        {character.status !== "approved" ? (
+          <CreationLimits traits={traits} story={story} />
+        ) : (
+          unspent > 0 && <p className="text-lg">{unspent} XP saved from character creation.</p>
+        )}
 
         <TrackerPanel
           traits={saved.traits}
@@ -252,7 +278,7 @@ export function CharacterSheet(props: {
                 setTraits({ disciplines: replaceAt(traits.disciplines, index, { ...discipline, ...change }) });
               return editDots ? (
                 <div key={index} className="grid gap-2 border-l-2 border-line pl-3">
-                  <TextInput label="Discipline" value={discipline.name} onChange={(name) => set({ name })} />
+                  <TextInput label="Discipline" options="disciplines" value={discipline.name} onChange={(name) => set({ name })} />
                   <div className="flex items-center justify-between">
                     <Dots label={discipline.name || "Discipline"} value={discipline.dots} onChange={(dots) => set({ dots })} />
                     <RemoveButton
@@ -272,6 +298,11 @@ export function CharacterSheet(props: {
                 </div>
               );
             })}
+            <datalist id="disciplines">
+              {DISCIPLINES.map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
             {editDots && (
               <button
                 type="button"
@@ -371,20 +402,9 @@ export function CharacterSheet(props: {
         <section className="grid gap-4">
           <SectionTitle>Story</SectionTitle>
           <div className="grid gap-4 md:grid-cols-2">
-            {editing && (
-              <label className="grid gap-1.5">
-                <span className="font-bold">Clan</span>
-                <select className={inputClass} value={story.clan} onChange={(event) => setStory({ clan: event.target.value })}>
-                  <option value="">Not chosen</option>
-                  {CLANS.map((clan) => (
-                    <option key={clan}>{clan}</option>
-                  ))}
-                </select>
-              </label>
-            )}
             {STORY_FIELDS.map(({ key, label, long }) =>
               editing ? (
-                key !== "clan" && (
+                !ORIGIN_FIELDS.includes(key) && (
                   <TextInput
                     key={key}
                     label={label}
@@ -396,7 +416,7 @@ export function CharacterSheet(props: {
               ) : (
                 <div key={key}>
                   <h3 className="font-bold text-ash">{label}</h3>
-                  <p className="text-lg break-words whitespace-pre-line">{story[key] || "–"}</p>
+                  <p className="text-lg break-words whitespace-pre-line">{(key === "age" && story.age ? AGES[story.age].label : story[key]) || "–"}</p>
                 </div>
               ),
             )}
@@ -455,10 +475,13 @@ export function CharacterSheet(props: {
   );
 }
 
+/** Set in OriginFields, because they decide the free dots. */
+const ORIGIN_FIELDS: readonly string[] = ["clan", "generation", "age", "predatorType"];
 const STORY_FIELDS = [
   { key: "clan", label: "Clan", long: false },
   { key: "concept", label: "Concept", long: false },
   { key: "generation", label: "Generation", long: false },
+  { key: "age", label: "Age", long: false },
   { key: "sire", label: "Sire", long: false },
   { key: "predatorType", label: "Predator type", long: false },
   { key: "ambition", label: "Ambition", long: true },
@@ -518,8 +541,15 @@ function TraitRow(props: {
   );
 }
 
-function TextInput(props: { label: string; value: string; long?: boolean; onChange: (value: string) => void }) {
-  const { label, value, long, onChange } = props;
+function TextInput(props: {
+  label: string;
+  value: string;
+  long?: boolean;
+  /** The id of a datalist with suggestions. */
+  options?: string;
+  onChange: (value: string) => void;
+}) {
+  const { label, value, long, options, onChange } = props;
   return (
     <label className="grid gap-1.5">
       <span className="font-bold">{label}</span>
@@ -531,7 +561,7 @@ function TextInput(props: { label: string; value: string; long?: boolean; onChan
           onChange={(event) => onChange(event.target.value)}
         />
       ) : (
-        <input className={inputClass} maxLength={120} value={value} onChange={(event) => onChange(event.target.value)} />
+        <input className={inputClass} list={options} maxLength={120} value={value} onChange={(event) => onChange(event.target.value)} />
       )}
     </label>
   );
