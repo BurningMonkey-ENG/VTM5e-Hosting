@@ -262,7 +262,7 @@ function Dice(props: {
             {die.bonusFrom !== null && <span className="mt-1 block">Bonus</span>}
             {reroll && (
               <span className="mt-1 block">
-                {reroll.from === 1 && roll.ruleset === "homebrew" ? "Rerolled skull" : "Rerolled"}
+                {reroll.from === 1 && roll.ruleset === "homebrew" ? "Rerolled skull, −1" : "Rerolled"}
               </span>
             )}
           </li>
@@ -286,7 +286,10 @@ function Actions(props: {
   if (chosen) {
     return (
       <div className="grid gap-3">
-        <p>Choose up to {MAX_REROLLS} normal dice to reroll. The new faces stand.</p>
+        <p>
+          Choose up to {MAX_REROLLS} normal dice to reroll. The new faces stand
+          {roll.ruleset === "homebrew" && ", and a rerolled skull still costs 1"}.
+        </p>
         <div className="flex flex-wrap gap-3">
           <button
             type="button"

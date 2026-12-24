@@ -13,3 +13,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Homebrew: a skull keeps its −1 after a Willpower reroll.
+- The roller explains the rerolled skull penalty when you spend Willpower.
