@@ -1,0 +1,56 @@
+import "server-only";
+
+import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
+
+import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./env";
+
+/** Acts as the signed-in user, so the database's access rules apply. */
+export async function userDb() {
+  const store = await cookies();
+  return createServerClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
+    cookies: {
+      getAll: () => store.getAll(),
+      setAll(updates) {
+        try {
+          for (const { name, value, options } of updates) store.set(name, value, options);
+        } catch {
+          // Pages cannot write cookies. src/proxy.ts refreshes the session instead.
+        }
+      },
+    },
+  });
+}
+
+/** Bypasses the access rules. Check permissions before using it. */
+export function adminDb() {
+  const key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("SUPABASE_SECRET_KEY is not set");
+  return createClient(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+/** A refusal the person can act on. Its message is shown to them. */
+export class UserError extends Error {
+  override name = "UserError";
+}
+
+const MESSAGES: Record<string, string> = {
+  not_allowed: "You can't do that here.",
+  invite_not_found: "This invite link no longer works. Ask your Storyteller for a new one.",
+  sheet_changed: "The sheet changed since you opened it. Reload the page and check it again.",
+  dots_locked: "Dots are locked after approval. Ask your Storyteller to change them.",
+  roll_changed: "This roll changed in another tab. Reload the page.",
+  roll_finished: "A newer roll has been made, so this one is final.",
+  no_willpower: "No undamaged Willpower is left.",
+};
+
+/** Turns a database refusal into a UserError, and anything unexpected into a crash we can see in the logs. */
+export function check<T>(result: { data: T; error: { message: string } | null }): NonNullable<T> {
+  const { data, error } = result;
+  if (error) {
+    const message = MESSAGES[error.message];
+    throw message ? new UserError(message) : new Error(`Database: ${error.message}`);
+  }
+  return data as NonNullable<T>;
+}

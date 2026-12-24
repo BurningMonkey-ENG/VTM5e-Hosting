@@ -17,7 +17,7 @@ const alegreyaSans = Alegreya_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "V5 dice roller",
+  title: { default: "V5 dice roller", template: "%s · V5 table" },
   description:
     "Roll Vampire: The Masquerade 5th Edition dice with homebrew or default rules.",
 };
