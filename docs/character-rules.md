@@ -44,7 +44,7 @@ Each type gives one free dot in one of its Disciplines, a specialty and the dots
 | Scene Queen | Dominate or Potence | 2 | 1 | |
 | Siren | Fortitude or Presence | 2 | 1 | |
 
-Only Banu Haqim and Tremere can take Blood Sorcery this way.
+Only Banu Haqim and Tremere can take Blood Sorcery this way, and only Hecata can take Oblivion as a Bagger. Ventrue cannot be Baggers or Farmers.
 
 ## Spending starting XP
 
@@ -58,6 +58,7 @@ Only Banu Haqim and Tremere can take Blood Sorcery this way.
 | Merit or background | 3 per dot |
 
 - The app finds the cheapest way to reach the dots on the sheet, so players only set the dots they want.
+- A Discipline can be listed only once.
 - Nobody has to spend it. What is left stays saved on the character.
 - XP cannot raise Blood Potency at creation.
 
