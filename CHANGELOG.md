@@ -45,3 +45,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The player and the Storyteller can change different parts of the same sheet at the same time. Before, one of them had to reload, and a Hunger click just after approval was lost.
 - Sign-up says when the password is too long or the email already has an account.
 - Lists on a sheet stop at 40 entries. Before, extra ones seemed to save and then disappeared.
+- An approved character taken back to draft is checked against the creation limits again if its clan, generation, age or predator type changed.
