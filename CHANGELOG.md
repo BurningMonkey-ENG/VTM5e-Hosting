@@ -35,6 +35,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The site opens on login and sign-up, with a tab to the free roller. The roller moved to `/roller`.
 - On wide screens the dice use the full width, up to 12 in a row, and the character sheet page is wider.
 - The credits say only once that the app is not official.
+- The README picture shows the current character sheet and roll panel.
 - The README introduces the live app. Steps for developers moved to `docs/development.md`.
 - Dice are drawn as a sharper D10, with the ankh and skull centred by eye on the front face. A crit gives that face a white edge, with stars on a normal die and curved fangs on a hunger die.
 - New look for the roller: black, white and red, with a large result panel that turns red on a messy critical or a bestial result. On phones a roll fits on one screen and the controls stay at the bottom. Past two rows of dice, the rows are numbered and scroll.
