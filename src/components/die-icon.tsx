@@ -72,6 +72,10 @@ function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
         <>
           <BoldEdge />
           <Ankh />
+          <path
+            d="M37.5 60.5Q39.0 67.0 43.5 68.5 39.0 70.0 37.5 76.5 36.0 70.0 31.5 68.5 36.0 67.0 37.5 60.5ZM62.5 60.5Q64.0 67.0 68.5 68.5 64.0 70.0 62.5 76.5 61.0 70.0 56.5 68.5 61.0 67.0 62.5 60.5Z"
+            fill={INK}
+          />
         </>
       );
     case "fanged-crit":
@@ -79,7 +83,10 @@ function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
         <>
           <BoldEdge />
           <Ankh />
-          <path d="M36 61h8l-4 12ZM56 61h8l-4 12Z" fill={INK} />
+          <path
+            d="M33.6 61.6C33.8 67.5 35.8 72.6 40.8 76.4 39.4 71 39.6 66 41.4 61.6ZM66.4 61.6C66.2 67.5 64.2 72.6 59.2 76.4 60.6 71 60.4 66 58.6 61.6Z"
+            fill={INK}
+          />
         </>
       );
   }
