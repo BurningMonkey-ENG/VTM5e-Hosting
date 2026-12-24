@@ -1,101 +1,169 @@
-import type { Traits } from "./sheet";
+import { readOrigin, type Origin } from "./origins";
+import type { Story, Traits } from "./sheet";
 
 /**
- * Creation limits from docs/character-rules.md, shown on the sheet while a character is built.
- * The database enforces the same limits (private.within_creation_limits). Change both together.
+ * Creation limits from docs/character-rules.md. Free dots come first, and starting XP pays for the rest.
+ * The database enforces the same sums (private.creation_xp). Change both together.
  */
 
-/** The most traits allowed at 1 dot or more, 2 dots or more, and so on up to 5. */
-type Caps = readonly [number, number, number, number, number];
-
-const ATTRIBUTE_CAPS: Caps = [9, 8, 4, 1, 0];
-export const SKILL_SPREADS: readonly { name: string; rule: string; caps: Caps }[] = [
-  { name: "Jack of all trades", rule: "one at 3, eight at 2, ten at 1", caps: [19, 9, 1, 0, 0] },
-  { name: "Balanced", rule: "three at 3, five at 2, seven at 1", caps: [15, 8, 3, 0, 0] },
-  { name: "Specialist", rule: "one at 4, three at 3, three at 2, three at 1", caps: [10, 7, 4, 1, 0] },
+const ATTRIBUTES = [4, 3, 3, 3, 2, 2, 2, 2, 1];
+const SKILL_SPREADS = [
+  { name: "Jack of all trades", rule: "one at 3, eight at 2, ten at 1", dots: spread([3, 1], [2, 8], [1, 10]) },
+  { name: "Balanced", rule: "three at 3, five at 2, seven at 1", dots: spread([3, 3], [2, 5], [1, 7]) },
+  { name: "Specialist", rule: "one at 4, three at 3, three at 2, three at 1", dots: spread([4, 1], [3, 3], [2, 3], [1, 3]) },
 ];
-const DISCIPLINE_DOTS = 4;
-const DISCIPLINE_MAX = 3;
-const ADVANTAGE_DOTS = 7;
-const PREDATOR_ADVANTAGE_DOTS = 3;
-const FLAW_DOTS = 2;
-const BLOOD_POTENCY = 1;
+const PRICE = { attribute: 5, skill: 3, advantage: 3 };
 
 export interface CreationCheck {
   area: string;
   rule: string;
   status: string;
-  /** Over the limit, so the character cannot be handed in. */
+  over: boolean;
+}
+export interface Creation {
+  checks: CreationCheck[];
+  xp: { start: number; spent: number };
+  /** True when the character cannot be handed in. */
   over: boolean;
 }
 
-export function checkCreation(traits: Traits): CreationCheck[] {
+export function checkCreation(traits: Traits, story: Story): Creation {
+  const origin = readOrigin(story);
   const attributes = Object.values(traits.attributes);
   const skills = Object.values(traits.skills).map((skill) => skill.dots);
-  const disciplines = traits.disciplines.map((discipline) => discipline.dots);
-  const flaws = sum(traits.advantages.filter((entry) => entry.kind === "flaw").map((entry) => entry.dots));
   const advantages = sum(traits.advantages.filter((entry) => entry.kind !== "flaw").map((entry) => entry.dots));
-  const spreads = SKILL_SPREADS.filter((spread) => fits(skills, spread.caps));
-  const highDiscipline = traits.disciplines.find((discipline) => discipline.dots > DISCIPLINE_MAX);
-  const extra = advantages - ADVANTAGE_DOTS;
+  const flaws = sum(traits.advantages.filter((entry) => entry.kind === "flaw").map((entry) => entry.dots));
+  const disciplines = sum(traits.disciplines.map((discipline) => discipline.dots));
 
-  return [
+  const spreads = SKILL_SPREADS.map((entry) => ({
+    ...entry,
+    cost: upgradeCost(skills, entry.dots, PRICE.skill),
+    left: sum(entry.dots) - sum(skills),
+  }));
+  const skillCost = Math.min(...spreads.map((entry) => entry.cost));
+  const cost = {
+    attributes: upgradeCost(attributes, ATTRIBUTES, PRICE.attribute),
+    skills: skillCost,
+    disciplines: disciplineCost(traits, origin),
+    advantages: Math.max(0, advantages - origin.advantages) * PRICE.advantage,
+  };
+  const spent = sum(Object.values(cost));
+  const tooMuch = spent > origin.xp;
+  const noClan = origin.clanDisciplines.length === 0 && disciplines > 0;
+  const tooPotent = traits.bloodPotency > origin.bloodPotency;
+  const paid = (price: number, free: string) =>
+    price > 0 ? { status: `${price} XP on top of the free dots`, over: tooMuch } : { status: free, over: false };
+
+  const checks: CreationCheck[] = [
+    {
+      area: "Experience",
+      rule: "Childer start with 0 XP, neonates with 15 and ancillae with 35. You can save it for later",
+      status: origin.problem ?? `${spent} of ${origin.xp} XP spent${spent < origin.xp ? `, ${origin.xp - spent} saved` : ""}`,
+      over: tooMuch || origin.problem !== null,
+    },
     {
       area: "Attributes",
-      rule: "One at 4, three at 3, four at 2, one at 1",
-      ...(fits(attributes, ATTRIBUTE_CAPS)
-        ? ok(left(sum(ATTRIBUTE_CAPS) - sum(attributes)))
-        : over(excess(attributes, ATTRIBUTE_CAPS))),
+      rule: "One at 4, three at 3, four at 2, one at 1. Raising one costs 5 XP × the new level",
+      ...paid(cost.attributes, left(sum(ATTRIBUTES) - sum(attributes))),
     },
     {
       area: "Skills",
-      rule: SKILL_SPREADS.map((spread) => `${spread.name}: ${spread.rule}`).join(". "),
-      ...(spreads.length > 0
-        ? ok(spreads.map((spread) => `${spread.name}: ${left(sum(spread.caps) - sum(skills))}`).join(", "))
-        : over("Fits none of the three spreads")),
+      rule: `${SKILL_SPREADS.map((entry) => `${entry.name}: ${entry.rule}`).join(". ")}. Raising one costs 3 XP × the new level`,
+      ...paid(
+        cost.skills,
+        spreads.filter((entry) => entry.cost === 0).map((entry) => `${entry.name}: ${left(entry.left)}`).join(", "),
+      ),
     },
     {
       area: "Disciplines",
-      rule: "2 dots in one and 1 in another, or 1 dot in three. Your predator type adds 1 dot",
-      ...(highDiscipline
-        ? over(`${highDiscipline.name || "A Discipline"} is above ${DISCIPLINE_MAX}`)
-        : budget(sum(disciplines), DISCIPLINE_DOTS)),
+      rule: disciplineRule(story, origin),
+      ...(noClan ? { status: "Pick a clan first", over: true } : paid(cost.disciplines, count(disciplines))),
     },
     {
       area: "Merits and backgrounds",
-      rule: `${ADVANTAGE_DOTS} dots, homebrew merits included. Your predator type can add up to ${PREDATOR_ADVANTAGE_DOTS}`,
-      ...(extra > 0 && extra <= PREDATOR_ADVANTAGE_DOTS
-        ? ok(`${advantages} dots, so ${extra} must come from your predator type`)
-        : budget(advantages, extra > 0 ? ADVANTAGE_DOTS + PREDATOR_ADVANTAGE_DOTS : ADVANTAGE_DOTS)),
+      rule: `${origin.advantages} dots, with homebrew merits and predator type included. More cost 3 XP each`,
+      ...paid(cost.advantages, left(origin.advantages - advantages)),
     },
     {
       area: "Flaws",
-      rule: `${FLAW_DOTS} dots, plus any from your predator type`,
-      ...ok(flaws < FLAW_DOTS ? left(FLAW_DOTS - flaws) : count(flaws)),
+      rule: `${origin.flaws} dots, with predator type included`,
+      status: flaws < origin.flaws ? left(origin.flaws - flaws) : count(flaws),
+      over: false,
     },
     {
       area: "Blood Potency",
-      rule: `${BLOOD_POTENCY}, or 0 for a thin-blood. Your Storyteller can raise it for an older vampire`,
-      ...(traits.bloodPotency > BLOOD_POTENCY
-        ? over(`${traits.bloodPotency}, limit ${BLOOD_POTENCY}`)
-        : ok(String(traits.bloodPotency))),
+      rule: `Starts at ${origin.bloodPotency}. XP cannot raise it here, but your Storyteller can`,
+      status: String(traits.bloodPotency),
+      over: tooPotent,
     },
+    { area: "Humanity", rule: "Set by age and predator type", status: `Starts at ${origin.humanity}`, over: false },
   ];
+  return { checks, xp: { start: origin.xp, spent }, over: checks.some((check) => check.over) };
 }
 
-const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
-const atLeast = (dots: readonly number[], level: number) => dots.filter((value) => value >= level).length;
-const fits = (dots: readonly number[], caps: Caps) => caps.every((cap, index) => atLeast(dots, index + 1) <= cap);
-const count = (dots: number) => `${dots} ${dots === 1 ? "dot" : "dots"}`;
-const left = (dots: number) => (dots === 0 ? "Complete" : `${count(dots)} left`);
-const ok = (status: string) => ({ status, over: false });
-const over = (status: string) => ({ status, over: true });
-const budget = (used: number, limit: number) =>
-  used > limit ? over(`${count(used)}, limit ${limit}`) : ok(left(limit - used));
+/** XP from creation that is not spent yet, or 0. */
+export function savedXp(traits: Traits, story: Story): number {
+  const { xp } = checkCreation(traits, story);
+  return Math.max(0, xp.start - xp.spent);
+}
 
-/** Names the highest level with too many traits, such as "3 at 4 or higher, limit 1". */
-function excess(dots: readonly number[], caps: Caps): string {
-  const level = caps.findLastIndex((cap, index) => atLeast(dots, index + 1) > cap) + 1;
-  const limit = caps[level - 1];
-  return level === 5 ? "None can start at 5" : `${atLeast(dots, level)} at ${level} or higher, limit ${limit}`;
+/** The cheapest way to reach `dots` from the free `spread`: the highest trait takes the highest free rating. */
+function upgradeCost(dots: readonly number[], free: readonly number[], price: number): number {
+  const sorted = [...dots].sort((a, b) => b - a);
+  return sum(sorted.map((value, index) => Math.max(0, levelsCost(value) - levelsCost(free[index] ?? 0)) * price));
+}
+
+/** Tries every place for the free clan dots and the predator type's dot, and returns the lowest price. */
+function disciplineCost(traits: Traits, origin: Origin): number {
+  const isIn = (list: readonly string[], name: string) =>
+    list.some((entry) => entry.toLowerCase() === name.trim().toLowerCase());
+  const entries = traits.disciplines
+    .map(({ name, dots }) => ({
+      dots,
+      inClan: isIn(origin.clanDisciplines, name),
+      predator: isIn(origin.predatorDisciplines, name),
+    }))
+    .sort((a, b) => b.dots - a.dots);
+  const targets = [null, ...entries.filter((entry) => entry.predator)];
+
+  const costs = origin.disciplineSpreads.flatMap((spread) =>
+    targets.flatMap((target) =>
+      // Without `target`, the highest rating takes the most free dots. `target` can take any share.
+      [0, 1, 2, 3].map((share) => {
+        const shares = target?.inClan ? spread.filter((_, index) => index !== share) : [...spread];
+        return sum(
+          entries.map((entry) => {
+            const { dots, inClan } = entry;
+            const clanDots = !inClan ? 0 : ((entry === target ? spread[share] : shares.shift()) ?? 0);
+            const free = Math.min(dots, clanDots + (entry === target ? 1 : 0));
+            return (levelsCost(dots) - levelsCost(free)) * (inClan ? origin.prices.clan : origin.prices.other);
+          }),
+        );
+      }),
+    ),
+  );
+  return Math.min(...costs);
+}
+
+function disciplineRule(story: Story, origin: Origin): string {
+  const names = (list: readonly string[]) => list.join(", ");
+  const clan =
+    story.clan === "Thin-blood"
+      ? "1 dot of Thin-Blood Alchemy, with its merit"
+      : `2 dots in one clan Discipline and 1 in another, or 1 dot in three${
+          story.clan === "Caitiff" || origin.clanDisciplines.length === 0 ? "" : ` (${names(origin.clanDisciplines)})`
+        }`;
+  const predator =
+    origin.predatorDisciplines.length > 0 ? `. ${story.predatorType} adds 1 dot in one of ${names(origin.predatorDisciplines)}` : "";
+  const prices = story.clan === "Caitiff" ? "6 XP × the new level" : "5 XP × the new level, or 7 out of clan";
+  return `${clan}${predator}. Raising one costs ${prices}`;
+}
+
+/** 1 + 2 + … up to `level`. Times the price, it is the XP to buy a trait from nothing. */
+const levelsCost = (level: number) => (level * (level + 1)) / 2;
+const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
+const count = (dots: number) => `${dots} ${dots === 1 ? "dot" : "dots"}`;
+const left = (dots: number) => (dots <= 0 ? "Complete" : `${count(dots)} left`);
+function spread(...parts: [dots: number, times: number][]): number[] {
+  return parts.flatMap(([dots, times]) => Array<number>(times).fill(dots));
 }

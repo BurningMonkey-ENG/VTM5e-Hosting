@@ -76,6 +76,8 @@ export interface Conviction {
   touchstone: string;
 }
 export interface Story {
+  /** How long the character has been a vampire. It sets the starting XP. */
+  age: "" | "childer" | "neonate" | "ancilla";
   concept: string;
   clan: string;
   generation: string;
@@ -91,6 +93,7 @@ export type CharacterStatus = "draft" | "pending" | "approved";
 /** Most dice one merit or flaw can add or take away. */
 export const MAX_ADVANTAGE_DICE = 5;
 
+const AGES = ["childer", "neonate", "ancilla"] as const;
 const MAX_LIST = 40;
 const SHORT_TEXT = 120;
 const LONG_TEXT = 600;
@@ -174,6 +177,7 @@ export function parseTrackers(value: unknown, traits: Traits): Trackers {
 export function parseStory(value: unknown): Story {
   const input = record(value);
   return {
+    age: AGES.find((age) => age === input.age) ?? "",
     concept: text(input.concept, SHORT_TEXT),
     clan: text(input.clan, SHORT_TEXT),
     generation: text(input.generation, SHORT_TEXT),
