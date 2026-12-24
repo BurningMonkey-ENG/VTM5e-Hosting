@@ -1,14 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { rollAction, rollStepAction } from "../actions/rolls";
 import type { Result } from "../actions/result";
 import { buildPool, MAX_MODIFIER, type PoolChoice } from "../character/pool";
 import { diceText, traitName, undamaged, willpowerMax, type Trackers, type Traits } from "../character/sheet";
 import type { RollStep, StepResult } from "../db/rolls";
-import { scoreForPlayer } from "../dice/engine";
-import type { SavedRoll } from "../roller/saved-roll";
+import { watchRolls } from "../db/live-rolls";
+import { newestRoll, scoreSaved, type SavedRoll } from "../roller/saved-roll";
 import { PoolBreakdown } from "./pool-breakdown";
 import { Actions, Counts, Dice, Outcome, toggleDie } from "./roll-view";
 import { Stepper } from "./stepper";
@@ -17,6 +17,7 @@ import { ErrorNote, primaryClass } from "./ui";
 /** Rolls the pool picked on the sheet. The server reads the dots and Hunger from the saved sheet. */
 export function SheetRoller(props: {
   characterId: string;
+  chronicleId: string | null;
   traits: Traits;
   trackers: Trackers;
   choice: PoolChoice;
@@ -27,13 +28,18 @@ export function SheetRoller(props: {
   settled: () => Promise<boolean>;
   onStep: (result: StepResult) => void;
 }) {
-  const { characterId, traits, trackers, choice, onChoice, userId, disabled, settled, onStep } = props;
+  const { characterId, chronicleId, traits, trackers, choice, onChoice, userId, disabled, settled, onStep } = props;
   const [saved, setSaved] = useState(props.initialRoll);
   const [difficulty, setDifficulty] = useState(0);
   const [chosen, setChosen] = useState<readonly number[] | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const panel = useRef<HTMLElement>(null);
+
+  // The Storyteller can set a difficulty after the roll.
+  const update = (roll: SavedRoll) =>
+    setSaved((known) => (known?.id === roll.id ? newestRoll(known, roll) : known));
+  useEffect(() => (chronicleId ? watchRolls(chronicleId, update) : undefined), [chronicleId]);
 
   async function run<T>(work: () => Promise<Result<T>>, onDone: (value: T) => void) {
     setPending(true);
@@ -64,7 +70,7 @@ export function SheetRoller(props: {
     void run(
       () => rollStepAction(saved.id, saved.version, rollStep),
       (result) => {
-        setSaved(result.roll);
+        update(result.roll);
         onStep(result);
       },
     );
@@ -75,9 +81,7 @@ export function SheetRoller(props: {
   const advantages = traits.advantages
     .map((advantage, index) => ({ ...advantage, index }))
     .filter((advantage) => advantage.dice !== 0);
-  const score =
-    saved &&
-    scoreForPlayer(saved.roll, saved.difficulty === null ? null : { value: saved.difficulty, hidden: false });
+  const score = saved && scoreSaved(saved);
 
   return (
     <div className="contents xl:sticky xl:top-4 xl:block xl:max-h-[calc(100dvh-2rem)] xl:self-start xl:overflow-y-auto">

@@ -70,6 +70,9 @@ export function outcomeText(score: PlayerScore): { headline: string; detail: str
     crit === "messy" && "Messy critical",
     bestial && (crit === "none" ? "Bestial" : "bestial"),
   ].filter((note) => note !== false);
+  if (success === null) {
+    return { headline: notes.join(" and ") || "Hidden difficulty", detail: "Only the Storyteller knows the result" };
+  }
   const result = success ? "Success" : "Failure";
   const passed =
     margin === null

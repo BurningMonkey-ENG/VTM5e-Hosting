@@ -2,7 +2,7 @@
 
 import { parsePoolChoice } from "../character/pool";
 import { requireUser } from "../db/auth";
-import { addToRoll, rollForCharacter, type RollStep, type StepResult } from "../db/rolls";
+import { addToRoll, rollForCharacter, setDifficulty, type RollStep, type StepResult } from "../db/rolls";
 import { DiceRuleError } from "../dice/engine";
 import { secureD10 } from "../dice/secure-d10";
 import type { SavedRoll } from "../roller/saved-roll";
@@ -12,15 +12,12 @@ import { attempt, type Result } from "./result";
 export async function rollAction(characterId: string, choice: unknown, difficulty: number): Promise<Result<SavedRoll>> {
   const user = await requireUser("/dashboard");
   return attempt(async () => {
-    if (!Number.isInteger(difficulty) || difficulty < 0 || difficulty > 20) {
-      throw new DiceRuleError("Difficulty goes up to 20");
-    }
     return rollForCharacter(
       {
         userId: user.id,
         characterId: String(characterId),
         choice: parsePoolChoice(choice),
-        difficulty: difficulty === 0 ? null : difficulty,
+        difficulty: parseDifficulty(difficulty),
       },
       secureD10,
     );
@@ -33,6 +30,19 @@ export async function rollStepAction(rollId: string, version: number, step: Roll
     if (!Number.isInteger(version)) throw new DiceRuleError("Unknown roll version");
     return addToRoll({ userId: user.id, rollId: String(rollId), version, step: parseStep(step) }, secureD10);
   });
+}
+
+/** For the Storyteller. Difficulty 0 means none. */
+export async function setDifficultyAction(rollId: string, difficulty: number, hidden: boolean): Promise<Result<SavedRoll>> {
+  await requireUser("/dashboard");
+  return attempt(async () => setDifficulty(String(rollId), parseDifficulty(difficulty), hidden === true));
+}
+
+function parseDifficulty(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 20) {
+    throw new DiceRuleError("Difficulty goes up to 20");
+  }
+  return value === 0 ? null : value;
 }
 
 function parseStep(step: unknown): RollStep {

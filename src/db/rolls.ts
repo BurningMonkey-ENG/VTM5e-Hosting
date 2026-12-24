@@ -10,13 +10,15 @@ import { getChronicle, isId } from "./chronicles";
 import { adminDb, check, userDb, UserError } from "./server";
 
 const LOG_LENGTH = 50;
+/** The access rules leave `hidden` empty for everyone but the Storyteller. */
+const COLUMNS = "*, hidden:hidden_difficulties (difficulty)";
 
 export async function listRolls(chronicleId: string): Promise<SavedRoll[]> {
   const db = await userDb();
   const rows = check(
     await db
       .from("rolls")
-      .select()
+      .select(COLUMNS)
       .eq("chronicle_id", chronicleId)
       .order("created_at", { ascending: false })
       .limit(LOG_LENGTH),
@@ -30,12 +32,20 @@ export async function latestRoll(characterId: string): Promise<SavedRoll | null>
   const rows = check(
     await db
       .from("rolls")
-      .select()
+      .select(COLUMNS)
       .eq("character_id", characterId)
       .order("created_at", { ascending: false })
       .limit(1),
   );
   return rows[0] ? savedRoll(rows[0] as RollRow) : null;
+}
+
+/** Only the Storyteller may do this, which the database checks. Null takes the difficulty away. */
+export async function setDifficulty(rollId: string, difficulty: number | null, hidden: boolean): Promise<SavedRoll> {
+  if (!isId(rollId)) throw new UserError("That roll does not exist.");
+  const db = await userDb();
+  check(await db.rpc("set_roll_difficulty", { p_roll: rollId, p_difficulty: difficulty, p_hidden: hidden }));
+  return savedRoll(check(await db.from("rolls").select(COLUMNS).eq("id", rollId).single()) as RollRow);
 }
 
 export async function rollForCharacter(
