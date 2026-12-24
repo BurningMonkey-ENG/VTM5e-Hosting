@@ -5,10 +5,11 @@ import { useRef, useState } from "react";
 import { rollAction, rollStepAction } from "../actions/rolls";
 import type { Result } from "../actions/result";
 import { buildPool, MAX_MODIFIER, type PoolChoice } from "../character/pool";
-import { undamaged, willpowerMax, type Trackers, type Traits } from "../character/sheet";
+import { diceText, traitName, undamaged, willpowerMax, type Trackers, type Traits } from "../character/sheet";
 import type { RollStep, StepResult } from "../db/rolls";
 import { scoreForPlayer } from "../dice/engine";
 import type { SavedRoll } from "../roller/saved-roll";
+import { PoolBreakdown } from "./pool-breakdown";
 import { Actions, Counts, Dice, Outcome, toggleDie } from "./roll-view";
 import { Stepper } from "./stepper";
 import { ErrorNote, primaryClass } from "./ui";
@@ -71,9 +72,9 @@ export function SheetRoller(props: {
 
   const pool = buildPool(traits, choice);
   const text = pool.parts.map((part) => `${part.label} ${String(part.dots).replace("-", "−")}`).join(" + ");
-  const merits = traits.advantages.flatMap((advantage, index) =>
-    advantage.kind === "flaw" ? [] : [{ ...advantage, index }],
-  );
+  const advantages = traits.advantages
+    .map((advantage, index) => ({ ...advantage, index }))
+    .filter((advantage) => advantage.dice !== 0);
   const score =
     saved &&
     scoreForPlayer(saved.roll, saved.difficulty === null ? null : { value: saved.difficulty, hidden: false });
@@ -88,27 +89,34 @@ export function SheetRoller(props: {
             {saved && (
               <>
                 <Counts roll={saved.roll} />
-                <Dice
-                  key={saved.id}
-                  roll={saved.roll}
-                  chosen={chosen}
-                  onToggle={(dieId) => setChosen((ids) => toggleDie(ids, dieId))}
-                />
-                {saved.rollerId === userId && (
-                  <Actions
+                <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_15rem] 2xl:gap-x-6">
+                  <Dice
+                    key={saved.id}
                     roll={saved.roll}
                     chosen={chosen}
-                    pending={pending || disabled}
-                    willpowerLeft={undamaged(willpowerMax(traits), trackers.willpower)}
-                    onChoose={setChosen}
-                    onBonus={(dieId) => step({ kind: "bonus", dieId })}
-                    onAllBonus={() => step({ kind: "all-bonus" })}
-                    onWillpower={(dieIds) => step({ kind: "willpower", dieIds })}
+                    onToggle={(dieId) => setChosen((ids) => toggleDie(ids, dieId))}
                   />
-                )}
+                  {saved.rollerId === userId && (
+                    <div className="2xl:col-span-2">
+                      <Actions
+                        roll={saved.roll}
+                        chosen={chosen}
+                        pending={pending || disabled}
+                        willpowerLeft={undamaged(willpowerMax(traits), trackers.willpower)}
+                        onChoose={setChosen}
+                        onBonus={(dieId) => step({ kind: "bonus", dieId })}
+                        onAllBonus={() => step({ kind: "all-bonus" })}
+                        onWillpower={(dieIds) => step({ kind: "willpower", dieIds })}
+                      />
+                    </div>
+                  )}
+                  <div className="min-w-0 2xl:col-start-2 2xl:row-start-1">
+                    <PoolBreakdown pool={saved.pool} roll={saved.roll} />
+                  </div>
+                </div>
               </>
             )}
-            <div className="grid grid-cols-2 gap-3 border-t-2 border-line pt-4 xl:grid-cols-1 xl:gap-0 xl:pt-0">
+            <div className="grid grid-cols-2 gap-3 border-t-2 border-line pt-4 xl:grid-cols-1 xl:gap-0 xl:pt-0 2xl:grid-cols-2 2xl:gap-x-8">
               <Stepper
                 label="Modifier"
                 value={choice.modifier}
@@ -118,25 +126,31 @@ export function SheetRoller(props: {
               />
               <Stepper label="Difficulty" value={difficulty} min={0} max={20} zero="None" onChange={setDifficulty} />
             </div>
-            {merits.length > 0 && (
+            {advantages.length > 0 && (
               <fieldset>
-                <legend className="font-bold">Merits that add dice</legend>
-                {merits.map((merit) => (
-                  <label key={merit.index} className="flex min-h-11 items-center gap-3">
+                <legend className="font-bold">Merits and flaws that change this roll</legend>
+                {advantages.map(({ index, name, kind, dice, when }) => (
+                  <label key={index} className="flex min-h-11 items-center gap-3">
                     <input
                       type="checkbox"
                       className="size-5 accent-blood"
-                      checked={choice.advantages.includes(merit.index)}
+                      checked={choice.advantages.includes(index)}
                       onChange={(event) =>
                         onChoice({
                           ...choice,
                           advantages: event.target.checked
-                            ? [...choice.advantages, merit.index]
-                            : choice.advantages.filter((index) => index !== merit.index),
+                            ? [...choice.advantages, index]
+                            : choice.advantages.filter((other) => other !== index),
                         })
                       }
                     />
-                    {merit.name || "Unnamed"} +{merit.dots}
+                    <span className="min-w-0 break-words">
+                      {name || "Unnamed"} {diceText(dice)}{" "}
+                      <span className="text-ash">
+                        {traitName(kind)}
+                        {when && `, ${when}`}
+                      </span>
+                    </span>
                   </label>
                 ))}
               </fieldset>
