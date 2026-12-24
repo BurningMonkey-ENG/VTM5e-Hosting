@@ -22,6 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The site opens on login and sign-up, with a tab to the free roller. The roller moved to `/roller`.
 - The credits say only once that the app is not official.
 - The README introduces the live app. Steps for developers moved to `docs/development.md`.
 - Dice are drawn as a sharper D10, with the ankh and skull centred by eye on the front face. A crit gives that face a white edge, with stars on a normal die and curved fangs on a hunger die.
