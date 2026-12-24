@@ -1,10 +1,10 @@
 -- An approved character returns to its table without a limits check only when what gave its dots
 -- (clan, generation, age and predator type) is unchanged too. Before, only the dots were compared.
 
-alter table public.characters add column approved_origin text[];
+alter table public.characters add column approved_story jsonb;
 
 -- What earlier characters were approved with was not kept, so they start from what they have now.
-update public.characters set approved_origin = private.origin(story) where approved_traits is not null;
+update public.characters set approved_story = story where approved_traits is not null;
 
 create or replace function private.guard_character() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -28,7 +28,7 @@ begin
     and not private.is_storyteller(new.chronicle_id)
     and not (
       new.traits is not distinct from old.approved_traits
-      and private.origin(new.story) is not distinct from old.approved_origin
+      and private.origin(new.story) is not distinct from private.origin(old.approved_story)
       and new.chronicle_id = old.approved_in
     )
     and not private.within_creation_limits(new.traits, new.story)
@@ -38,7 +38,7 @@ begin
 
   if old.status = 'approved' and new.status <> 'approved' then
     new.approved_traits := old.traits;
-    new.approved_origin := private.origin(old.story);
+    new.approved_story := old.story;
     new.approved_in := old.chronicle_id;
   end if;
   new.version := old.version + 1;
