@@ -16,7 +16,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A live roll log for each chronicle that nobody can edit.
 - Database updates on every production build, and a daily check that keeps the free database awake.
 - A button that rolls all the bonus dice on offer at once.
-- A count of successes, fails, skulls and crits above the dice.
+- A count of successes, fails, skulls and crits above the dice. After a Willpower reroll, square brackets show how many skulls there were before it.
 - The official Dark Pack logo, next to the legal notice.
 - Web dice roller with symbol dice, bonus dice, Willpower rerolls, an optional difficulty and both rulesets. Dice are rolled on the server.
 - Dice engine for the homebrew and default V5 rules, with a case-by-case specification and tests.

@@ -2,7 +2,7 @@ import { describe, expect, it, test } from "vitest";
 
 import { DiceRuleError, type D10, type Roll } from "../dice/engine";
 import { applyRollRequest, BadRequestError, MAX_POOL } from "./request";
-import { countFaces, faceSymbol } from "./symbols";
+import { countFaces, faceSymbol, skullsBeforeReroll } from "./symbols";
 
 const always = (face: number): D10 => () => face;
 
@@ -127,5 +127,27 @@ describe("die faces", () => {
       bonusRolled: false,
     }));
     expect(countFaces({ dice, ruleset })).toEqual(expected);
+  });
+});
+
+describe("skulls before a reroll", () => {
+  const die = (id: number, face: number, bonusFrom: number | null = null) =>
+    ({ id, kind: "normal", face, bonusFrom, bonusRolled: false }) as const;
+
+  it("shows nothing until Willpower is spent", () => {
+    expect(skullsBeforeReroll({ ruleset: "homebrew", dice: [die(0, 1)], willpower: [] })).toBeNull();
+  });
+
+  it("counts rerolled skulls and leaves out new ones", () => {
+    const dice = [die(0, 7), die(1, 1), die(2, 1)];
+    const willpower = [[{ dieId: 0, from: 1, to: 1 }, { dieId: 2, from: 4, to: 1 }], [{ dieId: 0, from: 1, to: 7 }]];
+    expect(skullsBeforeReroll({ ruleset: "homebrew", dice, willpower })).toBe(2);
+    expect(skullsBeforeReroll({ ruleset: "default", dice, willpower })).toBe(0);
+  });
+
+  it("leaves out bonus dice that came from a rerolled 10", () => {
+    const dice = [die(0, 10), die(1, 10), die(2, 1, 0), die(3, 1, 1)];
+    const willpower = [[{ dieId: 0, from: 3, to: 10 }]];
+    expect(skullsBeforeReroll({ ruleset: "homebrew", dice, willpower })).toBe(1);
   });
 });
