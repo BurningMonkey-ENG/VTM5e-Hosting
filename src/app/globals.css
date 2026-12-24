@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
+/* Tall enough to pin the controls without covering the dice. */
+@custom-variant tall (@media (min-height: 36rem));
+
 @theme {
-  --color-night: #15161c;
-  --color-panel: #1f2129;
-  --color-line: #3a3d49;
-  --color-bone: #ece6d8;
-  --color-ash: #aaa9b0;
-  --color-blood: #a3182b;
-  --color-blood-light: #f08a8f;
+  --color-night: #0c0c0e;
+  --color-panel: #26262b;
+  --color-line: #3a3a40;
+  --color-bone: #f4f4f2;
+  --color-ash: #b4b4ba;
+  --color-blood: #c4142a;
+  --font-sans: var(--font-alegreya-sans), sans-serif;
   --font-display: var(--font-grenze), serif;
   --animate-land: land 320ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
 
@@ -22,11 +25,73 @@
 body {
   background: var(--color-night);
   color: var(--color-bone);
+  font-variant-numeric: lining-nums;
 }
 
 :focus-visible {
   outline: 3px solid var(--color-bone);
   outline-offset: 3px;
+}
+
+/*
+ * Dice sit five to a row, or seven on wide screens. Past two rows, the rows get
+ * numbers and the list scrolls, with the top of the next row showing.
+ */
+.dice-rows {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 3.6875rem));
+  gap: 0.5rem;
+  counter-reset: dice-row;
+}
+
+.dice-rows > li {
+  position: relative;
+}
+
+@media (width < 80rem) {
+  .dice-rows:has(> :nth-child(11)) {
+    max-height: 10.75rem;
+    @apply numbered-rows;
+  }
+
+  .dice-rows:has(> :nth-child(11)) > :nth-child(5n + 1)::before {
+    @apply row-number;
+  }
+}
+
+@media (width >= 80rem) {
+  .dice-rows {
+    grid-template-columns: repeat(7, minmax(0, 5.75rem));
+    gap: 1rem;
+  }
+
+  .dice-rows:has(> :nth-child(15)) {
+    max-height: 16.5rem;
+    @apply numbered-rows;
+  }
+
+  .dice-rows:has(> :nth-child(15)) > :nth-child(7n + 1)::before {
+    @apply row-number;
+  }
+}
+
+@utility numbered-rows {
+  overflow-y: auto;
+  padding: 0.25rem 0.25rem 0.25rem 1.5rem;
+  scrollbar-color: var(--color-ash) transparent;
+  scrollbar-width: thin;
+}
+
+@utility row-number {
+  counter-increment: dice-row;
+  content: counter(dice-row) / "";
+  position: absolute;
+  top: 0;
+  left: -1.5rem;
+  display: grid;
+  height: 4rem;
+  place-items: center start;
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {
