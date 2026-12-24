@@ -1,6 +1,6 @@
 import { DiceRuleError } from "../dice/engine";
 import { MAX_POOL } from "../roller/request";
-import { ALL_ATTRIBUTES, ALL_SKILLS, traitName, type Attribute, type Skill, type Traits } from "./sheet";
+import { ALL_ATTRIBUTES, ALL_SKILLS, traitName, type AdvantageKind, type Attribute, type Skill, type Traits } from "./sheet";
 
 /** What the player picked. The dots always come from the saved sheet, never from the browser. */
 export interface PoolChoice {
@@ -13,7 +13,10 @@ export interface PoolChoice {
 
 export interface PoolPart {
   label: string;
+  /** Dice this part adds. Below 0 for a flaw or a negative modifier. */
   dots: number;
+  /** Missing on rolls saved before parts had a kind. */
+  kind?: "attribute" | "skill" | "modifier" | AdvantageKind;
 }
 export interface Pool {
   size: number;
@@ -24,23 +27,25 @@ export const MAX_MODIFIER = 10;
 
 export function buildPool(traits: Traits, choice: PoolChoice): Pool {
   const parts: PoolPart[] = [
-    { label: traitName(choice.attribute), dots: traits.attributes[choice.attribute] },
+    { label: traitName(choice.attribute), dots: traits.attributes[choice.attribute], kind: "attribute" },
   ];
   if (choice.skill) {
-    parts.push({ label: traitName(choice.skill), dots: traits.skills[choice.skill].dots });
+    parts.push({ label: traitName(choice.skill), dots: traits.skills[choice.skill].dots, kind: "skill" });
   }
   for (const index of new Set(choice.advantages)) {
     const advantage = traits.advantages[index];
-    if (!advantage || advantage.kind === "flaw") {
-      throw new DiceRuleError("That merit is not on the sheet");
-    }
-    parts.push({ label: advantage.name || "Unnamed merit", dots: advantage.dots });
+    if (!advantage) throw new DiceRuleError("That merit or flaw is not on the sheet");
+    const { name, kind, dice } = advantage;
+    if (dice === 0) continue; // Not every merit or flaw changes a pool (P4).
+    parts.push({ label: name || `Unnamed ${kind}`, dots: dice, kind });
   }
-  if (choice.modifier !== 0) parts.push({ label: "Modifier", dots: choice.modifier });
-  const total = parts.reduce((sum, part) => sum + part.dots, 0);
+  if (choice.modifier !== 0) parts.push({ label: "Modifier", dots: choice.modifier, kind: "modifier" });
   // A pool never drops below one die (E6).
-  return { size: Math.min(MAX_POOL, Math.max(1, total)), parts };
+  return { size: Math.min(MAX_POOL, Math.max(1, poolTotal(parts))), parts };
 }
+
+/** The parts added up, before the limits on a pool. */
+export const poolTotal = (parts: readonly PoolPart[]) => parts.reduce((sum, part) => sum + part.dots, 0);
 
 /** Checks a choice sent by the browser. */
 export function parsePoolChoice(value: unknown): PoolChoice {

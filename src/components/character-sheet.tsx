@@ -8,7 +8,9 @@ import {
   ATTRIBUTES,
   bloodValues,
   CLANS,
+  diceText,
   GROUPS,
+  MAX_ADVANTAGE_DICE,
   parseTrackers,
   SKILLS,
   traitName,
@@ -108,7 +110,7 @@ export function CharacterSheet(props: {
   const blood = bloodValues(traits.bloodPotency);
 
   return (
-    <div className={`grid gap-10 ${canRoll ? "xl:grid-cols-[minmax(0,1fr)_27rem]" : ""}`}>
+    <div className={`grid gap-10 ${canRoll ? "xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_42rem]" : ""}`}>
       <div className="grid min-w-0 content-start gap-10">
         <header className="grid gap-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -320,12 +322,35 @@ export function CharacterSheet(props: {
                       onClick={() => setTraits({ advantages: removeAt(traits.advantages, index) })}
                     />
                   </div>
+                  <label className="grid gap-1.5">
+                    <span className="font-bold">Effect on rolls</span>
+                    <select
+                      className={inputClass}
+                      value={advantage.dice}
+                      onChange={(event) => set({ dice: Number(event.target.value) })}
+                    >
+                      {DICE_EFFECTS.map((dice) => (
+                        <option key={dice} value={dice}>
+                          {dice === 0 ? "None" : `${diceText(dice)} ${Math.abs(dice) === 1 ? "die" : "dice"}`}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {advantage.dice !== 0 && (
+                    <TextInput label="Applies when" value={advantage.when} onChange={(when) => set({ when })} />
+                  )}
                 </div>
               ) : (
                 <div key={index} className="flex items-center justify-between gap-3">
-                  <span>
+                  <span className="min-w-0">
                     <span className="text-lg font-bold">{advantage.name || "Unnamed"}</span>{" "}
                     <span className="text-ash">{traitName(advantage.kind)}</span>
+                    {advantage.dice !== 0 && (
+                      <span className="block text-sm break-words text-ash">
+                        {diceText(advantage.dice)} {Math.abs(advantage.dice) === 1 ? "die" : "dice"}
+                        {advantage.when && `, ${advantage.when}`}
+                      </span>
+                    )}
                   </span>
                   <Dots label={advantage.name || "Advantage"} value={advantage.dots} />
                 </div>
@@ -335,7 +360,7 @@ export function CharacterSheet(props: {
               <button
                 type="button"
                 className={buttonClass}
-                onClick={() => setTraits({ advantages: [...traits.advantages, { name: "", kind: "merit", dots: 1 }] })}
+                onClick={() => setTraits({ advantages: [...traits.advantages, { name: "", kind: "merit", dots: 1, dice: 0, when: "" }] })}
               >
                 Add merit, background or flaw
               </button>
@@ -439,6 +464,8 @@ const STORY_FIELDS = [
   { key: "ambition", label: "Ambition", long: true },
   { key: "desire", label: "Desire", long: true },
 ] as const;
+
+const DICE_EFFECTS = Array.from({ length: 2 * MAX_ADVANTAGE_DICE + 1 }, (_, index) => MAX_ADVANTAGE_DICE - index);
 
 const replaceAt = <T,>(items: readonly T[], index: number, item: T) => items.map((old, i) => (i === index ? item : old));
 const removeAt = <T,>(items: readonly T[], index: number) => items.filter((_, i) => i !== index);

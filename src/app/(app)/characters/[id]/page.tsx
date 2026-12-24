@@ -27,7 +27,7 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
   const storyteller = chronicle?.storytellerId === user.id;
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8">
+    <div className="mx-auto grid max-w-7xl gap-8 2xl:max-w-[108rem]">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <StatusBadge status={character.status} />
         {chronicle && (
