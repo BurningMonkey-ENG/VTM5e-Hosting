@@ -1,0 +1,139 @@
+import type { Story } from "./sheet";
+
+/**
+ * What clan, generation, age and predator type give a new character (docs/character-rules.md).
+ * supabase/migrations holds the same tables. src/db/schema.test.ts checks that they agree.
+ */
+
+export const DISCIPLINES = [
+  "Animalism", "Auspex", "Blood Sorcery", "Celerity", "Dominate", "Fortitude", "Obfuscate",
+  "Oblivion", "Potence", "Presence", "Protean", "Thin-Blood Alchemy",
+] as const;
+export type DisciplineName = (typeof DISCIPLINES)[number];
+
+/** Caitiff have no clan Disciplines, so every Discipline counts as theirs. */
+export const CLAN_DISCIPLINES: Record<string, readonly DisciplineName[]> = {
+  "Banu Haqim": ["Blood Sorcery", "Celerity", "Obfuscate"],
+  Brujah: ["Celerity", "Potence", "Presence"],
+  Caitiff: DISCIPLINES,
+  Gangrel: ["Animalism", "Fortitude", "Protean"],
+  Hecata: ["Auspex", "Fortitude", "Oblivion"],
+  Lasombra: ["Dominate", "Oblivion", "Potence"],
+  Malkavian: ["Auspex", "Dominate", "Obfuscate"],
+  Ministry: ["Obfuscate", "Presence", "Protean"],
+  Nosferatu: ["Animalism", "Obfuscate", "Potence"],
+  Ravnos: ["Animalism", "Obfuscate", "Presence"],
+  Salubri: ["Auspex", "Dominate", "Fortitude"],
+  "Thin-blood": ["Thin-Blood Alchemy"],
+  Toreador: ["Auspex", "Celerity", "Presence"],
+  Tremere: ["Auspex", "Blood Sorcery", "Dominate"],
+  Tzimisce: ["Animalism", "Dominate", "Protean"],
+  Ventrue: ["Dominate", "Fortitude", "Presence"],
+};
+
+export interface PredatorType {
+  /** One free dot in one of these. */
+  disciplines: readonly DisciplineName[];
+  /** Free dots of merits and backgrounds. */
+  advantages: number;
+  flaws: number;
+  humanity: number;
+  bloodPotency: number;
+  /** What the dots are for, and the specialty. */
+  gives: string;
+}
+
+const predator = (
+  disciplines: readonly DisciplineName[],
+  advantages: number,
+  flaws: number,
+  gives: string,
+  other: { humanity?: number; bloodPotency?: number } = {},
+): PredatorType => ({ disciplines, advantages, flaws, humanity: 0, bloodPotency: 0, gives, ...other });
+
+export const PREDATOR_TYPES: Record<string, PredatorType> = {
+  Alleycat: predator(["Celerity", "Potence"], 3, 0, "Contacts (criminal) 3. Specialty in Intimidation or Brawl", { humanity: -1 }),
+  Bagger: predator(["Blood Sorcery", "Oblivion", "Obfuscate"], 3, 2, "Iron Gullet 3, and the flaw Enemy 2. Specialty in Larceny or Streetwise"),
+  "Blood Leech": predator(["Celerity", "Protean"], 0, 4, "The flaws Diablerist or Shunned 2 and Prey Exclusion 2. Specialty in Brawl or Stealth", { humanity: -1, bloodPotency: 1 }),
+  Cleaver: predator(["Animalism", "Dominate"], 2, 1, "Herd 2, and the flaw Dark Secret 1. Specialty in Persuasion or Subterfuge"),
+  Consensualist: predator(["Auspex", "Fortitude"], 0, 2, "The flaws Dark Secret 1 and Prey Exclusion 1. Specialty in Medicine or Persuasion", { humanity: 1 }),
+  Extortionist: predator(["Dominate", "Potence"], 3, 2, "3 dots between Contacts and Resources, and the flaw Enemy 2. Specialty in Intimidation or Larceny"),
+  Farmer: predator(["Animalism", "Protean"], 0, 2, "The flaw Farmer 2. Specialty in Animal Ken or Survival", { humanity: 1 }),
+  Graverobber: predator(["Fortitude", "Oblivion"], 4, 2, "Iron Gullet 3 and Haven 1, and the flaw Obvious Predator 2. Specialty in Occult or Medicine"),
+  Osiris: predator(["Blood Sorcery", "Presence"], 3, 2, "3 dots between Fame and Herd, and 2 flaw dots between Enemy and mythic flaws. Specialty in Occult or Performance"),
+  Sandman: predator(["Auspex", "Obfuscate"], 1, 0, "Resources 1. Specialty in Medicine or Stealth"),
+  "Scene Queen": predator(["Dominate", "Potence"], 2, 1, "Fame 1 and Contacts 1, and the flaw Disliked or Prey Exclusion 1. Specialty in Etiquette, Leadership or Streetwise"),
+  Siren: predator(["Fortitude", "Presence"], 2, 1, "Beautiful 2, and the flaw Enemy 1. Specialty in Persuasion or Subterfuge"),
+};
+/** Only these clans can take Blood Sorcery from a predator type. */
+const BLOOD_SORCERERS = ["Banu Haqim", "Tremere"];
+
+export const AGES = {
+  childer: { label: "Childer", xp: 0, extraDots: 0, humanity: 0 },
+  neonate: { label: "Neonate", xp: 15, extraDots: 0, humanity: 0 },
+  ancilla: { label: "Ancilla", xp: 35, extraDots: 2, humanity: -1 },
+} as const;
+export type Age = keyof typeof AGES;
+
+export const GENERATIONS = ["10th", "11th", "12th", "13th", "14th", "15th", "16th"] as const;
+
+export interface Origin {
+  /** Set when the choices do not go together. */
+  problem: string | null;
+  xp: number;
+  bloodPotency: number;
+  humanity: number;
+  clanDisciplines: readonly DisciplineName[];
+  predatorDisciplines: readonly DisciplineName[];
+  /** XP per level of a Discipline, in clan and out of clan. */
+  prices: { clan: number; other: number };
+  /** Ways to spread the free clan dots. */
+  disciplineSpreads: readonly (readonly number[])[];
+  advantages: number;
+  flaws: number;
+}
+
+type Choices = Pick<Story, "clan" | "generation" | "age" | "predatorType">;
+
+export function readOrigin(story: Choices): Origin {
+  const age = AGES[story.age || "childer"];
+  const generation = generationNumber(story.generation);
+  const thinBlood = story.clan === "Thin-blood";
+  const type = Object.hasOwn(PREDATOR_TYPES, story.predatorType) ? PREDATOR_TYPES[story.predatorType] : undefined;
+  const start = thinBlood ? 0 : generation === null ? 1 : generation >= 14 ? 0 : generation >= 12 ? 1 : 2;
+  return {
+    problem: findProblem(story.age, generation, thinBlood),
+    xp: age.xp,
+    bloodPotency: start + (type?.bloodPotency ?? 0),
+    humanity: 7 + age.humanity + (type?.humanity ?? 0),
+    clanDisciplines: Object.hasOwn(CLAN_DISCIPLINES, story.clan) ? CLAN_DISCIPLINES[story.clan]! : [],
+    predatorDisciplines: (type?.disciplines ?? []).filter(
+      (name) => name !== "Blood Sorcery" || BLOOD_SORCERERS.includes(story.clan),
+    ),
+    prices: { clan: story.clan === "Caitiff" ? 6 : 5, other: 7 },
+    disciplineSpreads: thinBlood ? [[1]] : [[2, 1], [1, 1, 1]],
+    // Thin-bloods take up to 3 thin-blood merits, each with a flaw, on top of the usual dots.
+    advantages: 7 + age.extraDots + (type?.advantages ?? 0) + (thinBlood ? 3 : 0),
+    flaws: 2 + age.extraDots + (type?.flaws ?? 0),
+  };
+}
+
+function findProblem(age: Choices["age"], generation: number | null, thinBlood: boolean): string | null {
+  if (generation !== null && (generation < 10 || generation > 16)) return "Pick a generation from 10th to 16th";
+  if (thinBlood) {
+    if (generation !== null && generation < 14) return "Thin-bloods are 14th generation or later";
+    return age === "neonate" || age === "ancilla" ? "Thin-bloods are childer" : null;
+  }
+  if (age === "ancilla") {
+    return generation === 10 || generation === 11 ? null : "Ancillae are 10th or 11th generation";
+  }
+  if (age === "neonate") {
+    return generation === 12 || generation === 13 ? null : "Neonates are 12th or 13th generation";
+  }
+  return generation !== null && generation < 12 ? "10th and 11th generation characters are ancillae" : null;
+}
+
+function generationNumber(text: string): number | null {
+  const digits = /^(\d{1,2})(?!\d)/.exec(text)?.[1];
+  return digits === undefined ? null : Number(digits);
+}
