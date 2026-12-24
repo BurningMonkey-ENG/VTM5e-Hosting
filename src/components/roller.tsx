@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import {
   bonusOffers,
+  canSpendWillpower,
   scoreForPlayer,
   type PlayerScore,
   type Roll,
@@ -228,15 +229,17 @@ function Dice(props: {
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-x-3 gap-y-4 sm:grid-cols-[repeat(auto-fill,5.5rem)]">
       {roll.dice.map((die) => {
-        const reroll = roll.willpower?.find((entry) => entry.dieId === die.id);
+        const rerolls = roll.willpower.flat().filter((entry) => entry.dieId === die.id);
+        const skulls =
+          roll.ruleset === "homebrew" ? rerolls.filter((entry) => entry.from === 1).length : 0;
         const name = dieName(die, roll.ruleset);
         const picked = chosen?.includes(die.id) ?? false;
         const icon = (
           // The key replays the landing animation when Willpower changes the die.
           <span
-            key={reroll ? "rerolled" : "first"}
+            key={rerolls.length}
             className="block animate-land"
-            style={{ animationDelay: die.bonusFrom === null && !reroll ? `${die.id * 35}ms` : "0ms" }}
+            style={{ animationDelay: die.bonusFrom === null && rerolls.length === 0 ? `${die.id * 35}ms` : "0ms" }}
           >
             <DieIcon die={die} ruleset={roll.ruleset} />
           </span>
@@ -260,9 +263,9 @@ function Dice(props: {
               </div>
             )}
             {die.bonusFrom !== null && <span className="mt-1 block">Bonus</span>}
-            {reroll && (
+            {rerolls.length > 0 && (
               <span className="mt-1 block">
-                {reroll.from === 1 && roll.ruleset === "homebrew" ? "Rerolled skull, −1" : "Rerolled"}
+                {skulls > 0 ? `Rerolled skull, −${skulls}` : "Rerolled"}
               </span>
             )}
           </li>
@@ -313,9 +316,9 @@ function Actions(props: {
     const first = matching[0];
     return first ? [{ kind, first, count: matching.length }] : [];
   });
-  const canReroll = !roll.willpower && roll.dice.some((die) => die.kind === "normal");
+  const spent = roll.willpower.length;
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       {groups.map(({ kind, first, count }) => (
         <button
           key={kind}
@@ -327,11 +330,12 @@ function Actions(props: {
           Roll a {kind} bonus die{count > 1 && ` (${count} left)`}
         </button>
       ))}
-      {canReroll && (
+      {canSpendWillpower(roll) && (
         <button type="button" className={button} disabled={pending} onClick={() => onChoose([])}>
-          Spend Willpower
+          {spent > 0 ? "Spend Willpower again" : "Spend Willpower"}
         </button>
       )}
+      {spent > 0 && <p className="text-ash">Willpower spent: {spent}</p>}
     </div>
   );
 }

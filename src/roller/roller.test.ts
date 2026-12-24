@@ -31,13 +31,14 @@ describe("roll requests", () => {
       { action: "willpower", roll: send(bonus), dieIds: [1] },
       always(7),
     );
-    expect(rerolled.willpower).toEqual([{ dieId: 1, from: 10, to: 7 }]);
-    expect(() =>
-      applyRollRequest(
-        { action: "willpower", roll: send(rerolled), dieIds: [2] },
-        always(7),
-      ),
-    ).toThrow(DiceRuleError);
+    const again = applyRollRequest(
+      { action: "willpower", roll: send(rerolled), dieIds: [2] },
+      always(8),
+    );
+    expect(again.willpower).toEqual([
+      [{ dieId: 1, from: 10, to: 7 }],
+      [{ dieId: 2, from: 10, to: 8 }],
+    ]);
   });
 
   it("refuses a pool above the server limit", () => {
