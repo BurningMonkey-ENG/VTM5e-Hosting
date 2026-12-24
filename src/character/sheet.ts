@@ -43,6 +43,10 @@ export interface Advantage {
   name: string;
   kind: AdvantageKind;
   dots: number;
+  /** Dice it adds to a pool when it applies. Below 0 takes dice away, 0 leaves pools alone. */
+  dice: number;
+  /** When it applies, in the player's words. */
+  when: string;
 }
 
 /** Everything bought with dots. Locked for the player once the character is approved. */
@@ -84,6 +88,9 @@ export interface Story {
 
 export type CharacterStatus = "draft" | "pending" | "approved";
 
+/** Most dice one merit or flaw can add or take away. */
+export const MAX_ADVANTAGE_DICE = 5;
+
 const MAX_LIST = 40;
 const SHORT_TEXT = 120;
 const LONG_TEXT = 600;
@@ -113,6 +120,9 @@ export function traitName(key: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
+/** "+2" or "−1". */
+export const diceText = (dice: number) => (dice < 0 ? `−${-dice}` : `+${dice}`);
+
 export function parseTraits(value: unknown): Traits {
   const input = record(value);
   const attributes = record(input.attributes);
@@ -132,11 +142,18 @@ export function parseTraits(value: unknown): Traits {
       dots: whole(entry.dots, 0, 5),
       powers: text(entry.powers, LONG_TEXT),
     })),
-    advantages: list(input.advantages).map((entry) => ({
-      name: text(entry.name, SHORT_TEXT),
-      kind: entry.kind === "background" || entry.kind === "flaw" ? entry.kind : "merit",
-      dots: whole(entry.dots, 0, 5),
-    })),
+    advantages: list(input.advantages).map((entry) => {
+      const kind = entry.kind === "background" || entry.kind === "flaw" ? entry.kind : "merit";
+      const dots = whole(entry.dots, 0, 5);
+      return {
+        name: text(entry.name, SHORT_TEXT),
+        kind,
+        dots,
+        // Sheets saved before this field existed added a merit's dots and ignored flaws.
+        dice: whole(entry.dice, -MAX_ADVANTAGE_DICE, MAX_ADVANTAGE_DICE, kind === "flaw" ? 0 : dots),
+        when: text(entry.when, SHORT_TEXT),
+      };
+    }),
     bloodPotency: whole(input.bloodPotency, 0, 10),
   };
 }
