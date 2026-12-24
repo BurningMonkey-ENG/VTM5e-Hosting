@@ -106,6 +106,7 @@ export function Roller() {
                 pending={pending}
                 onChoose={setChosen}
                 onBonus={(dieId) => void send({ action: "bonus", roll, dieId })}
+                onAllBonus={() => void send({ action: "all-bonus", roll })}
                 onWillpower={(dieIds) => void send({ action: "willpower", roll, dieIds })}
               />
             </>

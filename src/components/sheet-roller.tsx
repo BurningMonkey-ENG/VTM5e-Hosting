@@ -102,6 +102,7 @@ export function SheetRoller(props: {
                     willpowerLeft={undamaged(willpowerMax(traits), trackers.willpower)}
                     onChoose={setChosen}
                     onBonus={(dieId) => step({ kind: "bonus", dieId })}
+                    onAllBonus={() => step({ kind: "all-bonus" })}
                     onWillpower={(dieIds) => step({ kind: "willpower", dieIds })}
                   />
                 )}

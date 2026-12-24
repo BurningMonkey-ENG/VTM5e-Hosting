@@ -1,4 +1,5 @@
 import {
+  bonusOffers,
   DiceRuleError,
   rollBonusDie,
   rollPool,
@@ -18,6 +19,7 @@ const MAX_DICE = 200;
 export type RollRequest =
   | { action: "roll"; pool: number; hunger: number; ruleset: Ruleset }
   | { action: "bonus"; roll: Roll; dieId: number }
+  | { action: "all-bonus"; roll: Roll }
   | { action: "willpower"; roll: Roll; dieIds: number[] };
 
 /** A request body that does not have the shape of a RollRequest. */
@@ -43,6 +45,8 @@ export function applyRollRequest(body: unknown, d10: D10): Roll {
     }
     case "bonus":
       return rollBonusDie(asRoll(input.roll), asInteger(input.dieId), d10);
+    case "all-bonus":
+      return rollAllBonusDice(asRoll(input.roll), d10);
     case "willpower":
       return spendWillpower(
         asRoll(input.roll),
@@ -52,6 +56,13 @@ export function applyRollRequest(body: unknown, d10: D10): Roll {
     default:
       throw new BadRequestError("Unknown action");
   }
+}
+
+/** Rolls each bonus die on offer once. A new 10 offers another die, which is left to the player. */
+export function rollAllBonusDice(roll: Roll, d10: D10): Roll {
+  const offers = bonusOffers(roll);
+  if (offers.length === 0) throw new DiceRuleError("This roll offers no bonus dice");
+  return offers.reduce((current, die) => rollBonusDie(current, die.id, d10), roll);
 }
 
 function asRoll(value: unknown): Roll {
