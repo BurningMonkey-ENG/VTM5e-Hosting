@@ -15,7 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Dice are drawn as a sharper D10, with the ankh and skull centred on the front face. A crit gives that face a bold white edge, with stars on a normal die and curved fangs on a hunger die.
+- Dice are drawn as a sharper D10, with the ankh and skull centred on the front face. A crit gives that face a white edge, with stars on a normal die and curved fangs on a hunger die.
 - New look for the roller: black, white and red, with a large result panel that turns red on a messy critical or a bestial result. On phones a roll fits on one screen and the controls stay at the bottom. Past two rows of dice, the rows are numbered and scroll.
 - Homebrew: a skull keeps its −1 after a Willpower reroll.
 - The roller explains the rerolled skull penalty when you spend Willpower.

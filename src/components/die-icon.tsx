@@ -42,12 +42,17 @@ export function DieIcon({ die, ruleset }: { die: Die; ruleset: Ruleset }) {
         strokeOpacity="0.5"
         strokeWidth="2"
       />
-      <Symbol symbol={symbol} hole={fill} />
+      {(symbol === "crit" || symbol === "fanged-crit") && (
+        <path d="M50 6 85 65.4 50 91 15 65.4Z" fill="none" stroke={INK} strokeWidth="4" />
+      )}
+      {/* Scaled around the middle of the front face, to leave space around the symbol. */}
+      <g transform="translate(5 5.5) scale(0.9)">
+        <Symbol symbol={symbol} hole={fill} />
+      </g>
     </svg>
   );
 }
 
-/** Symbols sit in the middle of the front face, clear of its edges. */
 function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
   switch (symbol) {
     case "blank":
@@ -70,7 +75,6 @@ function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
     case "crit":
       return (
         <>
-          <BoldEdge />
           <Ankh />
           <path
             d="M37.5 60.5Q39.0 67.0 43.5 68.5 39.0 70.0 37.5 76.5 36.0 70.0 31.5 68.5 36.0 67.0 37.5 60.5ZM62.5 60.5Q64.0 67.0 68.5 68.5 64.0 70.0 62.5 76.5 61.0 70.0 56.5 68.5 61.0 67.0 62.5 60.5Z"
@@ -81,7 +85,6 @@ function Symbol({ symbol, hole }: { symbol: FaceSymbol; hole: string }) {
     case "fanged-crit":
       return (
         <>
-          <BoldEdge />
           <Ankh />
           <path
             d="M33.6 61.6C33.8 67.5 35.8 72.6 40.8 76.4 39.4 71 39.6 66 41.4 61.6ZM66.4 61.6C66.2 67.5 64.2 72.6 59.2 76.4 60.6 71 60.4 66 58.6 61.6Z"
@@ -98,11 +101,5 @@ function Ankh() {
       <path d="M50 55c-5.8-5-7.6-8.6-7.6-12.1a7.6 7.6 0 0 1 15.2 0c0 3.5-1.8 7.1-7.6 12.1Z" />
       <path d="M50 53.6v23.8M35.6 56.4h28.8" />
     </g>
-  );
-}
-
-function BoldEdge() {
-  return (
-    <path d="M50 9 83.5 65 50 89.5 16.5 65Z" fill="none" stroke={INK} strokeWidth="6" />
   );
 }
