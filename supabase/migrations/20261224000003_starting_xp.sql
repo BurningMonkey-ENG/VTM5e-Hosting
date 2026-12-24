@@ -65,6 +65,15 @@ language sql immutable set search_path = '' as $$
   select case when jsonb_typeof(p_value) = 'string' then p_value #>> '{}' else '' end;
 $$;
 
+-- The name of a Discipline in lower case, without the spaces that JavaScript's trim() drops.
+create function private.discipline_name(p_entry jsonb) returns text
+language sql immutable set search_path = '' as $$
+  select lower(btrim(
+    private.sheet_text(p_entry -> 'name'),
+    E' \t\n\u000b\f\r\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff'
+  ));
+$$;
+
 -- The cheapest price of raising traits from their free ratings: the highest takes the highest.
 create function private.upgrade_cost(p_dots integer[], p_free integer[], p_price integer) returns integer
 language sql immutable set search_path = '' as $$
@@ -82,10 +91,11 @@ language sql immutable set search_path = '' as $$
     select
       position,
       private.dots(entry -> 'dots', 0, 5) as dots,
-      lower(btrim(private.sheet_text(entry -> 'name'))) = any (private.clan_disciplines(p_clan)) as in_clan,
-      lower(btrim(private.sheet_text(entry -> 'name'))) = any (
+      private.discipline_name(entry) = any (private.clan_disciplines(p_clan)) as in_clan,
+      private.discipline_name(entry) = any (
         select unnest(disciplines) from private.predator_type(p_predator)
         except select 'blood sorcery' where p_clan not in ('Banu Haqim', 'Tremere')
+        except select 'oblivion' where p_predator = 'Bagger' and p_clan <> 'Hecata'
       ) as predator
     from private.entries(p_traits -> 'disciplines') with ordinality as list (entry, position)
   ), spreads as (
@@ -171,6 +181,7 @@ declare
   v_potency integer;
 begin
   if v_generation not between 10 and 16 then return false; end if;
+  if v_clan = 'Ventrue' and private.story_text(p_story, 'predatorType') in ('Bagger', 'Farmer') then return false; end if;
   if v_clan = 'Thin-blood' then
     if v_generation < 14 or v_age in ('neonate', 'ancilla') then return false; end if;
   elsif v_age = 'ancilla' then
@@ -196,6 +207,15 @@ begin
   if private.clan_disciplines(v_clan) = '{}' and exists (
     select 1 from private.entries(p_traits -> 'disciplines') as entry
     where private.dots(entry -> 'dots', 0, 5) > 0
+  ) then
+    return false;
+  end if;
+
+  -- Listed twice, a Discipline would get free dots twice.
+  if exists (
+    select 1 from private.entries(p_traits -> 'disciplines') as entry
+    where private.discipline_name(entry) <> ''
+    group by private.discipline_name(entry) having count(*) > 1
   ) then
     return false;
   end if;
@@ -243,5 +263,6 @@ $$;
 
 revoke all on function private.clan_disciplines(text), private.predator_type(text),
   private.story_text(jsonb, text), private.origin(jsonb), private.sheet_text(jsonb),
+  private.discipline_name(jsonb),
   private.upgrade_cost(integer[], integer[], integer), private.discipline_cost(jsonb, text, text),
   private.creation_cost(jsonb, jsonb), private.within_creation_limits(jsonb, jsonb) from public;

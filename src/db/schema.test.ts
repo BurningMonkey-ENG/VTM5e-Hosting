@@ -231,6 +231,16 @@ describe("creation limits", () => {
     ["the predator type's Discipline dot", sheet({ disciplines: [["Auspex", 3], ["Dominate", 1]] }), { ...TREMERE, predatorType: "Sandman" }, true],
     ["the predator type's dot out of clan", sheet({ disciplines: [["Auspex", 2], ["Dominate", 1], ["Obfuscate", 1]] }), { ...TREMERE, predatorType: "Sandman" }, true],
     ["the predator type's dot in the wrong Discipline", sheet({ disciplines: [["Dominate", 3], ["Blood Sorcery", 1]] }), { ...TREMERE, predatorType: "Sandman" }, false],
+    ["Oblivion from Bagger, for a Hecata", sheet({ disciplines: [["Oblivion", 3], ["Auspex", 1]] }), { clan: "Hecata", predatorType: "Bagger" }, true],
+    ["Oblivion from Bagger, for another clan", sheet({ disciplines: [["Oblivion", 1]] }), { clan: "Brujah", predatorType: "Bagger" }, false],
+    ["Oblivion from Graverobber, for another clan", sheet({ disciplines: [["Oblivion", 1]] }), { clan: "Brujah", predatorType: "Graverobber" }, true],
+    ["a Ventrue Bagger", sheet({}), { clan: "Ventrue", predatorType: "Bagger" }, false],
+    ["a Ventrue Farmer", sheet({}), { clan: "Ventrue", predatorType: "Farmer" }, false],
+    ["a Ventrue Siren", sheet({}), { clan: "Ventrue", predatorType: "Siren" }, true],
+    ["the same Discipline twice", sheet({ disciplines: [["Potence", 2], ["Potence", 1]] }), { clan: "Brujah" }, false],
+    ["the same Discipline twice, written differently", sheet({ disciplines: [["Potence", 1], [" potence\u00a0", 1]] }), { clan: "Brujah" }, false],
+    ["two Disciplines without a name", sheet({ disciplines: [["", 1], [" ", 1]] }), { ...NEONATE, clan: "Brujah" }, true],
+    ["a Discipline with a non-breaking space after it", sheet({ disciplines: [["Potence\u00a0", 2], ["Celerity", 1]] }), { clan: "Brujah" }, true],
     ["Blood Sorcery from a predator type, for another clan", sheet({ disciplines: [["Blood Sorcery", 1]] }), { clan: "Brujah", predatorType: "Osiris" }, false],
     ["a Discipline out of clan", sheet({ disciplines: [["Potence", 1]] }), TREMERE, false],
     ["any two Disciplines for a Caitiff", sheet({ disciplines: [["Potence", 2], ["Oblivion", 1]] }), { clan: "Caitiff" }, true],
@@ -277,8 +287,10 @@ describe("creation limits", () => {
       for (const name of DISCIPLINES) await compare(sheet({ disciplines: [[name, 2]] }), { clan });
     }
     for (const predatorType of [...Object.keys(PREDATOR_TYPES), "Other"]) {
-      for (const name of DISCIPLINES) {
-        await compare(sheet({ disciplines: [[name, 2]], merits: [5, 5, 1] }), { clan: "Tremere", predatorType });
+      for (const clan of ["Tremere", "Hecata", "Ventrue"]) {
+        for (const name of DISCIPLINES) {
+          await compare(sheet({ disciplines: [[name, 2]], merits: [5, 5, 1] }), { clan, predatorType });
+        }
       }
     }
     for (const generation of [...GENERATIONS, "", "9th", "130"]) {
