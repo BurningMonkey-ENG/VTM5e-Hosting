@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { RequestDeletionForm } from "@/components/auth/auth-forms";
+import { buttonClass } from "@/components/ui/classes";
 import { FormPage } from "@/components/ui/form-page";
 import { requireUser } from "@/db/auth";
 import { listChronicles } from "@/db/chronicles";
@@ -21,8 +22,19 @@ export default async function Page() {
         says what we store about you.
       </p>
       <section className="grid gap-4 border-t-2 border-line pt-6">
+        <h2 className="text-2xl font-bold">Your data</h2>
+        <p>
+          A .zip file with what we store about you: your account, logins, characters, rolls, and the chronicles you run
+          with your notes. Each character is also in it as a spreadsheet. It has your email and IP addresses in it, so
+          take care who you share it with.
+        </p>
+        <a href="/account/data" download className={`${buttonClass} justify-self-start`}>
+          Download my data
+        </a>
+      </section>
+      <section className="grid gap-4 border-t-2 border-line pt-6">
         <h2 className="text-2xl font-bold">Delete account</h2>
-        <p>We email you a link. On its page you confirm with your username and password. It cannot be undone, and deletes:</p>
+        <p>We email you a link. On its page you confirm with your username and password. It cannot be undone, so download your data first if you want to keep it. It deletes:</p>
         <ul className="ml-5 grid list-disc gap-2">
           <li>your login, email and username</li>
           <li>your characters, apart from those in other people’s chronicles</li>

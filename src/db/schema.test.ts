@@ -10,8 +10,18 @@ import { ALL_ATTRIBUTES, ALL_SKILLS, parseStory, parseTraits, SKILL_BUILDS } fro
 const SUPABASE = `
   create role anon; create role authenticated; create role service_role bypassrls;
   create schema auth;
-  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
-  create table auth.audit_log_entries (id uuid primary key default gen_random_uuid(), payload json);
+  create table auth.users (
+    id uuid primary key, email text, raw_user_meta_data jsonb, encrypted_password text default 'scrambled',
+    created_at timestamptz default now(), email_confirmed_at timestamptz, last_sign_in_at timestamptz
+  );
+  create table auth.sessions (
+    id uuid primary key default gen_random_uuid(), user_id uuid references auth.users (id) on delete cascade,
+    created_at timestamptz default now(), updated_at timestamptz default now(), user_agent text, ip inet
+  );
+  create table auth.audit_log_entries (
+    id uuid primary key default gen_random_uuid(), payload json, created_at timestamptz default now(),
+    ip_address varchar(64) not null default ''
+  );
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
   grant usage on schema public, auth to anon, authenticated, service_role;
@@ -552,6 +562,72 @@ describe("deleting an account", () => {
     await forget();
     const { rows } = await db.query("select payload ->> 'actor_id' as actor from auth.audit_log_entries");
     expect(rows).toEqual([{ actor: BEN }]);
+  });
+});
+
+describe("downloading account data", () => {
+  // The shape is the one in the migration.
+  const exported = async (user: string) => (await as<{ data: any }>(user, "select export_my_data() as data"))[0]!.data;
+  const roll = async (character: string, roller: string, difficulty: number | null, hidden: boolean) => {
+    const [row] = await as<{ id: string }>(
+      null,
+      `insert into rolls (chronicle_id, character_id, roller_id, character_name, pool, roll)
+       values ($1, $2, $3, 'Mara', '{"size": 3}', '{"dice": []}') returning id`,
+      [chronicle, character, roller],
+    );
+    await as(ST, "select set_roll_difficulty($1, $2, $3)", [row!.id, difficulty, hidden]);
+    return row!.id;
+  };
+
+  it("gives a player what is theirs, and nothing that others keep private", async () => {
+    await db.exec("delete from auth.audit_log_entries");
+    for (const [user, ip] of [[ANA, "192.0.2.1"], [ST, "192.0.2.2"]]) {
+      await db.query("insert into auth.sessions (user_id, user_agent, ip) values ($1, 'Browser', $2)", [user, ip]);
+      await db.query("insert into auth.audit_log_entries (payload, ip_address) values ($1, $2)", [{ actor_id: user, action: "login" }, ip]);
+    }
+    const mara = await approvedCharacter();
+    await as(ST, "select save_storyteller_note($1, 'SECRET note')", [mara]);
+    const open = await roll(mara, ANA, 3, false);
+    const hidden = await roll(mara, ANA, 17, true);
+    await roll(mara, ST, 4, false);
+    await as(BEN, "select join_chronicle($1)", [code]);
+    await createCharacter(BEN, "SECRET draft");
+    // The Storyteller changes the copy, which is theirs from then on.
+    await as(ANA, "select release_character($1)", [mara]);
+    await as(ST, "update characters set name = 'SECRET name', story = '{\"sire\": \"SECRET\"}' where owner_id is null");
+
+    const data = await exported(ANA);
+    expect(data.account).toMatchObject({ id: ANA, username: "Ana", email: "Ana@example.com" });
+    expect(data.openLogins).toMatchObject([{ ipAddress: "192.0.2.1", browser: "Browser" }]);
+    expect(data.loginHistory).toMatchObject([{ action: "login", ipAddress: "192.0.2.1" }]);
+    expect(data.characters).toMatchObject([{ id: mara, name: "Mara", status: "draft", traits: TRAITS, lastApproved: { traits: TRAITS } }]);
+    expect(data.keptCopies).toMatchObject([{ characterId: mara, name: "Mara", chronicleId: chronicle }]);
+    expect(data.tablesJoined).toMatchObject([{ chronicle: "Night", table: "Table 1" }]);
+    expect(data.chroniclesRun).toEqual([]);
+    const rolls = data.rolls.map((entry: any) => [entry.id, entry.difficulty, entry.difficultyHidden]);
+    expect(rolls).toHaveLength(2);
+    expect(rolls).toEqual(expect.arrayContaining([[open, 3, false], [hidden, null, true]]));
+    const text = JSON.stringify(data);
+    for (const secret of ["SECRET", "17", "scrambled", code, "Story", "Ben", "192.0.2.2"]) {
+      // Ids and times can hold any number, so only whole values count for the hidden difficulty.
+      expect(text).not.toContain(secret === "17" ? '"difficulty": 17' : secret);
+    }
+  });
+
+  it("gives a Storyteller their chronicles and own notes, but not their players", async () => {
+    const mara = await approvedCharacter();
+    await as(ST, "select save_storyteller_note($1, 'Owes a favour')", [mara]);
+    await roll(mara, ANA, 3, false);
+    const data = await exported(ST);
+    expect(data.chroniclesRun).toMatchObject([
+      { id: chronicle, name: "Night", tables: [{ name: "Table 1", inviteCode: code }], myNotes: [{ characterId: mara, text: "Owes a favour" }] },
+    ]);
+    expect([data.characters, data.rolls, data.keptCopies, data.tablesJoined]).toEqual([[], [], [], []]);
+    expect(JSON.stringify(data)).not.toMatch(/Ana|Mara/);
+  });
+
+  it("needs a login", async () => {
+    await expect(exported("anon")).rejects.toThrow("permission denied");
   });
 });
 

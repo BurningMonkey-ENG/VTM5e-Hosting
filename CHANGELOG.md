@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Download a character as an .xlsx spreadsheet from its sheet. It opens in any spreadsheet app, and importing it gives the same sheet as a new draft.
+- Download everything the app stores about you from the account page, as one .zip file. It leaves out what others keep private, such as a Storyteller's notes. The privacy policy lists what is in it.
 - A chronicle can have several tables, for groups that play in the same world. Each table has its own invite link, players, characters and roll log. Players see only their own table, and the Storyteller switches between all of them. Existing chronicles have one table with everything they had, and their invite links still work.
 - Import a character from a fillable PDF, an .xlsx or a .csv file. The browser reads the file, refuses macros and anything that is not a V5 sheet, and shows what it found before saving a draft. An empty spreadsheet to fill in can be downloaded. PDFs of a common fan-made sheet are read in full, with Disciplines, powers, merits, flaws, Humanity and convictions. Spreadsheets can write their dots in many ways, and beside, below or in the same cell as the trait. The app says which ratings it could not read.
 - "XP from earlier play" for characters that were played before the app. The player fills in what the character earned, it pays for dots like starting XP, and the Storyteller sees it before approving. It also opens Disciplines out of clan and more specialties.

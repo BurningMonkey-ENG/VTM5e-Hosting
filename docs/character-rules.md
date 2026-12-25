@@ -48,6 +48,10 @@ A player can import a sheet from a fillable PDF, an .xlsx or a .csv file. It bec
 - A common fan-made sheet, with fields such as `AniKen-3`, is read in full. Its merits, backgrounds and flaws share one list, so the app's own lists tell them apart, and unknown ones come in as merits. Summaries after a name are left out. Health, Willpower damage, notes and the description are not imported.
 - The player sees what was found and what was not before importing.
 
+### Exporting a sheet
+
+A player can download each of their characters as an .xlsx. Importing it gives the same sheet, with damage, Hunger, stains, convictions and the dice of each merit, and it can be changed in a spreadsheet app in between. The first cell tells the app that the file is its own, so keep that cell and the bold headings. The import is a new draft: its chronicle, approval and rolls do not come along.
+
 ## Predator types
 
 Each type gives one free dot in one of its Disciplines, a specialty and the dots below. The free dots count on top of the ones above.
