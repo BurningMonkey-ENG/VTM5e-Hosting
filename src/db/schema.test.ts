@@ -27,6 +27,13 @@ const BEN = "00000000-0000-4000-8000-000000000003";
 
 const db = new PGlite();
 
+function migrations(): { name: string; sql: string }[] {
+  const folder = new URL("../../supabase/migrations/", import.meta.url);
+  return readdirSync(folder)
+    .sort()
+    .map((name) => ({ name, sql: readFileSync(new URL(name, folder), "utf8") }));
+}
+
 async function as<T = Record<string, unknown>>(user: string | null, sql: string, params: unknown[] = []) {
   const role = user === null ? "service_role" : user === "anon" ? "anon" : "authenticated";
   return db.transaction(async (tx) => {
@@ -53,10 +60,7 @@ let code: string;
 
 beforeAll(async () => {
   await db.exec(SUPABASE);
-  const folder = new URL("../../supabase/migrations/", import.meta.url);
-  for (const file of readdirSync(folder).sort()) {
-    await db.exec(readFileSync(new URL(file, folder), "utf8"));
-  }
+  for (const file of migrations()) await db.exec(file.sql);
 });
 
 beforeEach(async () => {
@@ -140,6 +144,162 @@ describe("chronicles", () => {
     expect(await as(ANA, "select status from characters")).toEqual([{ status: "draft" }]);
   });
 });
+
+describe("tables", () => {
+  let first: string;
+  let second: string;
+  let secondCode: string;
+
+  beforeEach(async () => {
+    [{ id: first }] = (await as<{ id: string }>(ST, "select id from chronicle_tables")) as [{ id: string }];
+    [{ id: second }] = (await as<{ id: string }>(
+      ST,
+      "insert into chronicle_tables (chronicle_id, name) values ($1, 'Sabbat') returning id",
+      [chronicle],
+    )) as [{ id: string }];
+    [{ code: secondCode }] = (await as<{ code: string }>(
+      ST,
+      "select code from chronicle_invites where table_id = $1",
+      [second],
+    )) as [{ code: string }];
+    await as(BEN, "select join_chronicle($1)", [secondCode]);
+  });
+
+  /** Approved, with one roll. */
+  async function play(user: string, table: string, name: string): Promise<string> {
+    const id = await createCharacter(user, name);
+    await as(user, "select submit_to_table($1, $2)", [id, table]);
+    await as(ST, "select approve_character($1, (select version from characters where id = $1))", [id]);
+    await as(
+      null,
+      `insert into rolls (chronicle_id, table_id, character_id, roller_id, character_name, pool, roll)
+       values ($1, $2, $3, $4, $5, '{}', '{}')`,
+      [chronicle, table, id, user, name],
+    );
+    return id;
+  }
+
+  it("each have their own invite, which the Storyteller can replace", async () => {
+    expect(secondCode).not.toBe(code);
+    expect(await as(BEN, "select * from invite_info($1)", [secondCode])).toEqual([
+      { chronicle_id: chronicle, name: "Night", table_id: second, table_name: "Sabbat" },
+    ]);
+    await expect(as(BEN, "select reset_table_invite($1)", [second])).rejects.toThrow("not_allowed");
+    await as(ST, "select reset_table_invite($1)", [second]);
+    expect(await as(BEN, "select * from invite_info($1)", [secondCode])).toEqual([]);
+    expect(await as(BEN, "select * from invite_info($1)", [code])).toHaveLength(1);
+  });
+
+  it("hide their players, rolls and names from each other, but not from the Storyteller", async () => {
+    await play(ANA, first, "Mara");
+    await play(BEN, second, "Bela");
+    const seen = async (user: string) => ({
+      tables: (await as<{ name: string }>(user, "select name from chronicle_tables order by 1")).map((row) => row.name),
+      people: (await as<{ username: string }>(user, "select username from profiles order by 1")).map((row) => row.username),
+      members: (await as(user, "select user_id from chronicle_members")).length,
+      rolls: (await as<{ name: string }>(user, "select character_name as name from rolls order by 1")).map((row) => row.name),
+    });
+    expect(await seen(ANA)).toEqual({ tables: ["Table 1"], people: ["Ana", "Story"], members: 1, rolls: ["Mara"] });
+    expect(await seen(BEN)).toEqual({ tables: ["Sabbat"], people: ["Ben", "Story"], members: 1, rolls: ["Bela"] });
+    expect(await seen(ST)).toEqual({
+      tables: ["Sabbat", "Table 1"],
+      people: ["Ana", "Ben", "Story"],
+      members: 2,
+      rolls: ["Bela", "Mara"],
+    });
+  });
+
+  it("can be added, renamed and deleted only by the Storyteller", async () => {
+    await expect(
+      as(ANA, "insert into chronicle_tables (chronicle_id, name) values ($1, 'Mine')", [chronicle]),
+    ).rejects.toThrow("row-level security");
+    await as(ANA, "update chronicle_tables set name = 'Mine'");
+    await expect(as(ANA, "select delete_table($1)", [first])).rejects.toThrow("not_allowed");
+    await expect(as(ST, "delete from chronicle_tables")).rejects.toThrow("permission denied");
+    await as(ST, "update chronicle_tables set name = 'Camarilla' where id = $1", [first]);
+    expect(await as(ST, "select name from chronicle_tables order by 1")).toEqual([{ name: "Camarilla" }, { name: "Sabbat" }]);
+  });
+
+  it("take a character only from someone at that table", async () => {
+    const id = await createCharacter(ANA, "Mara");
+    await expect(as(ANA, "select submit_to_table($1, $2)", [id, second])).rejects.toThrow("not_allowed");
+    await expect(as(BEN, "select submit_to_table($1, $2)", [id, second])).rejects.toThrow("not_allowed");
+    await as(ANA, "select submit_to_table($1, $2)", [id, first]);
+    expect(await as(ST, "select table_id, status from characters")).toEqual([{ table_id: first, status: "pending" }]);
+  });
+
+  it("are left one at a time, and the Storyteller's copy stays at that table", async () => {
+    await as(ANA, "select join_chronicle($1)", [secondCode]);
+    const mara = await play(ANA, first, "Mara");
+    const nia = await play(ANA, second, "Nia");
+    await expect(as(BEN, "select leave_table($1, $2)", [second, ANA])).rejects.toThrow("not_allowed");
+    await as(ANA, "select leave_table($1, $2)", [second, ANA]);
+    expect(await as(ANA, "select id, status, table_id from characters order by name")).toEqual([
+      { id: mara, status: "approved", table_id: first },
+      { id: nia, status: "draft", table_id: null },
+    ]);
+    expect(await as(ST, "select name, table_id from characters where owner_id is null")).toEqual([
+      { name: "Nia", table_id: second },
+    ]);
+    expect(await as(ANA, "select character_name as name from rolls")).toEqual([{ name: "Mara" }]);
+  });
+
+  it("are deleted only when unused, and never the last one", async () => {
+    const remove = (table: string) => as(ST, "select delete_table($1)", [table]);
+    await expect(remove(second)).rejects.toThrow("table_in_use");
+    await as(ST, "select leave_table($1, $2)", [second, BEN]);
+    await remove(second);
+    await as(ST, "select leave_table($1, $2)", [first, ANA]);
+    await expect(remove(first)).rejects.toThrow("table_in_use");
+  });
+
+  it("go with their chronicle, and leave the characters behind as drafts", async () => {
+    await play(ANA, first, "Mara");
+    await play(BEN, second, "Bela");
+    await as(ST, "delete from chronicles where id = $1", [chronicle]);
+    expect(await as(null, "select id from chronicle_tables")).toEqual([]);
+    expect(await as(null, "select status, table_id from characters")).toEqual([
+      { status: "draft", table_id: null },
+      { status: "draft", table_id: null },
+    ]);
+  });
+});
+
+it("gives a chronicle from before tables one table with everything it had", async () => {
+  const old = new PGlite();
+  await old.exec(SUPABASE);
+  const files = migrations();
+  const tables = files.findIndex((file) => file.name.endsWith("_tables.sql"));
+  for (const file of files.slice(0, tables)) await old.exec(file.sql);
+  for (const [id, name] of [[ST, "Story"], [ANA, "Ana"]]) {
+    await old.query("insert into auth.users values ($1, $2, $3)", [id, `${name}@example.com`, { username: name }]);
+  }
+  await old.exec(`
+    insert into chronicles (name, storyteller_id) values ('One', '${ST}'), ('Two', '${ST}');
+    insert into chronicle_members (chronicle_id, user_id) select id, '${ANA}' from chronicles;
+    insert into characters (owner_id, chronicle_id, status, name, traits, trackers, story)
+      select '${ANA}', id, 'approved', name, '{}', '{}', '{}' from chronicles;
+    insert into characters (owner_id, name, traits, trackers, story) values ('${ANA}', 'Draft', '{}', '{}', '{}');
+    insert into rolls (chronicle_id, character_id, roller_id, character_name, pool, roll)
+      select chronicle_id, id, owner_id, name, '{}', '{}' from characters where status = 'approved';
+  `);
+  const before = (await old.query("select id, version, chronicle_id, status from characters order by id")).rows;
+  const codes = (await old.query("select chronicle_id, code from chronicle_invites order by 1")).rows;
+  for (const file of files.slice(tables)) await old.exec(file.sql);
+
+  expect((await old.query("select id, version, chronicle_id, status from characters order by id")).rows).toEqual(before);
+  expect((await old.query("select chronicle_id, code from chronicle_invites order by 1")).rows).toEqual(codes);
+  const { rows } = await old.query(`
+    select c.name, t.name as "table",
+      (select count(*)::int from chronicle_invites where table_id = t.id) as invites,
+      (select count(*)::int from chronicle_members where table_id = t.id) as members,
+      (select count(*)::int from characters where table_id = t.id and name = c.name) as characters,
+      (select count(*)::int from rolls where table_id = t.id and character_name = c.name) as rolls
+    from chronicles as c join chronicle_tables as t on t.chronicle_id = c.id order by 1`);
+  const all = { table: "Table 1", invites: 1, members: 1, characters: 1, rolls: 1 };
+  expect(rows).toEqual([{ name: "One", ...all }, { name: "Two", ...all }]);
+  await old.close();
+}, 20_000);
 
 describe("characters", () => {
   it("are private to the owner and the Storyteller", async () => {

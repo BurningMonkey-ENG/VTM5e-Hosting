@@ -13,13 +13,13 @@ const LOG_LENGTH = 50;
 /** The access rules leave `hidden` empty for everyone but the Storyteller. */
 const COLUMNS = "*, hidden:hidden_difficulties (difficulty)";
 
-export async function listRolls(chronicleId: string): Promise<SavedRoll[]> {
+export async function listRolls(tableId: string): Promise<SavedRoll[]> {
   const db = await userDb();
   const rows = check(
     await db
       .from("rolls")
       .select(COLUMNS)
-      .eq("chronicle_id", chronicleId)
+      .eq("table_id", tableId)
       .order("created_at", { ascending: false })
       .limit(LOG_LENGTH),
   );
@@ -65,6 +65,7 @@ export async function rollForCharacter(
       .from("rolls")
       .insert({
         chronicle_id: chronicle.id,
+        table_id: character.tableId,
         character_id: character.id,
         roller_id: input.userId,
         character_name: character.name,

@@ -7,21 +7,31 @@ import { removeMemberAction, resetInviteAction } from "@/actions/chronicles";
 import { PLAYER_LEFT } from "@/character/player-left";
 import { InviteLink } from "@/components/chronicle/invite-link";
 import { RollLog } from "@/components/chronicle/roll-log";
+import { ManageTables } from "@/components/chronicle/manage-tables";
+import { TableTabs } from "@/components/chronicle/table-tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ActionForm } from "@/components/ui/forms";
 import { requireUser } from "@/db/auth";
-import { getChronicle, listTableCharacters } from "@/db/chronicles";
+import { getChronicle, listChronicleCharacters } from "@/db/chronicles";
 import { listRolls } from "@/db/rolls";
 
 export const metadata: Metadata = { title: "Chronicle" };
 
-export default async function Page({ params }: PageProps<"/chronicles/[id]">) {
-  const { id } = await params;
-  const user = await requireUser(`/chronicles/${id}`);
-  const chronicle = await getChronicle(id);
+export default async function Page({ params, searchParams }: PageProps<"/chronicles/[id]">) {
+  const [{ id }, search] = await Promise.all([params, searchParams]);
+  const wanted = typeof search.table === "string" ? search.table : undefined;
+  const user = await requireUser(`/chronicles/${id}${wanted ? `?table=${encodeURIComponent(wanted)}` : ""}`);
+  const chronicle = await getChronicle(id, wanted);
   if (!chronicle) notFound();
-  const [characters, rolls] = await Promise.all([listTableCharacters(id), listRolls(id)]);
+  const { table, tables } = chronicle;
+  const [everyone, rolls] = await Promise.all([listChronicleCharacters(id), listRolls(table.id)]);
+  const characters = everyone.filter((character) => character.tableId === table.id);
   const storyteller = chronicle.storytellerId === user.id;
+  const waiting = new Map<string, number>();
+  for (const { status, tableId } of storyteller ? everyone : []) {
+    if (status === "pending") waiting.set(tableId, (waiting.get(tableId) ?? 0) + 1);
+  }
+  const unused = tables.length > 1 && chronicle.members.length + characters.length + rolls.length === 0;
   const people = [{ id: chronicle.storytellerId, username: chronicle.storyteller }, ...chronicle.members];
 
   return (
@@ -33,10 +43,14 @@ export default async function Page({ params }: PageProps<"/chronicles/[id]">) {
             {storyteller ? "You are the Storyteller" : `Storyteller: ${chronicle.storyteller}`}
             {" · "}
             {chronicle.ruleset === "homebrew" ? "Homebrew dice" : "Default V5 dice"}
+            {tables.length === 1 && ` · ${table.name}`}
           </p>
         </header>
 
-        {characters
+        {tables.length > 1 && <TableTabs chronicleId={id} tables={tables} current={table.id} waiting={waiting} />}
+
+        {/* From every table, so none is missed. */}
+        {everyone
           .filter((character) => character.notice)
           .map((character) => (
             <section key={character.id} aria-label="Notice" className="grid gap-3 border-2 border-bone p-4">
@@ -57,7 +71,7 @@ export default async function Page({ params }: PageProps<"/chronicles/[id]">) {
               submit="Replace the link"
               secondary
               confirm="Replace the invite link? The old one stops working."
-              hidden={{ chronicle: id }}
+              hidden={{ chronicle: id, table: table.id }}
             />
           </section>
         )}
@@ -68,7 +82,7 @@ export default async function Page({ params }: PageProps<"/chronicles/[id]">) {
             <p>
               {storyteller
                 ? "No characters yet. Players send you theirs from the character's page."
-                : "None yet. Open one of your characters and send it to this chronicle."}
+                : "None yet. Open one of your characters and send it to this table."}
             </p>
           )}
           <ul>
@@ -113,10 +127,10 @@ export default async function Page({ params }: PageProps<"/chronicles/[id]">) {
                       secondary
                       confirm={
                         member.id === user.id
-                          ? "Leave this chronicle? Your characters here become drafts. The Storyteller keeps a copy of the approved ones."
+                          ? "Leave this table? Your characters here become drafts. The Storyteller keeps a copy of the approved ones."
                           : `Remove ${member.username}? Their characters here become drafts.`
                       }
-                      hidden={{ chronicle: id, member: member.id }}
+                      hidden={{ chronicle: id, table: table.id, member: member.id }}
                     />
                   )}
                 </li>
@@ -124,9 +138,11 @@ export default async function Page({ params }: PageProps<"/chronicles/[id]">) {
             })}
           </ul>
         </section>
+
+        {storyteller && <ManageTables key={table.id} chronicleId={id} table={table} unused={unused} />}
       </div>
 
-      <RollLog chronicleId={id} initial={rolls} people={people} storyteller={storyteller} />
+      <RollLog key={table.id} tableId={table.id} initial={rolls} people={people} storyteller={storyteller} />
     </div>
   );
 }

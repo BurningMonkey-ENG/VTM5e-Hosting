@@ -632,7 +632,7 @@ export function CharacterSheet(props: {
       {canRoll && (
         <SheetRoller
           characterId={character.id}
-          chronicleId={character.chronicleId}
+          tableId={character.tableId}
           traits={saved.traits}
           trackers={trackers}
           choice={choice}

@@ -21,7 +21,7 @@ import { practiceRoll, practiceStep } from "./practice-roll";
  */
 export function SheetRoller(props: {
   characterId: string;
-  chronicleId: string | null;
+  tableId: string | null;
   traits: Traits;
   trackers: Trackers;
   choice: PoolChoice;
@@ -33,7 +33,7 @@ export function SheetRoller(props: {
   settled: () => Promise<boolean>;
   onStep: (result: StepResult) => void;
 }) {
-  const { characterId, chronicleId, traits, trackers, choice, onChoice, userId, disabled, practice, settled, onStep } = props;
+  const { characterId, tableId, traits, trackers, choice, onChoice, userId, disabled, practice, settled, onStep } = props;
   const [saved, setSaved] = useState(props.initialRoll);
   const [difficulty, setDifficulty] = useState(0);
   const [chosen, setChosen] = useState<readonly number[] | null>(null);
@@ -44,7 +44,7 @@ export function SheetRoller(props: {
   // The Storyteller can set a difficulty after the roll.
   const update = (roll: SavedRoll) =>
     setSaved((known) => (known?.id === roll.id ? newestRoll(known, roll) : known));
-  useEffect(() => (chronicleId ? watchRolls(chronicleId, update) : undefined), [chronicleId]);
+  useEffect(() => (tableId ? watchRolls(tableId, update) : undefined), [tableId]);
 
   async function run<T>(work: () => Promise<Result<T>>, onDone: (value: T) => void) {
     setPending(true);

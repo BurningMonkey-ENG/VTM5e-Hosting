@@ -10,15 +10,15 @@ import { DifficultyForm } from "./difficulty-form";
 
 /** The table's rolls, newest first. New ones appear without a reload. */
 export function RollLog(props: {
-  chronicleId: string;
+  tableId: string;
   initial: readonly SavedRoll[];
   people: readonly { id: string; username: string }[];
   storyteller: boolean;
 }) {
-  const { chronicleId, initial, people, storyteller } = props;
+  const { tableId, initial, people, storyteller } = props;
   const [log, setLog] = useState<readonly SavedRoll[]>(initial);
   const update = (roll: SavedRoll) => setLog((current) => mergeRoll(current, roll));
-  useEffect(() => watchRolls(chronicleId, update), [chronicleId]);
+  useEffect(() => watchRolls(tableId, update), [tableId]);
 
   return (
     <section className="grid content-start gap-2">

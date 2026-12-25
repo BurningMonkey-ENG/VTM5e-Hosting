@@ -92,7 +92,7 @@ Components go in the folder of the feature they belong to:
 | --- | --- |
 | `auth` | Login, sign-up, password and account deletion forms |
 | `character` | The character sheet, its creation steps and its dice panel |
-| `chronicle` | Invite link, roll log and the Storyteller's difficulty form |
+| `chronicle` | Tables, invite link, roll log and the Storyteller's difficulty form |
 | `dice` | Dice, roll results and the dice tray |
 | `legal` | The layout of the privacy policy and terms, the contact form and the cookie notice |
 | `ui` | Parts that several features share: the site menu, buttons, form fields, badges |

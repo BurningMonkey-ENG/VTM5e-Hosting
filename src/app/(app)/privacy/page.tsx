@@ -54,7 +54,7 @@ export default function Page() {
       <LegalSection title="Identifiers">
         <LegalItem title="Username">
           <p>
-            Everyone in your chronicles sees it, so they know who you are. It stays until you delete your account.
+            Everyone at your tables sees it, so they know who you are. It stays until you delete your account.
           </p>
           <p>
             <strong>The risk:</strong> people can recognise a name you also use elsewhere. Pick a new one if you mind
@@ -94,7 +94,7 @@ export default function Page() {
             When you import a sheet, your browser reads the file. We get only the character in it, not the file.
           </p>
           <p>
-            When you take an approved character back to draft or leave the chronicle, the Storyteller keeps a copy of
+            When you take an approved character back to draft or leave its table, the Storyteller keeps a copy of
             the sheet as it was at that moment, also if you delete your own. Nothing you write later is in that copy.
           </p>
           <p>
@@ -104,7 +104,7 @@ export default function Page() {
         </LegalItem>
         <LegalItem title="Chronicles and rolls">
           <p>
-            We store the chronicles you run or join, and the rolls from approved characters. Everyone in the chronicle
+            We store the chronicles and tables you run or join, and the rolls from approved characters. Everyone at the table
             sees those rolls, with the character’s name and the traits used. Rolls in the{" "}
             <Link href="/roller">dice tray</Link> are not stored, and it works without an account.
           </p>

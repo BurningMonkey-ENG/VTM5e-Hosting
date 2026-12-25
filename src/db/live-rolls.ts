@@ -17,12 +17,12 @@ const cookies = {
   },
 };
 
-/** Calls back for every roll made or changed in a chronicle. Returns a function that stops listening. */
-export function watchRolls(chronicleId: string, onRoll: (roll: SavedRoll) => void): () => void {
+/** Calls back for every roll made or changed at a table. Returns a function that stops listening. */
+export function watchRolls(tableId: string, onRoll: (roll: SavedRoll) => void): () => void {
   const db = createBrowserClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { cookies });
-  const channel = db.channel(`rolls:${chronicleId}`).on(
+  const channel = db.channel(`rolls:${tableId}`).on(
     "postgres_changes",
-    { event: "*", schema: "public", table: "rolls", filter: `chronicle_id=eq.${chronicleId}` },
+    { event: "*", schema: "public", table: "rolls", filter: `table_id=eq.${tableId}` },
     (change) => {
       if (change.eventType !== "DELETE") onRoll(savedRoll(change.new as RollRow));
     },
