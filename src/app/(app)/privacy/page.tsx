@@ -44,7 +44,8 @@ export default function Page() {
           </li>
           <li>
             <strong>What you make:</strong> your characters, the chronicles you run or join, and the rolls from approved
-            characters. This is the app itself.
+            characters. This is the app itself. When you import a sheet, your browser reads the file. We get
+            only the character in it, not the file.
           </li>
           <li>
             <strong>Messages to us:</strong> what you write in the contact form, your email address and, if you are

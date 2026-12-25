@@ -34,6 +34,17 @@ A character that was already played gets its earned XP on top of the starting XP
 - It opens every Discipline and a specialty in every skill with dots. Thin-Blood Alchemy stays with thin-bloods, who get no others this way.
 - The app does not count XP spent on specialties, rituals or ceremonies. The Storyteller checks those.
 
+### Importing a sheet
+
+A player can import a sheet from a fillable PDF, an .xlsx or a .csv file. It becomes a draft like any other, so the limits and the Storyteller's approval still apply.
+
+- The browser reads the file. Only the dots and text that it found are sent to the server, which checks them again.
+- A file counts as a V5 sheet when all 9 attributes have dots and at least 20 of the 27 skills are named. Anything else is refused.
+- What a file is comes from its contents, not from its name. Refused: macros (also in a renamed file), ActiveX, embedded files, links to other files, passwords, and files over 10 MB. Formulas and scripts inside a PDF are never run.
+- In a spreadsheet, the dots stand to the right of the trait's name: a number, marks such as ●●○, or one ticked cell for each dot.
+- In a PDF, the form fields have to be named after the traits, such as `Strength` or `Strength1` to `Strength5`.
+- The player sees what was found and what was not before importing.
+
 ## Predator types
 
 Each type gives one free dot in one of its Disciplines, a specialty and the dots below. The free dots count on top of the ones above.

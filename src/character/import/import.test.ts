@@ -1,0 +1,165 @@
+import { strToU8, zipSync } from "fflate";
+import { describe, expect, it } from "vitest";
+
+import { ALL_ATTRIBUTES, ALL_SKILLS, traitName } from "../sheet";
+import { readSheetFile } from "./read-file";
+import { templateCsv } from "./template";
+
+const read = (name: string, content: Uint8Array | string) => {
+  const bytes = typeof content === "string" ? strToU8(content) : content;
+  return readSheetFile({ name, size: bytes.length, arrayBuffer: async () => bytes.slice().buffer as ArrayBuffer });
+};
+
+type Cell = string | number | boolean | undefined;
+const BASIC: Cell[][] = [...ALL_ATTRIBUTES, ...ALL_SKILLS].map((name) => [traitName(name), 2]);
+const csv = (rows: Cell[][], separator = ",") =>
+  rows.map((row) => row.map((cell) => (cell === true ? "TRUE" : cell === false ? "FALSE" : `"${cell ?? ""}"`)).join(separator)).join("\r\n");
+
+/** A small .xlsx, with shared strings, a rich text one and a formula, the way Excel writes them. */
+function workbook(rows: Cell[][], extra: Record<string, string> = {}, types = "spreadsheetml.sheet.main+xml") {
+  const strings: string[] = [];
+  const cells = (row: Cell[], line: number) =>
+    row.map((cell, index) => {
+      const at = `${String.fromCharCode(65 + index)}${line + 1}`;
+      if (cell === undefined) return "";
+      if (typeof cell === "number") return `<c r="${at}"><f>1+1</f><v>${cell}</v></c>`;
+      if (typeof cell === "boolean") return `<c r="${at}" t="b"><v>${Number(cell)}</v></c>`;
+      strings.push(cell.replace("&", "&amp;"));
+      return `<c r="${at}" t="s"><v>${strings.length - 1}</v></c>`;
+    });
+  const sheet = `<worksheet><sheetData>${rows.map((row, line) => `<row r="${line + 1}">${cells(row, line).join("")}</row>`).join("")}</sheetData></worksheet>`;
+  const files = {
+    "[Content_Types].xml": `<Types><Override PartName="/xl/workbook.xml" ContentType="application/vnd.${types}"/></Types>`,
+    "xl/workbook.xml": "<workbook/>",
+    "xl/sharedStrings.xml": `<sst>${strings.map((text) => `<si><r><t xml:space="preserve">${text.slice(0, 2)}</t></r><r><t>${text.slice(2)}</t></r></si>`).join("")}</sst>`,
+    "xl/worksheets/sheet1.xml": sheet,
+    ...extra,
+  };
+  return zipSync(Object.fromEntries(Object.entries(files).map(([name, text]) => [name, strToU8(text)])));
+}
+
+describe("spreadsheets", () => {
+  it("read dots as numbers, marks and ticked cells", async () => {
+    const rows = BASIC.slice(5);
+    rows.unshift(
+      ["Strength", "●●●○○"], ["Dexterity", true, true, true, true, false], ["Stamina:", "x", "", "x"], ["charisma", "•", "•"],
+      ["Manipulation", undefined, 1],
+    );
+    for (const file of [await read("a.csv", csv(rows)), await read("a.xlsx", workbook(rows))]) {
+      expect(file.sheet.traits.attributes).toMatchObject({ strength: 3, dexterity: 4, stamina: 2, charisma: 2, manipulation: 1, wits: 2 });
+    }
+  });
+
+  it("read several columns of traits side by side, with specialties", async () => {
+    const rows: Cell[][] = [];
+    for (let at = 0; at < BASIC.length; at += 3) rows.push([...BASIC[at]!, ...BASIC[at + 1]!, ...BASIC[at + 2]!]);
+    rows[3] = ["Athletics", 3, "Parkour", "Brawl", 0, "Craft", 1];
+    const { sheet } = await read("wide.csv", csv(rows, ";"));
+    expect(sheet.traits.skills.athletics).toEqual({ dots: 3, specialties: "Parkour" });
+    expect(sheet.traits.skills.brawl).toEqual({ dots: 0, specialties: "" });
+    expect(sheet.traits.skills.craft).toEqual({ dots: 1, specialties: "" });
+  });
+
+  it("read the rest of the sheet, and say what is missing or unknown", async () => {
+    const { sheet, missing } = await read("full.xlsx", workbook([
+      ...BASIC,
+      ["Name", "Mara & Co"], ["Clan", "The Ministry"], ["Generation", "12"], ["Predator type", "Unheard of"], ["Age", "neonate"],
+      ["Auspex", 3, "Heightened Senses"], ["Potence", 0], ["Merit", "Iron Gullet", 3], ["Flaw", "Enemy", 1], ["Merit", "", ""],
+      ["Humanity", 6], ["Blood Potency", 2], ["XP from earlier play", 120],
+    ]));
+    expect(sheet.name).toBe("Mara & Co");
+    expect(sheet.story).toMatchObject({ clan: "Ministry", generation: "12th", predatorType: "", age: "neonate", extraXp: 120 });
+    expect(sheet.traits.disciplines).toEqual([{ name: "Auspex", dots: 3, powers: "Heightened Senses" }]);
+    expect(sheet.traits.advantages.map((entry) => [entry.kind, entry.name, entry.dots])).toEqual([["merit", "Iron Gullet", 3], ["flaw", "Enemy", 1]]);
+    expect(sheet.trackers.humanity).toBe(6);
+    expect(sheet.traits.bloodPotency).toBe(2);
+    expect(missing).toEqual(["Predator type (“Unheard of”)"]);
+  });
+
+  it("read the template, but refuse it while it is empty", async () => {
+    await expect(read("template.csv", templateCsv())).rejects.toThrow("0 of 9 attributes with dots and 27 of 27 skills");
+    const filled = templateCsv().split("\r\n").map((line) => (ALL_ATTRIBUTES.some((name) => line === `${traitName(name)},`) ? `${line}3` : line));
+    const { sheet, missing } = await read("template.csv", `\ufeff${filled.join("\r\n")}`);
+    expect(sheet.name).toBe("");
+    expect(sheet.traits.attributes.resolve).toBe(3);
+    expect(sheet.traits.advantages).toEqual([]);
+    expect(missing).toContain("Clan");
+  });
+
+  it("refuse workbooks that can run code or reach other files, also when renamed", async () => {
+    const refused = "holds macros, or links to other files";
+    await expect(read("a.xlsm", workbook(BASIC))).rejects.toThrow("can hold macros");
+    await expect(read("a.xls", "\xd0\xcf")).rejects.toThrow("can hold macros");
+    await expect(read("a.xlsx", workbook(BASIC, {}, "ms-excel.sheet.macroEnabled.main+xml"))).rejects.toThrow(refused);
+    for (const part of [
+      "xl/vbaProject.bin", "xl/macrosheets/sheet1.xml", "xl/activeX/activeX1.xml", "xl/embeddings/oleObject1.bin",
+      "xl/externalLinks/externalLink1.xml", "xl/connections.xml",
+    ]) {
+      await expect(read("a.xlsx", workbook(BASIC, { [part]: "x" })), part).rejects.toThrow(refused);
+    }
+    await read("a.xlsx", workbook(BASIC, { "xl/printerSettings/printerSettings1.bin": "x" }));
+  });
+
+  it("refuse files that are something else", async () => {
+    await expect(read("invoice.csv", "Item,Price\nCoffee,3")).rejects.toThrow("does not look like a V5 character sheet");
+    await expect(read("half.csv", csv(BASIC.slice(0, 20)))).rejects.toThrow("9 of 9 attributes with dots and 11 of 27 skills");
+    await expect(read("program.csv", "MZ\x90\0")).rejects.toThrow("something else inside");
+    await expect(read("program.xlsx", "MZ")).rejects.toThrow("something else inside");
+    await expect(read("binary.csv", "a,b\0")).rejects.toThrow("not a text spreadsheet");
+    await expect(read("document.xlsx", zipSync({ "word/document.xml": strToU8("<x/>") }))).rejects.toThrow("not an Excel spreadsheet");
+    await expect(read("broken.xlsx", "PK\x03\x04 broken")).rejects.toThrow("damaged");
+    await expect(read("picture.png", "x")).rejects.toThrow("Pick a PDF");
+    await expect(read("empty.csv", "")).rejects.toThrow("empty");
+    await expect(readSheetFile({ name: "big.csv", size: 1e8, arrayBuffer: async () => new ArrayBuffer(0) })).rejects.toThrow("10 MB");
+    await expect(read("bomb.xlsx", workbook(BASIC, { "xl/worksheets/sheet2.xml": " ".repeat(21_000_000) }))).rejects.toThrow("too large");
+    await expect(read("a.xlsx", workbook(BASIC, { "xl/worksheets/sheet2.xml": '<!DOCTYPE a [<!ENTITY b "c">]><a/>' }))).rejects.toThrow("not one that Excel");
+  });
+});
+
+/** A PDF with these form fields. A box is [name, ticked], a line is [name, text]. */
+function pdf(fields: [name: string, value: string | boolean][], root = "") {
+  const objects = fields.map(([name, value]) =>
+    typeof value === "string"
+      ? `<< /Type /Annot /Subtype /Widget /FT /Tx /T (${name}) /V (${value}) /Rect [0 0 9 9] /P 3 0 R >>`
+      : `<< /Type /Annot /Subtype /Widget /FT /Btn /T (${name}) /V /${value ? "Yes" : "Off"} /AS /${value ? "Yes" : "Off"} /AP << /N << /Yes 4 0 R /Off 4 0 R >> >> /Rect [0 0 9 9] /P 3 0 R >>`,
+  );
+  const list = objects.map((_, index) => `${index + 5} 0 R`).join(" ");
+  const all = [
+    `<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [${list}] >> ${root} >>`,
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 99 99] /Annots [${list}] >>`,
+    "<< /Type /XObject /Subtype /Form /BBox [0 0 9 9] /Length 0 >>\nstream\n\nendstream",
+    ...objects,
+  ];
+  return `%PDF-1.7\n${all.map((body, index) => `${index + 1} 0 obj\n${body}\nendobj\n`).join("")}trailer\n<< /Root 1 0 R /Size ${all.length + 1} >>\n%%EOF`;
+}
+
+describe("PDFs", () => {
+  const boxes = (name: string, dots: number) => [1, 2, 3, 4, 5].map((dot): [string, boolean] => [`${name}${dot}`, dot <= dots]);
+  const fields: [string, string | boolean][] = [
+    ...ALL_ATTRIBUTES.flatMap((name) => boxes(traitName(name), 3)),
+    ...ALL_SKILLS.map((name): [string, string] => [name, "1"]),
+    ["Name", "Mara"],
+    ["Clan", "Brujah"],
+  ];
+
+  it("read boxes and numbers by the name of their field", async () => {
+    const { sheet } = await read("sheet.pdf", pdf(fields));
+    expect(sheet.name).toBe("Mara");
+    expect(sheet.story.clan).toBe("Brujah");
+    expect(sheet.traits.attributes.wits).toBe(3);
+    expect(sheet.traits.skills.animalKen.dots).toBe(1);
+  });
+
+  it("ignore scripts, and refuse files packed inside", async () => {
+    await read("script.pdf", pdf(fields, "/OpenAction << /S /JavaScript /JS (throw 1) >>"));
+    const packed = "/Names << /EmbeddedFiles << /Names [(a.exe) << /Type /Filespec /F (a.exe) /EF << /F 4 0 R >> >>] >> >>";
+    await expect(read("packed.pdf", pdf(fields, packed))).rejects.toThrow("other files packed inside");
+  });
+
+  it("refuse a PDF without fields, or one of something else", async () => {
+    await expect(read("scan.pdf", pdf([]))).rejects.toThrow("has no form fields");
+    await expect(read("tax.pdf", pdf([["Income", "100"]]))).rejects.toThrow("0 of 9 attributes");
+    await expect(read("broken.pdf", "%PDF- nothing")).rejects.toThrow("damaged");
+  });
+});
