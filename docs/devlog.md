@@ -22,7 +22,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
   - The list for choosing a chronicle had no styling at all, because the page read the style from a file that only works in the browser. The automatic checker did not notice. It came up while looking at the screenshots.
   - The first fix for the focus after "Edit sheet" did nothing. React reused that button as the save button, which starts switched off.
 - **Decisions:** the agent chose level AA of version 2.2, and to say in the statement that nobody has tested the app with a screen reader yet.
-- **Pull requests:** [#PRNUM](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/PRNUM)
+- **Pull requests:** [#34](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/34)
 
 ## 2026-12-25: Several tables in one chronicle
 
