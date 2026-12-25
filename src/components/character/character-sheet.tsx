@@ -67,6 +67,7 @@ export function CharacterSheet(props: {
   const [choice, setChoice] = useState<PoolDraft>({
     attribute: null,
     skill: null,
+    specialty: false,
     advantages: [],
     modifier: 0,
   });
@@ -372,7 +373,7 @@ export function CharacterSheet(props: {
                         note={editDots ? undefined : skill.specialties}
                         selected={picking && choice.skill === key}
                         onPick={
-                          picking ? () => setChoice({ ...choice, skill: choice.skill === key ? null : key }) : undefined
+                          picking ? () => setChoice({ ...choice, skill: choice.skill === key ? null : key, specialty: false }) : undefined
                         }
                         below={
                           editDots &&

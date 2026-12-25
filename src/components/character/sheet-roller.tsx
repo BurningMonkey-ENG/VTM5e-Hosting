@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { rollAction, rollStepAction } from "@/actions/rolls";
 import type { Result } from "@/actions/result";
-import { buildPool, MAX_MODIFIER, type PoolDraft } from "@/character/pool";
+import { buildPool, MAX_MODIFIER, specialtyOf, type PoolDraft } from "@/character/pool";
 import { diceText, traitName, undamaged, willpowerMax, type Trackers, type Traits } from "@/character/sheet";
 import type { RollStep, StepResult } from "@/db/rolls";
 import { watchRolls } from "@/db/live-rolls";
@@ -97,6 +97,7 @@ export function SheetRoller(props: {
     );
   };
 
+  const specialty = specialtyOf(traits, choice.skill);
   const text = pool?.parts.map((part) => `${part.label} ${String(part.dots).replace("-", "−")}`).join(" + ");
   const advantages = traits.advantages
     .map((advantage, index) => ({ ...advantage, index }))
@@ -189,7 +190,7 @@ export function SheetRoller(props: {
       </aside>
       {/* Stays in reach, so a pool can be picked and rolled from anywhere on the sheet. */}
       <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t-2 border-line bg-night px-4 py-3 md:-mx-8 md:px-8 xl:mx-0 xl:border-2 xl:border-t-0 xl:px-4">
-        <p className="min-w-0">
+        <div className="min-w-0 break-words">
           <span className="block font-bold">{text ?? "Pick an attribute"}</span>
           <span className="text-ash">
             {pool
@@ -198,7 +199,20 @@ export function SheetRoller(props: {
                 ? `To roll with ${traitName(choice.skill)}`
                 : "Then add a skill if the roll needs one"}
           </span>
-        </p>
+          {specialty && (
+            <label className="flex min-h-11 cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0 accent-blood"
+                checked={choice.specialty}
+                onChange={(event) => onChoice({ ...choice, specialty: event.target.checked })}
+              />
+              <span className="min-w-0">
+                {specialty} +1 <span className="text-ash">Specialty</span>
+              </span>
+            </label>
+          )}
+        </div>
         <button
           type="button"
           className={`${primaryClass} shrink-0 font-display text-2xl`}

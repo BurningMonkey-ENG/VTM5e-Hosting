@@ -21,9 +21,9 @@ In default V5, a 1 on a normal die shows blank, because it has no effect there.
 
 Each case is covered by a test with the same id in `src/character/sheet.test.ts`.
 
-Merits, backgrounds and flaws differ: some add dice to certain pools, some take dice away, and some never touch a roll. The sheet therefore sets the effect of each one, from −5 to +5 dice, with a note on when it applies. It is separate from the entry's dots. The player ticks the ones that apply to a roll.
+Merits, backgrounds and flaws differ: some add dice to certain pools, some take dice away, and some never touch a roll. The sheet therefore sets the effect of each one, from −5 to +5 dice, with a note on when it applies. It is separate from the entry's dots. The player ticks the ones that apply to a roll, and the skill's specialty when it fits.
 
-The example character has Dexterity 3, Stealth 2, a merit set to +2 dice, a flaw set to −1 die and a background with no effect.
+The example character has Dexterity 3, Stealth 2 with the specialty Crowds, a merit set to +2 dice, a flaw set to −1 die and a background with no effect.
 
 | Case | Picked | Dice | Rule |
 | --- | --- | --- | --- |
@@ -32,6 +32,8 @@ The example character has Dexterity 3, Stealth 2, a merit set to +2 dice, a flaw
 | P3 | P2 with the flaw | 6 | An effect below 0 takes dice away |
 | P4 | P1 with the background | 5 | An entry with no effect leaves the pool alone |
 | P5 | P2 with a modifier of −2 | 5 | The modifier adds or takes away dice |
+| P6 | P1 with the specialty | 6 | A ticked specialty adds 1 die, however many the skill has |
+| P7 | Dexterity and Brawl, with the specialty ticked | 3 | A skill without a specialty adds nothing for it |
 
 A pool never drops below one die (E6).
 

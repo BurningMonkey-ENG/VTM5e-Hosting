@@ -68,7 +68,7 @@ describe("parsing a sheet", () => {
 });
 
 describe("building a pool", () => {
-  const choice = { attribute: "dexterity", skill: "stealth", advantages: [], modifier: 0 } as const;
+  const choice = { attribute: "dexterity", skill: "stealth", specialty: false, advantages: [], modifier: 0 } as const;
 
   it("adds the attribute and the skill (P1)", () => {
     expect(buildPool(traits, { ...choice, advantages: [] }).size).toBe(5);
@@ -95,6 +95,17 @@ describe("building a pool", () => {
 
   it("ignores a ticked merit, background or flaw with no dice effect (P4)", () => {
     expect(buildPool(traits, { ...choice, advantages: [2] })).toEqual(buildPool(traits, { ...choice, advantages: [] }));
+  });
+
+  it("adds one die for a ticked specialty (P6)", () => {
+    const pool = buildPool(traits, { ...choice, advantages: [], specialty: true });
+    expect(pool.size).toBe(6);
+    expect(pool.parts[2]).toEqual({ label: "Crowds", dots: 1, kind: "specialty" });
+  });
+
+  it("ignores a ticked specialty that the skill does not have (P7)", () => {
+    expect(buildPool(traits, { ...choice, advantages: [], skill: "brawl", specialty: true }).size).toBe(3);
+    expect(buildPool(traits, { ...choice, advantages: [], skill: null, specialty: true }).size).toBe(3);
   });
 
   it("refuses unknown merits and bad input", () => {

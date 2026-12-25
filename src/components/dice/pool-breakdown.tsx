@@ -6,6 +6,7 @@ import { MAX_POOL } from "@/roller/request";
 const KIND_NAMES: Record<NonNullable<PoolPart["kind"]>, string> = {
   attribute: "Attribute",
   skill: "Skill",
+  specialty: "Specialty",
   merit: "Merit",
   background: "Background",
   flaw: "Flaw",

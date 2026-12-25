@@ -6,6 +6,8 @@ import { ALL_ATTRIBUTES, ALL_SKILLS, traitName, type AdvantageKind, type Attribu
 export interface PoolChoice {
   attribute: Attribute;
   skill: Skill | null;
+  /** Whether a specialty of the skill applies. */
+  specialty: boolean;
   /** Positions in the sheet's advantages list. */
   advantages: number[];
   modifier: number;
@@ -19,7 +21,7 @@ export interface PoolPart {
   /** Dice this part adds. Below 0 for a flaw or a negative modifier. */
   dots: number;
   /** Missing on rolls saved before parts had a kind. */
-  kind?: "attribute" | "skill" | "modifier" | AdvantageKind;
+  kind?: "attribute" | "skill" | "specialty" | "modifier" | AdvantageKind;
 }
 export interface Pool {
   size: number;
@@ -34,6 +36,8 @@ export function buildPool(traits: Traits, choice: PoolChoice): Pool {
   ];
   if (choice.skill) {
     parts.push({ label: traitName(choice.skill), dots: traits.skills[choice.skill].dots, kind: "skill" });
+    const specialty = specialtyOf(traits, choice.skill);
+    if (choice.specialty && specialty) parts.push({ label: specialty, dots: 1, kind: "specialty" });
   }
   for (const index of new Set(choice.advantages)) {
     const advantage = traits.advantages[index];
@@ -46,6 +50,10 @@ export function buildPool(traits: Traits, choice: PoolChoice): Pool {
   // A pool never drops below one die (E6).
   return { size: Math.min(MAX_POOL, Math.max(1, poolTotal(parts))), parts };
 }
+
+/** The specialties written for a skill, or an empty text. A skill without dots has none. */
+export const specialtyOf = (traits: Traits, skill: Skill | null): string =>
+  skill && traits.skills[skill].dots > 0 ? traits.skills[skill].specialties.trim() : "";
 
 /** The parts added up, before the limits on a pool. */
 export const poolTotal = (parts: readonly PoolPart[]) => parts.reduce((sum, part) => sum + part.dots, 0);
@@ -63,5 +71,5 @@ export function parsePoolChoice(value: unknown): PoolChoice {
   if (typeof modifier !== "number" || !Number.isInteger(modifier) || Math.abs(modifier) > MAX_MODIFIER) {
     throw new DiceRuleError(`The modifier goes from −${MAX_MODIFIER} to ${MAX_MODIFIER}`);
   }
-  return { attribute, skill, advantages: advantages as number[], modifier };
+  return { attribute, skill, specialty: input.specialty === true, advantages: advantages as number[], modifier };
 }

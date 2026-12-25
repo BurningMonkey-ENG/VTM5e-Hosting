@@ -4,13 +4,13 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
-## 2026-12-25: Nothing picked for a roll at first
+## 2026-12-25: Picking a roll from the sheet
 
-- **Goal:** stop the sheet from starting every roll with Strength.
-- **What the agent did:** a roll now starts empty and asks for an attribute. Roll stays off until one is picked.
-- **Instructions that mattered:** nothing should be selected by default.
-- **What went wrong:** Nothing recorded.
-- **Decisions:** the agent let a second press on an attribute leave it out again, as skills already did.
+- **Goal:** stop the sheet from starting every roll with Strength, and let players add a specialty to a roll.
+- **What the agent did:** a roll now starts empty and asks for an attribute. Roll stays off until one is picked. When the picked skill has a specialty, a tick box next to Roll adds its die.
+- **Instructions that mattered:** nothing should be selected by default, and a specialty can be ticked on and off.
+- **What went wrong:** the sheet stored specialties but never used them in a roll. That came up when the owner asked what the modifier was for.
+- **Decisions:** a specialty adds 1 die, as in V5. The agent let a second press on an attribute leave it out again, as skills already did.
 - **Pull requests:** [#24](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/24)
 
 ## 2026-12-25: Privacy policy, terms and account deletion
