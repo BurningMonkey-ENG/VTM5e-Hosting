@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-The app starts at `http://localhost:3000`. The free roller, at `/roller`, works without a database. For accounts and sheets, install Docker and run a local Supabase:
+The app starts at `http://localhost:3000`. The dice tray, at `/roller`, works without a database. For accounts and sheets, install Docker and run a local Supabase:
 
 ```sh
 npx supabase start
@@ -58,11 +58,11 @@ Components go in the folder of the feature they belong to:
 | `auth` | Login, sign-up and password forms |
 | `character` | The character sheet, its creation steps and its dice panel |
 | `chronicle` | Invite link, roll log and the Storyteller's difficulty form |
-| `dice` | Dice, roll results and the free roller |
+| `dice` | Dice, roll results and the dice tray |
 | `ui` | Small parts that several features share: buttons, form fields, badges |
 
 A test sits next to the file it tests. Imports from another folder start with `@/`, which stands for `src/`. Imports from the same folder start with `./`.
 
 The settings files at the top level (`package.json`, `tsconfig.json`, `vercel.json` and so on) have to stay there, because the tools look for them there.
 
-On the free roller the browser holds the roll between steps, so a result there is not proof of what the server rolled. Rolls from a character sheet are stored by the server.
+On the dice tray and in practice rolls the browser holds the roll between steps, so a result there is not proof of what the server rolled. Rolls from an approved character’s sheet are stored by the server.

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 const TABS = [
   { href: "/login", label: "Log in" },
   { href: "/signup", label: "Create account" },
-  { href: "/roller", label: "Free roller" },
+  { href: "/roller", label: "Dice tray" },
 ] as const;
 
 /** The tabs a visitor without a login starts from. `next` is where they go after logging in. */

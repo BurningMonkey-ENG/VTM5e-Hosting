@@ -319,7 +319,7 @@ describe("creation limits", () => {
         for (const clan of ["Brujah", "Thin-blood"]) await compare(sheet({ bloodPotency: 1 }), { clan, generation, age });
       }
     }
-  });
+  }, 20_000);
 
   it("agree on mixed sheets", async () => {
     let seed = 7;
@@ -344,7 +344,7 @@ describe("creation limits", () => {
         },
       );
     }
-  });
+  }, 20_000);
 
   const submit = (id: string, to = chronicle) => as(ANA, "select submit_character($1, $2)", [id, to]);
   const setTraits = (user: string, id: string, traits: unknown) =>

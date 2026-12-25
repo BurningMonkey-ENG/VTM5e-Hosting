@@ -46,7 +46,36 @@ Each type gives one free dot in one of its Disciplines, a specialty and the dots
 | Siren | Fortitude or Presence | 2 | 1 | |
 | Trapdoor | Obfuscate or Protean | 2 | 1 | |
 
+The specialty goes to one of these skills:
+
+| Type | Skills |
+| --- | --- |
+| Alleycat | Intimidation or Brawl |
+| Bagger | Larceny or Streetwise |
+| Blood Leech | Brawl or Stealth |
+| Cleaver | Persuasion or Subterfuge |
+| Consensualist | Medicine or Persuasion |
+| Extortionist | Intimidation or Larceny |
+| Farmer | Animal Ken or Survival |
+| Graverobber | Occult or Medicine |
+| Grim Reaper | Awareness or Larceny |
+| Osiris | Occult or Performance |
+| Sandman | Medicine or Stealth |
+| Scene Queen | Etiquette, Leadership or Streetwise |
+| Siren | Persuasion or Subterfuge |
+| Trapdoor | Persuasion or Stealth |
+
 Only Banu Haqim and Tremere can take Blood Sorcery this way, and only Hecata can take Oblivion as a Bagger. Ventrue cannot be Baggers or Farmers. Thin-bloods can have a predator type.
+
+## Specialties
+
+A skill needs at least 1 dot to have a specialty. A new character gets:
+
+- one in each of Academics, Craft, Performance and Science that has dots
+- one from the predator type
+- one in any skill
+
+The skills step only offers these. The Storyteller can write one in any skill.
 
 ## Spending starting XP
 
@@ -62,6 +91,9 @@ Only Banu Haqim and Tremere can take Blood Sorcery this way, and only Hecata can
 
 - The app finds the cheapest way to reach the dots on the sheet, so players only set the dots they want.
 - A Discipline can be listed only once.
+- While creating a character, players are only offered the Disciplines of their clan and predator type. The Storyteller can add others.
+- Merits, backgrounds, flaws and Discipline powers are picked by name. The lists hold only names, dots and the second Discipline a power needs, from the [official wiki](https://vtm.paradoxwikis.com). Homebrew ones, rituals and ceremonies are typed.
+- Each Discipline dot gives one power of its level or lower.
 - Nobody has to spend it. What is left stays saved on the character.
 - With these starting amounts, only an ancilla can afford more Blood Potency: from 2 to 3, for 30 XP. Farmers stay below 3.
 
@@ -77,3 +109,13 @@ Only Banu Haqim and Tremere can take Blood Sorcery this way, and only Hecata can
 - The Storyteller checks what the app cannot: specialties, Humanity, the dice a merit adds to rolls, and that predator type dots went to the right merits.
 
 [`src/character/creation.ts`](../src/character/creation.ts) shows the limits on the sheet, and the database enforces them. A test runs the same sheets through both.
+
+## Trackers
+
+- Clicking a Health or Willpower box marks superficial damage. A second click makes it aggravated, and a third clears it.
+- After a day's sleep, the player or the Storyteller resets Willpower. This clears all superficial damage and leaves aggravated damage (homebrew).
+- Heal rolls a Rouse check, which can raise Hunger by 1. Either way it clears superficial Health damage: 1, 1, 2, 2, 3, 3, 3, 3, 4, 4 or 5 at Blood Potency 0 to 10. At Hunger 5 a vampire cannot heal this way. Aggravated damage is changed by hand.
+- Stains fill the empty Humanity boxes from the right.
+- Remorse, at the end of a session, rolls to keep Humanity: see [dice-rules.md](dice-rules.md#remorse-rolls). The stains go either way.
+- Accept the loss gives up 1 Humanity and clears the stains without a roll. Official V5 allows this when there are more stains than empty boxes. The app leaves it to the table, so it works with any stain.
+- Stains beyond the empty boxes are not counted. Their aggravated Willpower damage and the 2 dice off every pool are marked by hand.

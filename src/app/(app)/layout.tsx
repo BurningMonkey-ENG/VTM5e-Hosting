@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
                 My characters
               </Link>
               <Link href="/roller" className="inline-flex min-h-11 items-center hover:underline">
-                Free roller
+                Dice tray
               </Link>
             </>
           ) : (
