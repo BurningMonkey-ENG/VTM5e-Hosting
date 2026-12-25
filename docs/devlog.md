@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Nothing picked for a roll at first
+
+- **Goal:** stop the sheet from starting every roll with Strength.
+- **What the agent did:** a roll now starts empty and asks for an attribute. Roll stays off until one is picked.
+- **Instructions that mattered:** nothing should be selected by default.
+- **What went wrong:** Nothing recorded.
+- **Decisions:** the agent let a second press on an attribute leave it out again, as skills already did.
+- **Pull requests:** [#24](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/24)
+
 ## 2026-12-25: Privacy policy, terms and account deletion
 
 - **Goal:** tell players what the app stores, and let them delete their account themselves.

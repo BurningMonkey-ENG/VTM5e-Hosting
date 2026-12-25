@@ -35,6 +35,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- A sheet starts with nothing picked for a roll. Pick an attribute to roll, or pick it again to leave it out.
 - Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.
 - The free roller is now called the dice tray. Its address stays the same.
 - Any saved sheet can roll, also without a chronicle or approval. A saved draft opens for reading and rolling, with Edit sheet to go on. Rolls before approval are practice: nothing is saved or marked on the sheet.

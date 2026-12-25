@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { rollAction, rollStepAction } from "@/actions/rolls";
 import type { Result } from "@/actions/result";
-import { buildPool, MAX_MODIFIER, type PoolChoice } from "@/character/pool";
+import { buildPool, MAX_MODIFIER, type PoolDraft } from "@/character/pool";
 import { diceText, traitName, undamaged, willpowerMax, type Trackers, type Traits } from "@/character/sheet";
 import type { RollStep, StepResult } from "@/db/rolls";
 import { watchRolls } from "@/db/live-rolls";
@@ -24,8 +24,8 @@ export function SheetRoller(props: {
   chronicleId: string | null;
   traits: Traits;
   trackers: Trackers;
-  choice: PoolChoice;
-  onChoice: (choice: PoolChoice) => void;
+  choice: PoolDraft;
+  onChoice: (choice: PoolDraft) => void;
   initialRoll: SavedRoll | null;
   userId: string;
   disabled: boolean;
@@ -69,15 +69,19 @@ export function SheetRoller(props: {
     }
   }
 
-  const pool = buildPool(traits, choice);
-  const roll = () =>
-    run(
+  // Every roll needs an attribute.
+  const picked = choice.attribute && { ...choice, attribute: choice.attribute };
+  const pool = picked && buildPool(traits, picked);
+  const roll = () => {
+    if (!picked || !pool) return;
+    void run(
       () =>
         practice
           ? practiceRoll({ userId, characterId, pool, hunger: trackers.hunger, difficulty })
-          : rollAction(characterId, choice, difficulty),
+          : rollAction(characterId, picked, difficulty),
       setSaved,
     );
+  };
   const step = (rollStep: RollStep) => {
     if (!saved) return;
     if (practice) {
@@ -93,7 +97,7 @@ export function SheetRoller(props: {
     );
   };
 
-  const text = pool.parts.map((part) => `${part.label} ${String(part.dots).replace("-", "−")}`).join(" + ");
+  const text = pool?.parts.map((part) => `${part.label} ${String(part.dots).replace("-", "−")}`).join(" + ");
   const advantages = traits.advantages
     .map((advantage, index) => ({ ...advantage, index }))
     .filter((advantage) => advantage.dice !== 0);
@@ -186,16 +190,20 @@ export function SheetRoller(props: {
       {/* Stays in reach, so a pool can be picked and rolled from anywhere on the sheet. */}
       <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t-2 border-line bg-night px-4 py-3 md:-mx-8 md:px-8 xl:mx-0 xl:border-2 xl:border-t-0 xl:px-4">
         <p className="min-w-0">
-          <span className="block font-bold">{text}</span>
+          <span className="block font-bold">{text ?? "Pick an attribute"}</span>
           <span className="text-ash">
-            {pool.size} {pool.size === 1 ? "die" : "dice"}, {Math.min(pool.size, trackers.hunger)} from Hunger
+            {pool
+              ? `${pool.size} ${pool.size === 1 ? "die" : "dice"}, ${Math.min(pool.size, trackers.hunger)} from Hunger`
+              : choice.skill
+                ? `To roll with ${traitName(choice.skill)}`
+                : "Then add a skill if the roll needs one"}
           </span>
         </p>
         <button
           type="button"
           className={`${primaryClass} shrink-0 font-display text-2xl`}
-          disabled={pending || disabled}
-          onClick={() => void roll()}
+          disabled={pending || disabled || !pool}
+          onClick={roll}
         >
           {saved ? "Roll again" : "Roll"}
         </button>

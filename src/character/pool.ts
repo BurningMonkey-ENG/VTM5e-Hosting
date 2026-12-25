@@ -11,6 +11,9 @@ export interface PoolChoice {
   modifier: number;
 }
 
+/** A choice on the sheet, where nothing is picked at first. */
+export type PoolDraft = Omit<PoolChoice, "attribute"> & { attribute: Attribute | null };
+
 export interface PoolPart {
   label: string;
   /** Dice this part adds. Below 0 for a flaw or a negative modifier. */

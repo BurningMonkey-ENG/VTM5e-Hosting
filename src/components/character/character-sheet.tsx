@@ -7,7 +7,7 @@ import type { Sheet } from "@/character/changes";
 import { checkCreation, highestDots, ratingsLeft, savedXp, type CreationArea } from "@/character/creation";
 import { disciplineChoices } from "@/character/discipline-choices";
 import { AGES, DISCIPLINES, readOrigin } from "@/character/origins";
-import type { PoolChoice } from "@/character/pool";
+import type { PoolDraft } from "@/character/pool";
 import {
   ATTRIBUTES,
   bloodValues,
@@ -64,8 +64,8 @@ export function CharacterSheet(props: {
   const [rolling, setRolling] = useState(false);
   const [rollNote, setRollNote] = useState<{ kind: TrackerRollKind; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [choice, setChoice] = useState<PoolChoice>({
-    attribute: "strength",
+  const [choice, setChoice] = useState<PoolDraft>({
+    attribute: null,
     skill: null,
     advantages: [],
     modifier: 0,
@@ -301,7 +301,11 @@ export function CharacterSheet(props: {
                       key={key}
                       name={traitName(key)}
                       selected={picking && choice.attribute === key}
-                      onPick={picking ? () => setChoice({ ...choice, attribute: key }) : undefined}
+                      onPick={
+                        picking
+                          ? () => setChoice({ ...choice, attribute: choice.attribute === key ? null : key })
+                          : undefined
+                      }
                     >
                       <Dots
                         label={traitName(key)}
