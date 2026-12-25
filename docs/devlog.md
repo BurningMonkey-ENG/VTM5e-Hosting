@@ -11,7 +11,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Instructions that mattered:** build it like the policy of another site that the owner liked.
 - **What went wrong:** nothing.
 - **Decisions:** the agent took over the order and the openness of the example, but wrote its own text. It kept the parts on rights, legal grounds and age, which the example does not have, because the GDPR asks for most of them.
-- **Pull requests:** the one that adds this entry.
+- **Pull requests:** [#27](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/27)
 
 ## 2026-12-25: Characters stay after their player leaves, and Storyteller notes
 
