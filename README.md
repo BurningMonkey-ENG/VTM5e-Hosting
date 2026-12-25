@@ -38,6 +38,7 @@ It works in the browser on phones, tablets and computers.
 - [Character creation](docs/character-rules.md): the dots and XP a new character may have.
 - [Decisions](docs/decisions): the main technical choices and the reasons for them.
 - [Development guide](docs/development.md): how to run, test and deploy the app, and where everything is in the code.
+- [Devlog](docs/devlog.md): how the project was built with AI agents, what went wrong and what was decided.
 - [Changelog](CHANGELOG.md)
 
 ## Project status

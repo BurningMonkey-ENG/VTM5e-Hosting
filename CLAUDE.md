@@ -12,4 +12,5 @@
 - `adminDb` skips the access rules. Check who is asking before using it.
 - Before pushing, run `npm run typecheck` and `npm test`.
 - Update `CHANGELOG.md` in every pull request.
+- Add an entry at the top of `docs/devlog.md` in every pull request, in the format given in `docs/development.md`. Write it as part of the work, not later. If the work changes before the merge, update the entry.
 - The repository is public: never commit secrets, real player data or rulebook text.
