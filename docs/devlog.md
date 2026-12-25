@@ -11,7 +11,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Instructions that mattered:** keep the sheet if the character is part of a chronicle, tell the Storyteller, keep their version up to date from the approval on, and never pass on player notes unless they were shared. Take the mentions of one country's law out of the policy and follow the GDPR, the stricter law.
 - **What went wrong:** the version that went live earlier that day deleted every character with the account. The next version made the copy only when the player deleted the character, so the Storyteller lost sight of it before that.
 - **Decisions:** the owner decided what stays. The app has no player notes yet, so the agent wrote the rule down for when they come. The agent chose to keep the Storyteller's notes hidden from the player, to show the notice in the app and not by email, to keep characters that still wait for approval too, to count the story fields as part of the sheet, and to leave no copy when the Storyteller had sent the character back.
-- **Pull requests:** the one that adds this entry.
+- **Pull requests:** [#25](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/25)
 
 ## 2026-12-25: Privacy policy, terms and account deletion
 
