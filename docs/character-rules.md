@@ -43,6 +43,7 @@ A player can import a sheet from a fillable PDF, an .xlsx or a .csv file. It bec
 - What a file is comes from its contents, not from its name. Refused: macros (also in a renamed file), ActiveX, embedded files, links to other files, passwords, and files over 10 MB. Formulas and scripts inside a PDF are never run.
 - In a spreadsheet, the dots stand to the right of the trait's name: a number, marks such as ●●○, or one ticked cell for each dot.
 - In a PDF, the form fields have to be named after the traits, such as `Strength` or `Strength1` to `Strength5`.
+- A common fan-made sheet, with fields such as `AniKen-3`, is read in full. Its merits, backgrounds and flaws share one list, so the app's own lists tell them apart, and unknown ones come in as merits. Summaries after a name are left out. Health, Willpower damage, notes and the description are not imported.
 - The player sees what was found and what was not before importing.
 
 ## Predator types

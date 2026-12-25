@@ -116,10 +116,12 @@ describe("spreadsheets", () => {
   });
 });
 
-/** A PDF with these form fields. A box is [name, ticked], a line is [name, text]. */
-function pdf(fields: [name: string, value: string | boolean][], root = "") {
+/** A PDF with these form fields. A box is [name, ticked], a line is [name, text], a button is [name, place from the left]. */
+function pdf(fields: [name: string, value: string | boolean | number][], root = "", drawn = "") {
   const objects = fields.map(([name, value]) =>
-    typeof value === "string"
+    typeof value === "number"
+      ? `<< /Type /Annot /Subtype /Widget /FT /Btn /Ff 65536 /T (${name}) /Rect [${value} 50 ${value + 9} 59] /P 3 0 R >>`
+      : typeof value === "string"
       ? `<< /Type /Annot /Subtype /Widget /FT /Tx /T (${name}) /V (${value}) /Rect [0 0 9 9] /P 3 0 R >>`
       : `<< /Type /Annot /Subtype /Widget /FT /Btn /T (${name}) /V /${value ? "Yes" : "Off"} /AS /${value ? "Yes" : "Off"} /AP << /N << /Yes 4 0 R /Off 4 0 R >> >> /Rect [0 0 9 9] /P 3 0 R >>`,
   );
@@ -127,9 +129,10 @@ function pdf(fields: [name: string, value: string | boolean][], root = "") {
   const all = [
     `<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [${list}] >> ${root} >>`,
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 99 99] /Annots [${list}] >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 99 99] /Annots [${list}] /Contents ${objects.length + 5} 0 R >>`,
     "<< /Type /XObject /Subtype /Form /BBox [0 0 9 9] /Length 0 >>\nstream\n\nendstream",
     ...objects,
+    `<< /Length ${drawn.length} >>\nstream\n${drawn}\nendstream`,
   ];
   return `%PDF-1.7\n${all.map((body, index) => `${index + 1} 0 obj\n${body}\nendobj\n`).join("")}trailer\n<< /Root 1 0 R /Size ${all.length + 1} >>\n%%EOF`;
 }
@@ -149,6 +152,45 @@ describe("PDFs", () => {
     expect(sheet.story.clan).toBe("Brujah");
     expect(sheet.traits.attributes.wits).toBe(3);
     expect(sheet.traits.skills.animalKen.dots).toBe(1);
+  });
+
+  it("read a sheet with short field names", async () => {
+    const short = "Str Dex Sta Cha Man Com Int Wit Res Ath Bra Cra Dri Fri Lar Mel Ste Sur AniKen Etiq Insi Inti Lead Perf Pers Stre Subt Acad Awar Fina Inve Medi Occu Poli Scie Tech";
+    const dashed = (name: string, dots: number) => boxes(`${name}-`, dots);
+    const fan: [string, string | boolean | number][] = [
+      ...short.split(" ").flatMap((name, index) => dashed(name, 1 + (index % 4))),
+      ["Name", "Mara"], ["Clan", "Brujah"], ["Title", "12"], ["Age", "140"], ["tEXP", "40 XP"], ["pcConcept", "Courier"],
+      ["specFir", "Rifles"], ["specStree", "Rumours"],
+      ["Disc1", "Potence"], ...dashed("Disc1", 2), ["Disc1_Ability1", "Lethal Body: a summary"], ["Disc1_Ability2", "My own power"],
+      ["Disc2", "Homebrewing"], ...dashed("Disc2", 1), ["Disc3", ""], ...dashed("Disc3", 0),
+      ["Merit1", "Resources: a summary"], ...dashed("Merit1", 2), ["Merit2", "stigmata"], ...dashed("Merit2", 1),
+      ["Merit3", "Good Boots: homebrew"], ...dashed("Merit3", 1), ["Merit12", "Contacts (a nurse)"], ...dashed("Merit12", 3),
+      ["Convictions", "First one\\n\\nSecond one"], ["touchstoneNotes", "Talia"], ...dashed("dH", 0),
+      ...Array.from({ length: 10 }, (_, index): [string, number] => [`Humanity-${index + 1}`, index * 9]),
+    ];
+    // Ticks over the first six boxes, and one picture somewhere else.
+    const tick = (x: number, y: number) => `q 8 0 0 8 ${x} ${y} cm BI /W 1 /H 1 /CS /G /BPC 8 ID a EI Q`;
+    const ticks = [0, 9, 18, 27, 36, 45].map((x) => tick(x + 0.5, 50.5));
+    const { sheet, missing } = await read("fan.pdf", pdf(fan, "", [...ticks, tick(60, 5)].join("\n")));
+    expect(sheet.traits.attributes).toMatchObject({ strength: 1, dexterity: 2, stamina: 3, charisma: 4, resolve: 1 });
+    expect(sheet.traits.skills).toMatchObject({
+      athletics: { dots: 2 }, firearms: { dots: 2, specialties: "Rifles" }, streetwise: { dots: 2, specialties: "Rumours" }, technology: { dots: 4 },
+    });
+    expect(sheet.traits.disciplines).toEqual([{ name: "Potence", dots: 2, powers: "Lethal Body\nMy own power" }]);
+    expect(sheet.traits.advantages.map((entry) => [entry.kind, entry.name, entry.dots])).toEqual([
+      ["background", "Resources", 2], ["flaw", "Stigmata", 1], ["merit", "Good Boots", 1], ["background", "Contacts (a nurse)", 3],
+    ]);
+    expect(sheet.trackers).toMatchObject({ humanity: 6, hunger: 1 });
+    expect(sheet.story).toMatchObject({
+      clan: "Brujah", generation: "12th", age: "", concept: "Courier",
+      convictions: [{ conviction: "First one", touchstone: "Talia" }, { conviction: "Second one", touchstone: "" }],
+    });
+    expect(missing).toEqual([
+      "Predator type", "Age (childer, neonate or ancilla)", "Blood Potency", "Discipline “Homebrewing”", "“Good Boots” (not on the app’s lists, so it comes in as a merit)",
+      "XP from earlier play (the sheet says “40 XP” in total, so fill in only what is above the starting XP)",
+    ]);
+    const untouched = await read("fan.pdf", pdf(fan));
+    expect(untouched.missing).toContain("Humanity");
   });
 
   it("ignore scripts, and refuse files packed inside", async () => {
