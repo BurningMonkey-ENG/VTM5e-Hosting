@@ -23,7 +23,7 @@ export default function Page() {
           <li>We ask for a username, an email and a password. Nothing else about you.</li>
           <li>There are no ads, no tracking and no analytics, and we never sell data.</li>
           <li>
-            You can <a href="#delete">delete your account</a> yourself.
+            You can <a href="#download">download your data</a> and <a href="#delete">delete your account</a> yourself.
           </li>
         </ul>
         <p>
@@ -90,7 +90,7 @@ export default function Page() {
         <LegalItem title="Characters">
           <p>
             A draft is yours alone. Once you send a character to a chronicle, its Storyteller sees the full sheet,
-            including the story and every later change. They can write notes on that sheet, which only they can see in
+            including the story and every later change. They can write notes on that sheet, which only they can read in
             the app.
           </p>
           <p>
@@ -138,6 +138,33 @@ export default function Page() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Downloading your data" id="download">
+        <p>
+          The <Link href="/account">account page</Link> gives you a .zip file with your account, logins, characters and
+          rolls, the tables you joined, and the chronicles you run with your notes. Other programs can read it, and
+          each character is also in it as a spreadsheet. You can download one character from its own page, and import
+          it here again.
+        </p>
+        <p>
+          <strong>What is not in it:</strong>
+        </p>
+        <ul>
+          <li>Your password, because we only have a code of it.</li>
+          <li>What others at your tables made, such as their usernames, characters and rolls.</li>
+          <li>
+            The text of notes a Storyteller wrote about your characters, and difficulties they hid. They are private to
+            that Storyteller. The file does say which of your characters have notes.
+          </li>
+          <li>The sheet in a copy that a Storyteller kept. The file only says that there is a copy.</li>
+          <li>Your messages to us, and the technical logs of the companies that run the app.</li>
+        </ul>
+        <p>You can still ask us about any of these. We then weigh your request against the privacy of the others.</p>
+        <p>
+          <strong>The risk:</strong> the file has your email and IP addresses in it. We don’t keep a copy of it, so
+          store it somewhere safe.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Deleting your account" id="delete">
         <p>
           Ask for it on the <Link href="/account">account page</Link>. We email you a link, and you confirm with your
@@ -173,7 +200,8 @@ export default function Page() {
 
       <LegalSection title="Your rights">
         <p>
-          You can see and change your characters in the app at any time. Under privacy laws such as the GDPR, you can
+          You can see and change your characters in the app at any time, and{" "}
+          <a href="#download">download your data</a>. Under privacy laws such as the GDPR, you can
           also ask us which data we hold about you, get a copy of it, have it corrected or deleted, or object to how we
           use it. Write to us and we will answer within a month. If you are not happy with our answer, you can complain
           to the privacy authority of your country.

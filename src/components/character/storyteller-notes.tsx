@@ -18,7 +18,7 @@ export function StorytellerNotes({ characterId, note }: { characterId: string; n
           Storyteller notes
         </label>
         <p id={`${id}-hint`} className="text-ash">
-          Only you see these. The player does not.
+          Only you can read these. The player’s data download says that there are notes, but not what they say.
         </p>
         <textarea
           id={id}
