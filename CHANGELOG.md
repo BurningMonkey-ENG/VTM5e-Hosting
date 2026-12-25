@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Roll a Discipline, merit or background from the sheet in place of a skill. Discipline rolls add the bonus from Blood Potency.
+- Tick a skill's specialty next to the Roll button to add 1 die.
 - The Storyteller can write notes on every sheet in their chronicle. Only they see them.
 - Delete your account from the account page, which opens from your username in the menu. You confirm it through a link sent to your email, with your username and password. That removes your login, the chronicles you run and your other characters. A character in someone else's chronicle stays there with its sheet and rolls, but without your name, until the Storyteller removes it.
 - When a player takes an approved character back, or leaves the chronicle, the Storyteller keeps a copy of its latest sheet. The chronicle shows a notice. The copy goes once the character is approved there again.
@@ -39,6 +41,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- A sheet starts with nothing picked for a roll. Pick an attribute to roll, or pick it again to leave it out.
 - Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.
 - The free roller is now called the dice tray. Its address stays the same.
 - Any saved sheet can roll, also without a chronicle or approval. A saved draft opens for reading and rolling, with Edit sheet to go on. Rolls before approval are practice: nothing is saved or marked on the sheet.
