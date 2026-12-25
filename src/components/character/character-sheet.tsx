@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 
 import { saveSheetAction } from "@/actions/characters";
 import type { Sheet } from "@/character/changes";
-import { checkCreation, highestDots, savedXp, type CreationArea } from "@/character/creation";
+import { checkCreation, highestDots, ratingsLeft, savedXp, type CreationArea } from "@/character/creation";
 import { AGES, DISCIPLINES, readOrigin } from "@/character/origins";
 import type { PoolChoice } from "@/character/pool";
 import {
@@ -14,6 +14,7 @@ import {
   GROUPS,
   MAX_ADVANTAGE_DICE,
   MAX_LIST,
+  parseTraits,
   SKILLS,
   traitName,
   type Advantage,
@@ -29,6 +30,7 @@ import { StepButtons, StepList, type CreationStep } from "./creation-steps";
 import { Dots } from "./dots";
 import { OriginFields } from "./origin-fields";
 import { SheetRoller } from "./sheet-roller";
+import { RatingsLeft } from "./ratings-left";
 import { SkillBuildPicker } from "./skill-build-picker";
 import { TrackerPanel } from "./trackers";
 import { useUnsavedWarning } from "./use-unsaved-warning";
@@ -243,6 +245,14 @@ export function CharacterSheet(props: {
           <section className="grid gap-4">
             <SectionTitle hint={picking ? "Pick one to roll" : undefined}>Attributes</SectionTitle>
             {limitNote("Attributes")}
+            {stepping && (
+              <RatingsLeft
+                kind="attribute"
+                ratings={ratingsLeft(traits, story, "Attributes")}
+                canClear={Object.values(traits.attributes).some((dots) => dots > 1)}
+                onClear={() => setTraits({ attributes: parseTraits({}).attributes })}
+              />
+            )}
             <div className="grid gap-x-8 gap-y-4 md:grid-cols-3">
               {GROUPS.map((group) => (
                 <div key={group}>
@@ -280,6 +290,14 @@ export function CharacterSheet(props: {
               <SkillBuildPicker value={story.skillBuild} onChange={(skillBuild) => setStory({ skillBuild })} />
             )}
             {limitNote("Skills")}
+            {stepping && (
+              <RatingsLeft
+                kind="skill"
+                ratings={ratingsLeft(traits, story, "Skills")}
+                canClear={Object.values(traits.skills).some((skill) => skill.dots > 0)}
+                onClear={() => setTraits({ skills: parseTraits({}).skills })}
+              />
+            )}
             <div className="grid gap-x-8 gap-y-4 md:grid-cols-3">
               {GROUPS.map((group) => (
                 <div key={group}>

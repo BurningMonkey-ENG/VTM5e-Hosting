@@ -148,6 +148,40 @@ export function highestDots(
   return current;
 }
 
+/** How many free ratings of each level are still open, highest level first. Empty while no skill build is picked. */
+export function ratingsLeft(traits: Traits, story: Story, area: "Attributes" | "Skills"): { level: number; left: number }[] {
+  if (area === "Attributes") {
+    // Every attribute starts at 1, so 1 means that it is not placed yet.
+    const placed = (dots: readonly number[]) => dots.filter((value) => value > 1);
+    return openRatings(placed(Object.values(traits.attributes)), placed(ATTRIBUTES));
+  }
+  const build = SKILL_SPREADS.find((entry) => entry.build === story.skillBuild);
+  return build ? openRatings(Object.values(traits.skills).map((skill) => skill.dots), build.dots) : [];
+}
+
+function openRatings(dots: readonly number[], free: readonly number[]) {
+  const levels = [...new Set(free)].sort((a, b) => a - b).map((level) => ({
+    level,
+    left: free.filter((rating) => rating === level).length,
+  }));
+  // A trait takes a rating of its own level, or else the next higher one that is open.
+  let extra = 0;
+  for (const [index, entry] of levels.entries()) {
+    const above = levels[index + 1]?.level ?? Infinity;
+    const wanting = extra + dots.filter((value) => value >= entry.level && value < above).length;
+    const taken = Math.min(wanting, entry.left);
+    entry.left -= taken;
+    extra = wanting - taken;
+  }
+  // Traits raised with XP started from a lower rating.
+  for (const entry of levels.reverse()) {
+    const taken = Math.min(extra, entry.left);
+    entry.left -= taken;
+    extra -= taken;
+  }
+  return levels;
+}
+
 /** The cheapest way to reach `dots` from the free `spread`: the highest trait takes the highest free rating. */
 function upgradeCost(dots: readonly number[], free: readonly number[], price: number): number {
   const sorted = [...dots].sort((a, b) => b - a);
