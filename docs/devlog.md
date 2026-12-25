@@ -11,7 +11,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Instructions that mattered:** the groups play separately, but in one chronicle.
 - **What went wrong:** nothing recorded.
 - **Decisions:** the owner wanted several tables. The agent chose to hide the names of other tables and their players, to let one person play at more than one table, and to delete only tables that were never used. NPCs and notes about the world do not exist yet, so there is nothing of that kind to share between tables. Notes on characters already work across them.
-- **Pull requests:** the one that adds this entry.
+- **Pull requests:** [#28](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/28)
 
 ## 2026-12-25: Characters stay after their player leaves, and Storyteller notes
 
