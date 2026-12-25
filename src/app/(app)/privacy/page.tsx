@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Contact, LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { Contact, LegalItem, LegalPage, LegalSection } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = { title: "Privacy policy" };
 
@@ -10,145 +10,181 @@ export default function Page() {
   return (
     <LegalPage title="Privacy policy" updated="25 December 2026">
       <LegalSection title="In short">
+        <p>
+          V5 table is a free, non-commercial fan project. “We” on this page means V5 table, which decides how your data
+          is used. This page goes through each kind of data: why we need it, who sees it, how long it stays, and what
+          you risk by giving it.
+        </p>
         <ul>
           <li>We ask for a username, an email and a password. Nothing else about you.</li>
           <li>There are no ads, no tracking and no analytics, and we never sell data.</li>
           <li>
-            You can delete your account yourself on the <Link href="/account">account page</Link>.
+            You can <a href="#delete">delete your account</a> yourself.
           </li>
         </ul>
-      </LegalSection>
-
-      <LegalSection title="Who runs this">
         <p>
-          V5 table is a free, non-commercial fan project. “We” on this page means V5 table, which decides how your data
-          is used. How to reach us is at the end of this page.
+          <strong>Last change:</strong> the policy is now sorted by kind of data, and says what each one risks. You
+          now choose at login whether to stay logged in.
         </p>
       </LegalSection>
 
-      <LegalSection title="What we store, and why">
+      <LegalSection title="Contact info">
+        <LegalItem title="Email">
+          <p>
+            You need one for an account. We use it to verify the account, log you in, reset your password and confirm
+            that you want to delete the account. Other users never see it. It stays until you delete your account.
+          </p>
+          <p>
+            <strong>The risk:</strong> an email address can lead back to you. An alias works just as well here, as long
+            as its mail reaches you.
+          </p>
+        </LegalItem>
+        <LegalItem title="Messages to us">
+          <p>
+            The contact form sends us what you write, your email address and, if you are logged in, your username. We
+            use them to answer you, and keep them for as long as we need them to deal with your question.
+          </p>
+          <p>
+            <strong>The risk:</strong> your message ends up in a Gmail mailbox, so leave out anything we don’t need to
+            know.
+          </p>
+        </LegalItem>
+      </LegalSection>
+
+      <LegalSection title="Identifiers">
+        <LegalItem title="Username">
+          <p>
+            Everyone in your chronicles sees it, so they know who you are. It stays until you delete your account.
+          </p>
+          <p>
+            <strong>The risk:</strong> people can recognise a name you also use elsewhere. Pick a new one if you mind
+            that.
+          </p>
+        </LegalItem>
+        <LegalItem title="Password">
+          <p>
+            We store it only as a scrambled code (a hash) that cannot be read back. Nobody can see it, and that includes
+            us.
+          </p>
+          <p>
+            <strong>The risk:</strong> if you use the same password on another site and that site leaks it, someone can
+            log in here too. Use one that you use nowhere else.
+          </p>
+        </LegalItem>
+        <LegalItem title="IP address, browser and login times">
+          <p>
+            We store when you signed up and logged in, and the IP address and browser of each open login. They keep you
+            logged in and help stop abuse. The IP address and browser go when that login ends. The companies that run
+            the app also keep technical logs of visits, with IP addresses, for about a day.
+          </p>
+          <p>
+            <strong>The risk:</strong> an IP address shows roughly where you are. A VPN hides yours.
+          </p>
+        </LegalItem>
+      </LegalSection>
+
+      <LegalSection title="What you make">
+        <LegalItem title="Characters">
+          <p>
+            A draft is yours alone. Once you send a character to a chronicle, its Storyteller sees the full sheet,
+            including the story and every later change. They can write notes on that sheet, which only they can see in
+            the app.
+          </p>
+          <p>
+            When you take an approved character back to draft or leave the chronicle, the Storyteller keeps a copy of
+            the sheet as it was at that moment, also if you delete your own. Nothing you write later is in that copy.
+          </p>
+          <p>
+            <strong>The risk:</strong> you cannot take back what your Storyteller has already seen. Keep real names,
+            health details and other private facts about real people out of your characters. The app does not need them.
+          </p>
+        </LegalItem>
+        <LegalItem title="Chronicles and rolls">
+          <p>
+            We store the chronicles you run or join, and the rolls from approved characters. Everyone in the chronicle
+            sees those rolls, with the character’s name and the traits used. Rolls in the{" "}
+            <Link href="/roller">dice tray</Link> are not stored, and it works without an account.
+          </p>
+        </LegalItem>
+        <p>
+          All of this stays until you delete it, or until the Storyteller removes the character or the chronicle. We
+          don’t delete accounts for being unused. We can open the database to fix problems or answer your request.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Browsing" id="cookies">
+        <p>
+          We don’t follow what you do, here or on other sites. The app only sets cookies for logging in and signing up, so the
+          cookie notice informs you and does not ask you to choose:
+        </p>
         <ul>
           <li>
-            <strong>Email:</strong> to verify your account, log you in and reset your password. Other users never see
-            it.
+            Login cookies keep you logged in. They go when you log out or close your browser. If you tick “Keep me logged
+            in”, they stay for up to 400 days, and one more cookie remembers that choice.
           </li>
+          <li>After you sign up, one cookie remembers for a day which page to open once your email is verified.</li>
           <li>
-            <strong>Password:</strong> only as a scrambled code (a hash) that cannot be read back.
-          </li>
-          <li>
-            <strong>Username:</strong> so the people in your chronicles know who you are.
-          </li>
-          <li>
-            <strong>Logins:</strong> when you signed up and logged in, and the IP address and browser of each open
-            login. They keep you logged in and help stop abuse.
-          </li>
-          <li>
-            <strong>What you make:</strong> your characters, the chronicles you run or join, and the rolls from approved
-            characters. This is the app itself.
-          </li>
-          <li>
-            <strong>Messages to us:</strong> what you write in the contact form, your email address and, if you are
-            logged in, your username. We use them to answer you.
+            When you close the cookie notice, your browser remembers that in its own storage. It is not sent to us.
           </li>
         </ul>
         <p>
-          Nobody has to give us this data, but without an email, username and password there is no account. The{" "}
-          <Link href="/roller">dice tray</Link> works without one, and its rolls are not stored.
-        </p>
-        <p>
-          Please keep real names, health details and other private facts about real people out of your characters. The
-          app does not need them.
-        </p>
-        <p>
-          Where the GDPR applies, we use this data because we need it to give you the app you signed up for, and for our
-          legitimate interest in keeping the app safe.
+          You can clear all of this in your browser at any time. That logs you out and brings the notice back.
         </p>
       </LegalSection>
 
-      <LegalSection title="Who can see it">
-        <ul>
-          <li>
-            <strong>Everyone in your chronicle:</strong> your username, and the rolls made there with the character’s
-            name and the traits used.
-          </li>
-          <li>
-            <strong>Your Storyteller:</strong> also the full sheet of every character you send to their chronicle,
-            including its story. They can write notes on that sheet, which only they can see in the app.
-          </li>
-          <li>
-            <strong>Us:</strong> we can open the database to fix problems or answer your request. We cannot see
-            passwords.
-          </li>
-          <li>
-            <strong>Companies that run the app for us:</strong> <a href="https://supabase.com/privacy">Supabase</a>{" "}
-            (accounts and database, stored in Frankfurt, Germany),{" "}
-            <a href="https://vercel.com/legal/privacy-policy">Vercel</a> (the website),{" "}
-            <a href="https://policies.google.com/privacy">Google</a> (the Gmail mailbox that gets contact messages), and
-            the email service that sends our account emails. They also work from other countries, such as the United States, so some data can be
-            handled there.
-          </li>
-        </ul>
-        <p>We share data with nobody else, unless the law makes us.</p>
-      </LegalSection>
-
-      <LegalSection title="How long we keep it">
-        <ul>
-          <li>Your account and what you make: until you delete it. We don’t delete accounts for being unused.</li>
-          <li>The IP address and browser of a login: until that login ends.</li>
-          <li>Characters left in someone else’s chronicle: until its Storyteller removes them or the chronicle.</li>
-          <li>Contact messages: for as long as we need them to deal with your question.</li>
-          <li>Technical logs at Supabase and Vercel, which can hold IP addresses: about a day.</li>
-        </ul>
-      </LegalSection>
-
-      <LegalSection title="When you delete your account">
+      <LegalSection title="Deleting your account" id="delete">
         <p>
           Ask for it on the <Link href="/account">account page</Link>. We email you a link, and you confirm with your
           username and password. Then it happens right away and cannot be undone. It removes your email, username,
           password, logins and drafts, and the chronicles you run with all their rolls.
         </p>
         <p>
-          A character in someone else’s chronicle stays there, because it is part of that table’s game. Its sheet, with
-          its story, and its rolls stay with the Storyteller, but no longer say who the player was. The same goes when
-          you take an approved character back to draft or leave the chronicle: the Storyteller keeps a copy of the sheet
-          as it was at that moment, also if you delete your own. Nothing you write later is in that copy.
-        </p>
-        <p>
-          The Storyteller can remove these characters. If a sheet holds something personal that has to go, write to us.
+          <strong>What stays:</strong> your characters in someone else’s chronicle, and the copies a Storyteller kept,
+          because they are part of that table’s game. The sheet, with its story, and its rolls no longer say who the
+          player was. The Storyteller can remove them. If a sheet holds something personal that has to go, write to us.
         </p>
       </LegalSection>
 
-      <LegalSection title="Cookies">
-        <p>We only use cookies that the app needs, so there is no cookie banner:</p>
+      <LegalSection title="Services we use">
+        <p>These companies run parts of the app for us, and handle the data for that:</p>
         <ul>
-          <li>Login cookies keep you logged in. They go when you log out.</li>
-          <li>After you sign up, one cookie remembers for a day which page to open once your email is verified.</li>
+          <li>
+            <a href="https://supabase.com/privacy">Supabase</a>: accounts and database, stored in Frankfurt, Germany.
+          </li>
+          <li>
+            <a href="https://vercel.com/legal/privacy-policy">Vercel</a>: the website.
+          </li>
+          <li>
+            <a href="https://policies.google.com/privacy">Google</a>: the Gmail mailbox that gets contact messages.
+          </li>
+          <li>An email service: sends our account emails.</li>
         </ul>
+        <p>
+          They also work from other countries, such as the United States, so some data can be handled there. We share
+          data with nobody else, unless the law makes us.
+        </p>
       </LegalSection>
 
       <LegalSection title="Your rights">
         <p>
-          You can see and change your characters in the app at any time. Under privacy laws such as the GDPR, you can also
-          ask us which data we hold about you, get a copy of it, have it corrected or deleted, or object to how we use
-          it. Write to us and we will answer within a month.
+          You can see and change your characters in the app at any time. Under privacy laws such as the GDPR, you can
+          also ask us which data we hold about you, get a copy of it, have it corrected or deleted, or object to how we
+          use it. Write to us and we will answer within a month. If you are not happy with our answer, you can complain
+          to the privacy authority of your country.
         </p>
         <p>
-          If you are not happy with our answer, you can complain to the privacy authority of your country.
+          Nobody has to give us data, but without an email, username and password there is no account. Where the GDPR
+          applies, we use the data because we need it to give you the app you signed up for, and for our legitimate
+          interest in keeping the app safe.
         </p>
-      </LegalSection>
-
-      <LegalSection title="Age">
-        <p>You need to be 16 or older to have an account. If we learn that someone is younger, we delete the account.</p>
-      </LegalSection>
-
-      <LegalSection title="Changes">
         <p>
-          When this policy changes, the date at the top changes too.
+          You need to be 16 or older to have an account. If we learn that someone is younger, we delete the account.
         </p>
       </LegalSection>
 
       <LegalSection title="Contact">
         <Contact />
+        <p>When this policy changes, the date at the top changes too, and the first section says what is new.</p>
       </LegalSection>
     </LegalPage>
   );
