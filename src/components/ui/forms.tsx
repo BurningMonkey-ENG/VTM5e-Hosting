@@ -3,12 +3,10 @@
 import { useActionState, useId, type ReactNode } from "react";
 
 import type { FormState } from "@/actions/auth";
+import { buttonClass, inputClass } from "./classes";
 
-export const buttonClass =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center border-2 border-bone px-4 font-bold hover:bg-panel disabled:cursor-default disabled:opacity-40";
+export { buttonClass, inputClass };
 export const primaryClass = `${buttonClass} bg-bone text-night hover:bg-white`;
-export const inputClass =
-  "min-h-11 w-full border-2 border-line bg-night px-3 text-bone placeholder:text-ash focus:border-bone";
 
 type FormAction = (state: FormState, form: FormData) => Promise<FormState>;
 

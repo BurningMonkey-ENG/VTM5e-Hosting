@@ -1,3 +1,4 @@
+import { readOwnRows } from "../export/sheet-rows";
 import { ImportError } from "./file-error";
 import { buildSheet, type ImportedSheet } from "./match-sheet";
 import { readFields, readPdfFields } from "./pdf";
@@ -36,5 +37,6 @@ export async function readSheetFile(file: { name: string; size: number; arrayBuf
   }
 
   if (extension === "pdf") return buildSheet(readFields(await readPdfFields(bytes)));
-  return buildSheet(readTabs(extension === "csv" ? [readCsv(bytes)] : readWorkbook(bytes)));
+  const tabs = extension === "csv" ? [readCsv(bytes)] : readWorkbook(bytes);
+  return readOwnRows(tabs[0] ?? []) ?? buildSheet(readTabs(tabs));
 }

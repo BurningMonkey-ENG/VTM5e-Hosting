@@ -8,7 +8,8 @@ import { CharacterSheet } from "@/components/character/character-sheet";
 import { StorytellerNotes } from "@/components/character/storyteller-notes";
 import { tablePath } from "@/components/chronicle/table-tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ActionForm, inputClass } from "@/components/ui/forms";
+import { buttonClass, inputClass } from "@/components/ui/classes";
+import { ActionForm } from "@/components/ui/forms";
 import { requireUser } from "@/db/auth";
 import { getCharacter, getStorytellerNote } from "@/db/characters";
 import { listChronicles } from "@/db/chronicles";
@@ -100,6 +101,11 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
             hidden={{ character: id }}
             className="flex flex-wrap items-center gap-2"
           />
+        )}
+        {owner && (
+          <a href={`/characters/${id}/spreadsheet`} download className={buttonClass}>
+            Download spreadsheet
+          </a>
         )}
       </div>
       {storyteller && character.status === "pending" && character.story.extraXp > 0 && (

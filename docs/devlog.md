@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Downloading characters and account data
+
+- **Goal:** let players take their characters and their data out of the app.
+- **What the agent did:** every character has a "Download spreadsheet" button, and importing that file gives the same sheet again. The account page has "Download my data": one .zip with everything stored about that person, and a spreadsheet for each character. The privacy policy says what is in it and what is not.
+- **Instructions that mattered:** the spreadsheet has to import back cleanly. Do not hand out what others keep private without asking the owner first.
+- **What went wrong:** nothing recorded.
+- **Decisions:** the owner decided that the download says which characters have Storyteller notes, but not what the notes say. The agent left out hidden difficulties and the sheets in copies that a Storyteller kept. It also chose that only a character's player can download it, not the Storyteller.
+- **Pull requests:** [#32](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/32)
+
 ## 2026-12-25: Notice when the policies change
 
 - **Goal:** tell everyone with an account when the privacy policy or terms change.
