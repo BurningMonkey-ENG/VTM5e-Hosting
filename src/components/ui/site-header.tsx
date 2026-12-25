@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import type { User } from "@/db/auth";
-import { LogOutButton, SideMenu, SiteLinks } from "./site-menu";
+import { AccountLink, LogOutButton, SideMenu, SiteLinks } from "./site-menu";
 
 /** A bar with every section on wide screens. On phones the sections sit in a side menu. */
 export function SiteHeader({ user }: { user: User | null }) {
@@ -16,7 +16,7 @@ export function SiteHeader({ user }: { user: User | null }) {
             <SiteLinks className="inline-flex min-h-11 items-center border-b-2 border-transparent font-bold hover:border-line aria-[current]:border-bone" />
           </nav>
           <div className="ml-auto hidden min-w-0 items-center gap-4 md:flex">
-            <span className="truncate text-ash">{user.username}</span>
+            <AccountLink username={user.username} />
             <LogOutButton />
           </div>
           <SideMenu username={user.username} />

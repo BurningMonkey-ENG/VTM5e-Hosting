@@ -28,6 +28,20 @@ export function SiteLinks({ className }: { className: string }) {
   ));
 }
 
+/** The username, which opens the account page. */
+export function AccountLink({ username, onClick }: { username: string; onClick?: () => void }) {
+  return (
+    <Link
+      href="/account"
+      onClick={onClick}
+      aria-label={`Account of ${username}`}
+      className="inline-flex min-h-11 min-w-0 items-center text-ash underline hover:text-bone"
+    >
+      <span className="truncate">{username}</span>
+    </Link>
+  );
+}
+
 export function LogOutButton() {
   return (
     <form action={logOutAction}>
@@ -75,7 +89,7 @@ export function SideMenu({ username }: { username: string }) {
             <SiteLinks className="flex min-h-14 items-center border-b-2 border-line px-3 text-xl font-bold hover:bg-panel aria-[current]:bg-bone aria-[current]:text-night" />
           </nav>
           <div className="mt-auto flex items-center justify-between gap-4 pt-6 pb-2">
-            <span className="min-w-0 truncate text-ash">{username}</span>
+            <AccountLink username={username} onClick={close} />
             <LogOutButton />
           </div>
         </div>

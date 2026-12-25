@@ -4,6 +4,17 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Privacy policy, terms and account deletion
+
+- **Goal:** tell players what the app stores, and let them delete their account themselves.
+- **What the agent did:** wrote a privacy policy and terms from what the database, cookies and hosts really keep, and linked them on every page. Added an account page that deletes the account through a link sent by email, and a contact form for privacy requests. Tried it all in a browser against a real local Supabase.
+- **Instructions that mattered:** leave data export for later, so the policy does not promise it. Hide the contact address. Confirm deletion through the account's email, and then again with username and password. Name the site in the policy, not its owner.
+- **What went wrong:**
+  - The first version confirmed deletion with only the password, and took character names off the rolls that stay. The owner changed both.
+  - Deleting the login was not enough. Supabase keeps its own list of logins with the email in it, so deletion now clears that person's entries too.
+- **Decisions:** the owner chose a contact form over showing the address, and to keep a deleted player's rolls with the character's name. The agent chose to delete a chronicle together with its Storyteller's account, and to limit the form to 10 messages an hour.
+- **Pull requests:** [#23](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/23)
+
 ## 2026-12-25: Devlog written back to the start
 
 - **Goal:** keep the devlog as the work happens, instead of writing it at the end of the course.
