@@ -36,6 +36,23 @@ In the Supabase dashboard, under Authentication:
 2. **Emails, SMTP Settings:** add a mailbox to send from. Without one, only the project's own team gets emails.
 3. **Emails, Templates:** paste `supabase/templates/confirmation.html` into "Confirm signup" and `recovery.html` into "Reset password".
 
+## Devlog entries
+
+Every pull request adds an entry at the top of the [devlog](devlog.md), in the same pull request as the work. Keep it short, and write only what happened.
+
+```md
+## YYYY-MM-DD: What the work achieved
+
+- **Goal:** what the owner wanted, and why.
+- **What the agent did:** the result, not every step.
+- **Instructions that mattered:** what the owner said that changed the outcome, in your own words.
+- **What went wrong:** mistakes, wrong guesses and failed attempts, and how each was fixed. Write "Nothing recorded" if that is the case.
+- **Decisions:** what the owner decided. Mark choices the agent made alone.
+- **Pull requests:** links.
+```
+
+The repository is public. Leave out names, email addresses, locations, links to Claude sessions and anything else private.
+
 ## Code layout
 
 | Path | Contents |
@@ -49,7 +66,7 @@ In the Supabase dashboard, under Authentication:
 | [`src/db`](../src/db) | The code that talks to Supabase, apart from the login refresh in `src/proxy.ts` |
 | [`supabase`](../supabase) | Database migrations (tables, and the rules for who may read or change what), email templates and local settings |
 | [`scripts`](../scripts) | Applies new migrations during a production build |
-| [`docs`](.) | Rules, decisions and this guide |
+| [`docs`](.) | Rules, decisions, the [devlog](devlog.md) and this guide |
 
 Components go in the folder of the feature they belong to:
 
