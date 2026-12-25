@@ -77,7 +77,7 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
             action={releaseAction}
             submit={owner ? "Take back to draft" : "Send back"}
             secondary
-            confirm="This character becomes a draft and has to be approved again before it can roll."
+            confirm="This character becomes a draft and has to be approved again before its rolls show in the log."
             hidden={{ character: id }}
             className="flex flex-wrap items-center gap-2"
           />
@@ -85,9 +85,8 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
       </div>
       {character.status !== "approved" && (
         <p className="text-ash">
-          {character.status === "pending"
-            ? "Rolling starts here once the Storyteller approves this character."
-            : "To roll from this sheet, finish the character and send it for approval. Rolling starts once the Storyteller approves it."}
+          You can already roll from this sheet for practice. Once a Storyteller approves the character, its rolls show in the
+          chronicle’s log.
         </p>
       )}
       {/* The key starts the sheet afresh when its status changes, so it never holds stale rights. */}

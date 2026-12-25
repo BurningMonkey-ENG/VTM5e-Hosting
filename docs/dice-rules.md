@@ -85,7 +85,7 @@ Each 10 offers one bonus die of the same type as the die that rolled it. The pla
 
 After the bonus dice, the player may spend Willpower to reroll 1 to 3 normal dice. In homebrew they can spend it as many times as they like on the same roll. Bonus dice can be chosen if they are normal. Hunger dice never can. The new face replaces the old one, even if it is worse. A rerolled skull keeps its −1, and the new face counts as well.
 
-Each Willpower spent on a reroll marks 1 superficial Willpower damage on the character's sheet. With no undamaged Willpower left, the player cannot reroll. This applies to rolls from a character sheet, not to the free roller. `Roll.willpower` holds one entry per Willpower spent.
+Each Willpower spent on a reroll marks 1 superficial Willpower damage on the character's sheet. With no undamaged Willpower left, the player cannot reroll. This applies to rolls from an approved character’s sheet. Practice rolls, from a sheet that is not approved, stop at the same limit but mark nothing. The dice tray has no limit. `Roll.willpower` holds one entry per Willpower spent.
 
 When a skull is rerolled, the count above the dice also shows, in square brackets, every skull the roll has had: the ones on the dice now plus each one rerolled away. A die that was a skull twice counts twice, so the bracket is always what skulls cost the roll.
 

@@ -182,13 +182,13 @@ export function CharacterSheet(props: {
   /** A new entry starts with 1 dot, or with none when the player has no dots left for it. */
   const firstDot = (change: (dots: number) => Partial<Traits>) =>
     limited && checkCreation({ ...traits, ...change(1) }, story).over ? 0 : 1;
-  const canRoll = character.status === "approved";
-  const picking = canRoll && !editing;
+  const approved = character.status === "approved";
+  const picking = !editing;
   const unspent = savedXp(saved.traits, saved.story);
   const blood = bloodValues(traits.bloodPotency);
 
   return (
-    <div className={`grid gap-10 ${canRoll ? "xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_42rem]" : ""}`}>
+    <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_42rem]">
       <div className="grid min-w-0 content-start gap-10">
         <header className="grid gap-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -607,25 +607,25 @@ export function CharacterSheet(props: {
         )}
       </div>
 
-      {canRoll && (
-        <SheetRoller
-          characterId={character.id}
-          chronicleId={character.chronicleId}
-          traits={saved.traits}
-          trackers={trackers}
-          choice={choice}
-          onChoice={setChoice}
-          initialRoll={initialRoll}
-          userId={userId}
-          disabled={editing}
-          // Hunger must be saved before the server reads it for the roll.
-          settled={async () => waiting.current === 0 || queue.current}
-          onStep={(result) => {
-            savedTrackers.current = result.trackers;
-            setTrackers(result.trackers);
-          }}
-        />
-      )}
+      <SheetRoller
+        characterId={character.id}
+        chronicleId={character.chronicleId}
+        traits={approved ? saved.traits : traits}
+        trackers={trackers}
+        choice={choice}
+        onChoice={setChoice}
+        initialRoll={initialRoll}
+        userId={userId}
+        disabled={approved && editing}
+        practice={!approved}
+        lists={!approved && editing}
+        // Hunger must be saved before the server reads it for the roll.
+        settled={async () => !approved || waiting.current === 0 || queue.current}
+        onStep={(result) => {
+          savedTrackers.current = result.trackers;
+          setTrackers(result.trackers);
+        }}
+      />
     </div>
   );
 }

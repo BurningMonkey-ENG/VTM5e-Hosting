@@ -30,7 +30,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- A sheet that is not approved yet says when rolling from it starts.
+- The free roller is now called the dice tray. Its address stays the same.
+- Any sheet can roll, also while it is being made and without a chronicle. Rolls before approval are practice: nothing is saved or marked on the sheet.
 - Merits, backgrounds, flaws and Discipline powers are picked by name from a list, which shows no rules text. Homebrew ones can still be typed.
 - Health and Willpower boxes can be clicked: once for superficial damage, twice for aggravated, three times to clear.
 - A Heal button on the sheet rolls a Rouse check and clears superficial Health damage by Blood Potency.
@@ -41,7 +42,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Components are grouped in folders by feature, and imports from other folders start with `@/`. The development guide has a map of the code. The app itself works as before.
 - Deleting an account no longer has to read every saved roll.
 - Clan, generation and predator type lock after approval, because they decide the free dots.
-- The site opens on login and sign-up, with a tab to the free roller. The roller moved to `/roller`.
+- The site opens on login and sign-up, with a tab to the dice tray. The roller moved to `/roller`.
 - On wide screens the dice use the full width, up to 12 in a row, and the character sheet page is wider.
 - The credits say only once that the app is not official.
 - The README picture shows the current character sheet and roll panel.
