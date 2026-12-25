@@ -14,7 +14,7 @@ export default async function Page() {
   return (
     <div className="flex min-h-dvh flex-col">
       {user && <SiteHeader user={user} />}
-      <div className="flex flex-1 flex-col md:grid md:grid-cols-[20rem_minmax(0,1fr)] md:grid-rows-[auto_auto_1fr] lg:grid-cols-[25rem_minmax(0,1fr)]">
+      <div id="content" tabIndex={-1} className="flex flex-1 flex-col md:grid md:grid-cols-[20rem_minmax(0,1fr)] md:grid-rows-[auto_auto_1fr] lg:grid-cols-[25rem_minmax(0,1fr)]">
         {/* With the menu above it, the title gives its space on phones to the dice. */}
         <header
           className={`flex items-center justify-between gap-3 px-4 py-3 md:block md:px-8 md:pt-10 md:pb-2 lg:px-10 ${user ? "max-md:sr-only" : ""}`}

@@ -10,7 +10,7 @@ export function SkillBuildPicker(props: { value: Story["skillBuild"]; onChange: 
       {SKILL_SPREADS.map(({ build, name, rule }) => (
         <label
           key={build}
-          className={`flex cursor-pointer gap-3 border-2 p-3 hover:bg-panel ${value === build ? "border-bone" : "border-line"}`}
+          className={`flex cursor-pointer gap-3 border-2 p-3 hover:bg-panel ${value === build ? "border-bone" : "border-edge"}`}
         >
           <input
             type="radio"

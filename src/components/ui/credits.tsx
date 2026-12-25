@@ -22,9 +22,10 @@ export function Credits() {
           </a>
           .
         </p>
-        <nav aria-label="Legal" className="flex gap-4 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:underline">
+        <nav aria-label="Legal" className="flex flex-wrap gap-x-4 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:underline">
           <Link href="/privacy">Privacy policy</Link>
           <Link href="/terms">Terms</Link>
+          <Link href="/accessibility">Accessibility</Link>
           <Link href="/contact">Contact</Link>
         </nav>
       </div>

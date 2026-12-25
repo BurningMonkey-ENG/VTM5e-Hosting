@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { bonusOffers, canSpendWillpower, type PlayerScore, type Roll } from "@/dice/engine";
 import { countFaces, totalSkulls } from "@/roller/symbols";
+import { useKeepFocus } from "@/components/ui/use-keep-focus";
 import { dieName, DieIcon } from "./die-icon";
 
 export const MAX_REROLLS = 3;
@@ -16,7 +17,12 @@ export function toggleDie(ids: readonly number[] | null, dieId: number): readonl
 }
 
 /** The big panel: red when the Beast shows, white for a clean critical, grey otherwise. */
-export function Outcome({ score, compact = false }: { score: PlayerScore | null; compact?: boolean }) {
+export function Outcome(props: {
+  score: PlayerScore | null;
+  /** For the sheet, which announces the result itself. */
+  compact?: boolean;
+}) {
+  const { score, compact = false } = props;
   const { headline, detail } = score
     ? outcomeText(score)
     : { headline: "Ready to roll", detail: compact ? "Pick an attribute and a skill on the sheet." : "Set your pool and Hunger, then roll." };
@@ -37,8 +43,8 @@ export function Outcome({ score, compact = false }: { score: PlayerScore | null;
         : "text-[3.375rem] lg:text-[8.5rem]";
   const netSize = compact
     ? net && net.length > 1
-      ? "text-7xl"
-      : "text-8xl"
+      ? "text-6xl"
+      : "text-7xl"
     : net && net.length > 2
       ? "text-[4.75rem] lg:text-[11rem]"
       : net && net.length > 1
@@ -46,8 +52,8 @@ export function Outcome({ score, compact = false }: { score: PlayerScore | null;
         : "text-[9rem] lg:text-[24rem]";
   return (
     <div
-      aria-live="polite"
-      className={`flex min-h-38 items-center justify-between gap-3 px-4 py-3 ${compact ? "" : "md:min-h-72 md:flex-1 md:px-8 md:py-6 lg:px-12"} ${colour}`}
+      aria-live={compact ? undefined : "polite"}
+      className={`flex items-center justify-between gap-3 px-4 py-3 ${compact ? "min-h-28" : "min-h-38 md:min-h-72 md:flex-1 md:px-8 md:py-6 lg:px-12"} ${colour}`}
     >
       <div className="min-w-0">
         <p className={`font-display leading-[0.86] font-bold ${headlineSize}`}>{headline}</p>
@@ -170,7 +176,7 @@ export function Dice(props: {
                     aria-label={name}
                     disabled={full && !picked}
                     onClick={() => onToggle(die.id)}
-                    className="absolute inset-0 cursor-pointer outline-2 outline-offset-2 outline-line aria-pressed:outline-bone aria-pressed:outline-solid disabled:cursor-default"
+                    className="absolute inset-0 cursor-pointer outline-2 outline-offset-2 outline-edge aria-pressed:outline-bone aria-pressed:outline-solid disabled:cursor-default"
                   />
                 )}
               </div>
@@ -203,9 +209,12 @@ export function Actions(props: {
   const button =
     "min-h-11 cursor-pointer border-2 border-bone px-1.5 font-bold whitespace-nowrap hover:bg-panel disabled:cursor-default disabled:opacity-40 max-md:flex-1 md:min-h-12 md:px-5 md:text-lg";
 
+  // Every one of these changes swaps the buttons.
+  const group = useKeepFocus<HTMLDivElement>(`${chosen !== null} ${roll.dice.length} ${roll.willpower.length}`);
+
   if (chosen) {
     return (
-      <div className="grid gap-3">
+      <div ref={group} tabIndex={-1} role="group" aria-label="Reroll with Willpower" className="grid gap-3">
         <p>
           Choose up to {MAX_REROLLS} normal dice to reroll. The new faces stand
           {roll.ruleset === "homebrew" && ", and a rerolled skull still costs 1"}.
@@ -238,6 +247,10 @@ export function Actions(props: {
   const spent = roll.willpower.length;
   return (
     <div
+      ref={group}
+      tabIndex={-1}
+      role="group"
+      aria-label="After the roll"
       className={`flex flex-wrap items-center md:gap-3 ${several ? "gap-1.5 max-md:*:px-1 max-md:*:text-sm md:*:px-3.5 md:*:text-base" : "gap-2"}`}
     >
       {several && (

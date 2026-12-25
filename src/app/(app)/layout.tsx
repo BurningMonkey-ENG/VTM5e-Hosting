@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </Suspense>
       )}
       <SiteHeader user={user} />
-      <main className="flex-1 px-4 py-6 md:px-8 md:py-10">{children}</main>
+      <main id="content" tabIndex={-1} className="flex-1 px-4 py-6 md:px-8 md:py-10">{children}</main>
       <footer className="flex items-center gap-3.5 border-t-2 border-line px-4 py-3 text-sm leading-snug text-ash md:px-8">
         <Credits />
       </footer>

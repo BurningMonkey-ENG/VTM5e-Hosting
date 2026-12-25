@@ -19,6 +19,7 @@ const alegreyaSans = Alegreya_Sans({
 });
 
 export const metadata: Metadata = {
+  openGraph: { type: "website", siteName: "V5 table" },
   title: { default: "V5 table", template: "%s · V5 table" },
   description:
     "Character sheets and dice for a Vampire: The Masquerade 5th Edition table, with homebrew or default rules.",
