@@ -11,7 +11,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Instructions that mattered:** make it readable for agents, with a code graph. The graph took its links from the code itself, and every description comes from reading the file.
 - **What went wrong:** nothing recorded.
 - **Decisions:** the agent chose not to move or rename any code, because three other pull requests were open on the same files.
-- **Pull requests:** PRLINK
+- **Pull requests:** [#36](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/36)
 
 ## 2026-12-25: Downloading characters and account data
 
