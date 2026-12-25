@@ -7,6 +7,8 @@
   --color-night: #0c0c0e;
   --color-panel: #26262b;
   --color-line: #3a3a40;
+  /* Around fields and buttons, which need more contrast than a line between rows. */
+  --color-edge: #7c7c85;
   --color-bone: #f4f4f2;
   --color-ash: #b4b4ba;
   --color-blood: #c4142a;
@@ -39,6 +41,15 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-bone);
   outline-offset: 3px;
+}
+
+/* Bars that stay in view would otherwise cover what the keyboard focuses. */
+html:has([data-bar="bottom"]) {
+  scroll-padding-bottom: 9rem;
+}
+
+html:has([data-bar="top"]) {
+  scroll-padding-top: 6rem;
 }
 
 /* The page behind an open menu stays still. */

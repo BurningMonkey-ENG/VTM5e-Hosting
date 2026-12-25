@@ -1,12 +1,14 @@
 import Link from "next/link";
 
 import type { User } from "@/db/auth";
+import { SkipLink } from "./skip-link";
 import { AccountLink, LogOutButton, SideMenu, SiteLinks } from "./site-menu";
 
 /** A bar with every section on wide screens. On phones the sections sit in a side menu. */
 export function SiteHeader({ user }: { user: User | null }) {
   return (
     <header className="flex items-center gap-8 border-b-2 border-line px-4 py-2 md:px-8">
+      <SkipLink />
       <Link href="/" className="inline-flex min-h-11 items-center font-display text-xl font-bold">
         V5 table
       </Link>

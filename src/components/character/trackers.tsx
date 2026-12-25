@@ -53,12 +53,12 @@ export function TrackerPanel(props: {
         </button>
       </DamageTrack>
       <div className="grid content-start gap-2">
-        <h3 className="text-xl font-bold">Hunger</h3>
+        <h2 className="text-xl font-bold">Hunger</h2>
         <Boxes marks={Array.from({ length: 5 }, (_, index) => (index < trackers.hunger ? "hunger" : "empty"))} />
         <Counter label="Hunger" value={trackers.hunger} max={5} onChange={(hunger) => set({ hunger })} />
       </div>
       <div className="grid content-start gap-2">
-        <h3 className="text-xl font-bold">Humanity</h3>
+        <h2 className="text-xl font-bold">Humanity</h2>
         <Boxes
           marks={Array.from({ length: 10 }, (_, index) =>
             index < trackers.humanity ? "full" : index >= 10 - trackers.stains ? "superficial" : "empty",
@@ -134,12 +134,12 @@ function DamageTrack(props: {
   const marks = same ? clicked : sortedMarks(max, damage);
   return (
     <div className="grid content-start gap-2">
-      <h3 className="text-xl font-bold">
+      <h2 className="text-xl font-bold">
         {label}{" "}
         <span className="font-normal text-ash">
           {free} of {max} undamaged
         </span>
-      </h3>
+      </h2>
       <div className="flex flex-wrap">
         {marks.map((mark, index) => (
           <button
@@ -218,7 +218,7 @@ function Counter(props: {
 }) {
   const { label, name = label, value, max, onChange } = props;
   const button =
-    "size-11 cursor-pointer border-2 border-line text-xl leading-none font-bold hover:border-bone disabled:cursor-default disabled:opacity-35";
+    "size-11 cursor-pointer border-2 border-edge text-xl leading-none font-bold hover:border-bone aria-disabled:cursor-default aria-disabled:opacity-35";
   return (
     <div role="group" aria-label={name} className="flex items-center justify-between gap-3">
       <span>{label}</span>
@@ -227,8 +227,8 @@ function Counter(props: {
           type="button"
           className={button}
           aria-label={`Lower ${name}`}
-          disabled={value <= 0}
-          onClick={() => onChange(value - 1)}
+          aria-disabled={value <= 0}
+          onClick={() => value > 0 && onChange(value - 1)}
         >
           −
         </button>
@@ -237,8 +237,8 @@ function Counter(props: {
           type="button"
           className={button}
           aria-label={`Raise ${name}`}
-          disabled={value >= max}
-          onClick={() => onChange(value + 1)}
+          aria-disabled={value >= max}
+          onClick={() => value < max && onChange(value + 1)}
         >
           +
         </button>

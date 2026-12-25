@@ -72,7 +72,7 @@ export function SheetRoller(props: {
   const missing = missingPick(choice);
   const pool = missing ? null : buildPool(traits, choice);
   const roll = () => {
-    if (!pool) return;
+    if (!pool || pending) return;
     void run(
       () =>
         practice
@@ -107,7 +107,7 @@ export function SheetRoller(props: {
   const score = saved && scoreSaved(saved);
 
   return (
-    <div className="contents xl:sticky xl:top-4 xl:block xl:max-h-[calc(100dvh-2rem)] xl:self-start xl:overflow-y-auto">
+    <div className="contents xl:sticky xl:top-4 xl:block xl:max-h-[calc(100dvh-2rem)] xl:self-start xl:scroll-pb-36 xl:overflow-y-auto">
       <aside ref={panel} aria-label="Roll" className="min-w-0">
         <div className="border-2 border-line">
           <Outcome score={score} compact />
@@ -191,7 +191,7 @@ export function SheetRoller(props: {
         </div>
       </aside>
       {/* Stays in reach, so a pool can be picked and rolled from anywhere on the sheet. */}
-      <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t-2 border-line bg-night px-4 py-3 md:-mx-8 md:px-8 xl:mx-0 xl:border-2 xl:border-t-0 xl:px-4">
+      <div data-bar="bottom" className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t-2 border-line bg-night px-4 py-3 md:-mx-8 md:px-8 xl:mx-0 xl:border-2 xl:border-t-0 xl:px-4">
         <div className="min-w-0 break-words">
           <span className="block font-bold">{text ?? missing}</span>
           <span className="text-ash">
@@ -218,7 +218,8 @@ export function SheetRoller(props: {
         <button
           type="button"
           className={`${primaryClass} shrink-0 font-display text-2xl`}
-          disabled={pending || disabled || !pool}
+          disabled={disabled || !pool}
+          aria-disabled={pending}
           onClick={roll}
         >
           {saved ? "Roll again" : "Roll"}

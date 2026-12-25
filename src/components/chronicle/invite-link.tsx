@@ -20,6 +20,9 @@ export function InviteLink({ code }: { code: string }) {
       >
         {copied ? "Copied" : "Copy link"}
       </button>
+      <span role="status" className="sr-only">
+        {copied && "Invite link copied"}
+      </span>
     </div>
   );
 }

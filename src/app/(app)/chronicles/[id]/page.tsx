@@ -11,11 +11,14 @@ import { ManageTables } from "@/components/chronicle/manage-tables";
 import { TableTabs } from "@/components/chronicle/table-tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ActionForm } from "@/components/ui/forms";
-import { requireUser } from "@/db/auth";
+import { currentUser, requireUser } from "@/db/auth";
 import { getChronicle, listChronicleCharacters } from "@/db/chronicles";
 import { listRolls } from "@/db/rolls";
 
-export const metadata: Metadata = { title: "Chronicle" };
+export async function generateMetadata({ params }: PageProps<"/chronicles/[id]">): Promise<Metadata> {
+  const chronicle = (await currentUser()) && (await getChronicle((await params).id));
+  return { title: chronicle ? chronicle.name : "Chronicle" };
+}
 
 export default async function Page({ params, searchParams }: PageProps<"/chronicles/[id]">) {
   const [{ id }, search] = await Promise.all([params, searchParams]);
@@ -124,6 +127,7 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
                     <ActionForm
                       action={removeMemberAction}
                       submit={member.id === user.id ? "Leave" : "Remove"}
+                      submitLabel={member.id === user.id ? "Leave this table" : `Remove ${member.username}`}
                       secondary
                       confirm={
                         member.id === user.id

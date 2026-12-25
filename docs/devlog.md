@@ -13,6 +13,17 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Decisions:** the agent chose to leave out the summaries after merit and power names, and to let the player fill in earlier XP, because the sheet only has a total. The owner's sheet is not in this repository. The tests use a made-up one with the same fields.
 - **Pull requests:** [#29](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/29)
 
+## 2026-12-25: Design review and accessibility
+
+- **Goal:** review the design again, and make the app accessible even where no law asks for it.
+- **What the agent did:** went through every page on three screen sizes with an automatic checker, a keyboard and a narrow screen, against WCAG 2.2 level AA. Fixed what that found, added an accessibility statement and a test for the colours. The other design findings went to the owner as a list.
+- **Instructions that mattered:** meet the guidelines even if they are not required, and add a short statement.
+- **What went wrong:**
+  - The list for choosing a chronicle had no styling at all, because the page read the style from a file that only works in the browser. The automatic checker did not notice. It came up while looking at the screenshots.
+  - The first fix for the focus after "Edit sheet" did nothing. React reused that button as the save button, which starts switched off.
+- **Decisions:** the agent chose level AA of version 2.2, and to say in the statement that nobody has tested the app with a screen reader yet.
+- **Pull requests:** [#PRNUM](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/PRNUM)
+
 ## 2026-12-25: Several tables in one chronicle
 
 - **Goal:** let a Storyteller run a living world, with more than one group causing havoc in the same chronicle.

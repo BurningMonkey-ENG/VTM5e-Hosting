@@ -8,13 +8,17 @@ import { CharacterSheet } from "@/components/character/character-sheet";
 import { StorytellerNotes } from "@/components/character/storyteller-notes";
 import { tablePath } from "@/components/chronicle/table-tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ActionForm, inputClass } from "@/components/ui/forms";
-import { requireUser } from "@/db/auth";
+import { inputClass } from "@/components/ui/classes";
+import { ActionForm } from "@/components/ui/forms";
+import { currentUser, requireUser } from "@/db/auth";
 import { getCharacter, getStorytellerNote } from "@/db/characters";
 import { listChronicles } from "@/db/chronicles";
 import { latestRoll } from "@/db/rolls";
 
-export const metadata: Metadata = { title: "Character" };
+export async function generateMetadata({ params }: PageProps<"/characters/[id]">): Promise<Metadata> {
+  const character = (await currentUser()) && (await getCharacter((await params).id));
+  return { title: character ? character.name : "Character" };
+}
 
 export default async function Page({ params }: PageProps<"/characters/[id]">) {
   const { id } = await params;
@@ -51,15 +55,17 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
                 hidden={{ character: id }}
                 className="flex flex-wrap items-center gap-2"
               >
-                <select name="table" aria-label="Chronicle and table" className={`${inputClass} w-auto max-w-60`}>
-                  {chronicles.flatMap((entry) =>
-                    entry.tables.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {entry.tables.length > 1 ? `${entry.name}, ${option.name}` : entry.name}
-                      </option>
-                    )),
-                  )}
-                </select>
+                <div className="w-60 max-w-full">
+                  <select name="table" aria-label="Chronicle and table" className={inputClass}>
+                    {chronicles.flatMap((entry) =>
+                      entry.tables.map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {entry.tables.length > 1 ? `${entry.name}, ${option.name}` : entry.name}
+                        </option>
+                      )),
+                    )}
+                  </select>
+                </div>
               </ActionForm>
             ) : (
               <p>Join a chronicle with its invite link to play this character.</p>

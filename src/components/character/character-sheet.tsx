@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { healAction, remorseAction, saveSheetAction } from "@/actions/characters";
 import type { Sheet } from "@/character/changes";
@@ -26,6 +26,7 @@ import { specialtyPlaces } from "@/character/specialties";
 import type { Result } from "@/actions/result";
 import type { Character } from "@/db/characters";
 import type { SavedRoll } from "@/roller/saved-roll";
+import { useKeepFocus } from "@/components/ui/use-keep-focus";
 import { buttonClass, ErrorNote, inputClass, primaryClass } from "@/components/ui/forms";
 import { AdvantageFields } from "./advantage-fields";
 import { LimitNote, LimitSummary } from "./creation-limits";
@@ -60,6 +61,15 @@ export function CharacterSheet(props: {
   const [freeSkill, setFreeSkill] = useState<Skill | null>(null);
   const [step, setStep] = useState<CreationStep>("origin");
   const stepList = useRef<HTMLElement>(null);
+  const lastStep = useRef(step);
+  const heading = useKeepFocus<HTMLHeadingElement>(editing);
+  // The button that led here is gone or below, so the keyboard goes on from the new step.
+  useEffect(() => {
+    if (lastStep.current === step) return;
+    lastStep.current = step;
+    stepList.current?.querySelector<HTMLElement>("[aria-current]")?.focus({ preventScroll: true });
+    stepList.current?.scrollIntoView();
+  }, [step]);
   const [saving, setSaving] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [rollNote, setRollNote] = useState<{ kind: TrackerRollKind; text: string } | null>(null);
@@ -159,7 +169,6 @@ export function CharacterSheet(props: {
   async function goToStep(next: CreationStep) {
     if (saving || !(await saveDraft())) return;
     setStep(next);
-    stepList.current?.scrollIntoView();
   }
 
   const { traits, story } = draft;
@@ -198,7 +207,14 @@ export function CharacterSheet(props: {
       <div className="grid min-w-0 content-start gap-10">
         <header className="grid gap-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            {editing ? (
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              className={editing ? "sr-only" : "font-display text-5xl leading-none font-bold break-words md:text-6xl"}
+            >
+              {editing ? `Edit ${saved.name}` : draft.name}
+            </h1>
+            {editing && (
               <label className="grid min-w-0 flex-1 gap-1.5">
                 <span className="font-bold">Name</span>
                 <input
@@ -208,8 +224,6 @@ export function CharacterSheet(props: {
                   onChange={(event) => setDraft({ ...draft, name: event.target.value })}
                 />
               </label>
-            ) : (
-              <h1 className="font-display text-5xl leading-none font-bold break-words md:text-6xl">{draft.name}</h1>
             )}
             <div className="flex gap-2">
               {editing ? (
@@ -230,7 +244,8 @@ export function CharacterSheet(props: {
                   </button>
                 </>
               ) : (
-                <button type="button" className={buttonClass} onClick={() => setEditing(true)}>
+                // The key keeps React from turning it into the save button, which is off at first and would drop the focus.
+                <button key="edit" type="button" className={buttonClass} onClick={() => setEditing(true)}>
                   Edit sheet
                 </button>
               )}
@@ -481,7 +496,7 @@ export function CharacterSheet(props: {
                     Add discipline
                   </button>
                 )}
-                <div className="mt-2 flex items-center justify-between gap-3">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
                   <h3 className="text-xl font-bold">Blood Potency</h3>
                   <Dots
                     label="Blood Potency"
@@ -701,7 +716,7 @@ function TraitRow(props: {
   const label = (
     <span className="min-w-0 text-left">
       <span className="block text-lg">{name}</span>
-      {note && <span className="block text-sm break-words opacity-75">{note}</span>}
+      {note && <span className={`block text-sm break-words ${selected ? "" : "text-ash"}`}>{note}</span>}
     </span>
   );
   const row = "flex min-h-11 w-full items-center justify-between gap-2";

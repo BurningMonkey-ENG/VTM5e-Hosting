@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- An accessibility statement, linked at the bottom of every page. It says what works, what we know is missing and how to report a problem.
+- A "Skip to content" link for the keyboard, past the menu.
 - A chronicle can have several tables, for groups that play in the same world. Each table has its own invite link, players, characters and roll log. Players see only their own table, and the Storyteller switches between all of them. Existing chronicles have one table with everything they had, and their invite links still work.
 - Import a character from a fillable PDF, an .xlsx or a .csv file. The browser reads the file, refuses macros and anything that is not a V5 sheet, and shows what it found before saving a draft. An empty spreadsheet to fill in can be downloaded. PDFs of the official fillable sheet and of a common fan-made sheet are read in full, with Disciplines, powers, merits, flaws, Humanity and convictions. Spreadsheets can write their dots in many ways, and beside, below or in the same cell as the trait. The app says which ratings it could not read.
 - "XP from earlier play" for characters that were played before the app. The player fills in what the character earned, it pays for dots like starting XP, and the Storyteller sees it before approving. It also opens Disciplines out of clan and more specialties.
@@ -72,6 +74,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The list for choosing where to send a character looked like plain text. It is a normal field again.
+- Fields, small plus and minus buttons and table tabs have a border that is easier to see.
+- With a keyboard, the bar with the Roll button no longer covers what has the focus, and the focus no longer gets lost after editing, rolling, changing step or sending a form.
+- On very narrow screens and at strong zoom, sheets no longer scroll sideways and the dice tray shows its numbers in full.
+- Screen readers hear new rolls in the log one at a time, tell the "Remove" buttons of players apart, and find a title and headings on every sheet. Browser tabs show the name of the character or chronicle.
 - A login link could send people to another website after they logged in.
 - Leaving a sheet, sending it for approval or approving it asks first when there are unsaved changes.
 - The player and the Storyteller can change different parts of the same sheet at the same time. Before, one of them had to reload, and a Hunger click just after approval was lost.
