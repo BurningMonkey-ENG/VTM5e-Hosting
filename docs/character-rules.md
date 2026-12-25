@@ -155,18 +155,38 @@ An approved character opens in play mode, with the trackers and rolls. The "Spen
 - **Disciplines:** a new dot comes with a power, picked right away or later with the Storyteller. A character can learn any Discipline out of clan, and the Storyteller judges whether that fits the story. Thin-bloods learn only their alchemy, and only Caitiff can learn it besides them.
 - **Rituals:** the level is at most the dots in the Discipline.
 - **Specialties:** the first dot in Academics, Craft, Performance or Science gives one for free.
-- **Blood Potency:** XP raises it to 4 at most for the 10th and 11th generation, and to 3 for the 12th and 13th. It stays at 0 from the 14th. Farmers stay below 3.
+- **Blood Potency:** XP raises it to 4 at most for the 10th and 11th generation, and to 3 for the 12th and 13th. It stays at 0 from the 14th. The app only offers the 10th to 16th generation, but it knows the limits of older ones too: 10, 9, 8, 7, 6 and 5 for the 4th to 9th. Farmers stay below 3.
 - **By hand:** dots that the Storyteller changes with Edit sheet cost no XP. When they change the age or the XP from earlier play, the XP left changes with it.
 - **Leaving and coming back:** a character that returns to the same chronicle with the same dots and origin keeps its XP and log. With changes, or in another chronicle, it starts over within the creation limits, so its awards go into "XP from earlier play".
 
 [`src/character/xp.ts`](../src/character/xp.ts) shows the prices, and the database checks and applies every spend.
+
+## Blood Potency
+
+The sheet shows what the current Blood Potency does. The values follow the owner's rulebook (pages 214 to 216). The table on the publisher's website has 1 more for every Blood Surge, and for bane severity from Blood Potency 1.
+
+| Blood Potency | Blood Surge | Mending | Discipline bonus | Rouse re-roll up to level | Bane severity | Animal and bagged blood | Less Hunger per human | Kill needed below Hunger |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 1 | 0 | – | 0 | Full | 0 | – |
+| 1 | 1 | 1 | 0 | 1 | 1 | Full | 0 | – |
+| 2 | 1 | 2 | 1 | 1 | 1 | Half | 0 | – |
+| 3 | 2 | 2 | 1 | 2 | 2 | Nothing | 0 | – |
+| 4 | 2 | 3 | 2 | 2 | 2 | Nothing | 1 | – |
+| 5 | 3 | 3 | 2 | 3 | 3 | Nothing | 1 | 2 |
+| 6 | 3 | 3 | 3 | 3 | 3 | Nothing | 2 | 2 |
+| 7 | 4 | 3 | 3 | 4 | 4 | Nothing | 2 | 2 |
+| 8 | 4 | 4 | 4 | 4 | 4 | Nothing | 2 | 3 |
+| 9 | 5 | 4 | 4 | 5 | 5 | Nothing | 2 | 3 |
+| 10 | 5 | 5 | 5 | 5 | 5 | Nothing | 3 | 3 |
+
+The app adds the Discipline bonus to rolls and uses the mending value for Heal. The others are for the table to apply: Blood Surge dice go in as a modifier.
 
 ## Trackers
 
 - Clicking a Health or Willpower box marks superficial damage in it and in every empty box before it. A second click makes that one box aggravated, and a third clears it.
 - Clicking a Hunger box sets Hunger to that number, up to 5. Clicking the current number takes 1 off.
 - After a day's sleep, the player or the Storyteller resets Willpower. This clears all superficial damage and leaves aggravated damage (homebrew).
-- Heal rolls a Rouse check, which can raise Hunger by 1. Either way it clears superficial Health damage: 1, 1, 2, 2, 3, 3, 3, 3, 4, 4 or 5 at Blood Potency 0 to 10. At Hunger 5 a vampire cannot heal this way. Aggravated damage is changed by hand.
+- Heal rolls a Rouse check, which can raise Hunger by 1. Either way it clears superficial Health damage by [Blood Potency](#blood-potency). At Hunger 5 a vampire cannot heal this way. Aggravated damage is changed by hand.
 - Stains fill the empty Humanity boxes from the right.
 - Remorse, at the end of a session, rolls to keep Humanity: see [dice-rules.md](dice-rules.md#remorse-rolls). The stains go either way.
 - Accept the loss gives up 1 Humanity and clears the stains without a roll. Official V5 allows this when there are more stains than empty boxes. The app leaves it to the table, so it works with any stain.

@@ -57,7 +57,8 @@ language sql immutable set search_path = '' as $$
     case
       when private.story_text(p_story, 'clan') = 'Thin-blood' or generation >= 14 then 0
       when generation >= 12 then 3
-      when generation is not null then 4
+      when generation >= 10 then 4
+      when generation is not null then least(10, 14 - generation)
       else 10
     end,
     case when private.story_text(p_story, 'predatorType') = 'Farmer' then 2 else 10 end

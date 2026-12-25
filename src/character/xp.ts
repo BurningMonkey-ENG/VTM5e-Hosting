@@ -97,7 +97,7 @@ export function xpPrice(item: Pick<XpItem, "kind" | "key" | "from" | "to">, stor
 export function potencyCap(story: Origin): number {
   const generation = Number(/^(\d{1,2})(?!\d)/.exec(story.generation)?.[1] ?? Number.NaN);
   const cap =
-    story.clan === "Thin-blood" || generation >= 14 ? 0 : generation >= 12 ? 3 : Number.isNaN(generation) ? 10 : 4;
+    story.clan === "Thin-blood" || generation >= 14 ? 0 : generation >= 12 ? 3 : generation >= 10 ? 4 : Number.isNaN(generation) ? 10 : Math.min(10, 14 - generation);
   return story.predatorType === "Farmer" ? Math.min(2, cap) : cap;
 }
 

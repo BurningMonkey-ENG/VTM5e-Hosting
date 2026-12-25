@@ -227,7 +227,6 @@ export function CharacterSheet(props: {
   /** Picks a Discipline, merit or background to roll in place of a skill, or leaves it out again. */
   const pickOther = (list: "disciplines" | "advantages", index: number) =>
     setChoice({ ...choice, skill: null, specialty: false, other: isRolled(choice, list, index) ? null : { list, index } });
-  const blood = bloodValues(traits.bloodPotency);
 
   return (
     <div className={`grid gap-10 ${canRoll ? "xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_42rem]" : ""}`}>
@@ -539,10 +538,7 @@ export function CharacterSheet(props: {
                   />
                 </div>
                 {limitNote("Blood Potency")}
-                <p className="text-ash">
-                  Blood Surge adds {blood.surge} {blood.surge === 1 ? "die" : "dice"}. Mending heals {blood.mend} superficial.
-                  Discipline bonus is {blood.bonus}.
-                </p>
+                <BloodEffects potency={traits.bloodPotency} />
               </section>
             )}
 
@@ -717,6 +713,34 @@ export function CharacterSheet(props: {
         </div>
       )}
     </div>
+  );
+}
+
+/** What Blood Potency does, for the rules that the app leaves to the table too. */
+function BloodEffects({ potency }: { potency: number }) {
+  const { surge, mend, bonus, reroll, bane, feeding } = bloodValues(potency);
+  const feedingText = [
+    feeding.bagged !== "full" && `Animal and bagged blood ${feeding.bagged === "half" ? "counts for half" : "does nothing"}.`,
+    feeding.less > 0 && `Each human takes away ${feeding.less} less Hunger.`,
+    feeding.killBelow > 0 && `Hunger goes below ${feeding.killBelow} only with a kill.`,
+  ].filter(Boolean);
+  const rows = [
+    ["Blood Surge", surge === 0 ? "No extra dice" : `+${surge} ${surge === 1 ? "die" : "dice"}`],
+    ["Mending", `${mend} superficial damage per Rouse check`],
+    ["Discipline rolls", bonus === 0 ? "No extra dice" : `+${bonus} ${bonus === 1 ? "die" : "dice"}, added for you`],
+    ["Rouse re-roll", reroll === 0 ? "None" : `Powers of level ${reroll === 1 ? "1" : `1 to ${reroll}`}`],
+    ["Bane severity", String(bane)],
+    ["Feeding", feedingText.join(" ") || "No penalty"],
+  ];
+  return (
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-ash">{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

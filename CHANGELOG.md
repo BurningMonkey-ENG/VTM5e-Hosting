@@ -54,6 +54,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The sheet lists everything that Blood Potency sets: also bane severity, feeding and which Rouse checks can be rolled again. Blood Surge follows the rulebook, which is 1 die less than the sheet said before.
 - The XP left on an approved character no longer goes down when the Storyteller changes dots by hand.
 - On phones, a roll from the sheet opens right above the Roll button. The page no longer jumps to the bottom, and the result folds away to one line.
 - On laptops, the Roll button on the sheet stays on screen after a roll.

@@ -5,7 +5,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { checkCreation } from "@/character/creation";
 import { AGES, CLAN_DISCIPLINES, DISCIPLINES, GENERATIONS, PREDATOR_TYPES } from "@/character/origins";
 import { ALL_ATTRIBUTES, ALL_SKILLS, parseStory, parseTraits, SKILL_BUILDS } from "@/character/sheet";
-import { newDisciplines, nextDot, parseXpItem, xpItemName, xpPrice, type XpItem } from "@/character/xp";
+import { newDisciplines, nextDot, parseXpItem, potencyCap, xpItemName, xpPrice, type XpItem } from "@/character/xp";
 import { cleanText } from "@/text/plain-text";
 
 /** Runs the real migrations in an in-memory Postgres, with stand-ins for what Supabase provides. */
@@ -1246,6 +1246,15 @@ describe("XP", () => {
       }
     }
   }, 20_000);
+
+  it("limits the Blood Potency that each generation can buy", async () => {
+    const limits = { "4th": 10, "5th": 9, "6th": 8, "7th": 7, "8th": 6, "9th": 5, "10th": 4, "11th": 4, "12th": 3, "13th": 3, "14th": 0, "15th": 0, "16th": 0 };
+    for (const [generation, limit] of Object.entries(limits)) {
+      const story = { clan: "Brujah", generation };
+      expect(potencyCap(parseStory(story)), generation).toBe(limit);
+      expect((await db.query("select private.potency_cap($1) as cap", [story])).rows, generation).toEqual([{ cap: limit }]);
+    }
+  });
 
   it("refuses rituals above the Discipline, dots above 5 and Disciplines without a clan", async () => {
     const buy = (sheet: object, story: object, bought: XpItem) => db.query("select private.xp_buy($1, $2, $3)", [sheet, story, bought]);

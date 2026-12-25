@@ -119,17 +119,44 @@ export const willpowerMax = (traits: Traits) => traits.attributes.composure + tr
 export const undamaged = (max: number, damage: Damage) =>
   Math.max(0, max - damage.superficial - damage.aggravated);
 
-/** Values set by Blood Potency 0 to 10. */
-const BLOOD = {
-  surge: [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6],
-  mend: [1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 5],
-  bonus: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5],
-} as const;
-export function bloodValues(potency: number): { surge: number; mend: number; bonus: number } {
+/** What Blood Potency 0 to 10 sets (docs/character-rules.md#blood-potency). */
+export interface BloodValues {
+  /** Dice that a Blood Surge adds. */
+  surge: number;
+  /** Superficial Health damage that a Rouse check mends. */
+  mend: number;
+  /** Dice added to Discipline rolls. */
+  bonus: number;
+  /** Highest level of a Discipline power whose Rouse check can be rolled again. 0 for none. */
+  reroll: number;
+  bane: number;
+  feeding: {
+    /** What animal and bagged blood does for Hunger. */
+    bagged: "full" | "half" | "nothing";
+    /** How much less Hunger each human takes away. */
+    less: number;
+    /** Only a kill brings Hunger below this. 0 when no kill is needed. */
+    killBelow: number;
+  };
+}
+
+const MEND = [1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 5];
+const LESS_PER_HUMAN = [0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 3];
+
+export function bloodValues(potency: number): BloodValues {
+  // These grow at 1, 3, 5, 7 and 9. The Discipline bonus grows one later, at 2, 4, 6, 8 and 10.
+  const odd = Math.ceil(potency / 2);
   return {
-    surge: BLOOD.surge[potency] ?? 0,
-    mend: BLOOD.mend[potency] ?? 0,
-    bonus: BLOOD.bonus[potency] ?? 0,
+    surge: odd,
+    mend: MEND[potency] ?? 0,
+    bonus: Math.floor(potency / 2),
+    reroll: odd,
+    bane: odd,
+    feeding: {
+      bagged: potency < 2 ? "full" : potency === 2 ? "half" : "nothing",
+      less: LESS_PER_HUMAN[potency] ?? 0,
+      killBelow: potency < 5 ? 0 : potency < 8 ? 2 : 3,
+    },
   };
 }
 
