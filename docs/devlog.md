@@ -13,6 +13,15 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Decisions:** the agent gave Willpower the same jump, because it uses the same boxes. A press on the current Hunger takes 1 off, as the dots on the sheet do.
 - **Pull requests:** [#30](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/30)
 
+## 2026-12-25: Importing the PDF sheet that tables really use
+
+- **Goal:** make PDF import work with a real sheet, not only with test files.
+- **What the agent did:** the owner sent the sheet that their table uses. The import now reads all of its dots, specialties, Disciplines, powers, merits, flaws, Humanity and convictions. The result was compared with the PDF by eye, and its dots cost exactly the XP that the sheet names. Then the agent tried made-up files with the layouts that other sheets use, and fixed the ones that failed. The owner then sent the official fillable sheet, and the import learned its Disciplines, advantages, specialties, Blood Potency and Humanity.
+- **Instructions that mattered:** the owner's sheet itself, and to leave out the names of other tools.
+- **What went wrong:** the first version would have refused this sheet, because its fields have short names such as "AniKen-3". Humanity is not stored in the form at all: the ticks are drawn on the page, so the import looks at where those pictures are. The test with other layouts showed that spreadsheets were read too strictly: dots written as `3/5`, ⚫⚪ or `Strength: 3`, dots below their label, and any workbook with tick boxes were all refused. A specialty in brackets after a skill lost that skill's dots. On the official sheet, only the attributes and skills were found at first, and a trait with just its fourth dot ticked counted as 1.
+- **Decisions:** the agent chose to leave out the summaries after merit and power names, and to let the player fill in earlier XP, because the sheet only has a total. The owner's sheet is not in this repository. The tests use a made-up one with the same fields.
+- **Pull requests:** [#29](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/29)
+
 ## 2026-12-25: Several tables in one chronicle
 
 - **Goal:** let a Storyteller run a living world, with more than one group causing havoc in the same chronicle.

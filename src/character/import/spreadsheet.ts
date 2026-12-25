@@ -12,7 +12,7 @@ const MAX_COLUMNS = 200;
 const MAX_TABS = 20;
 
 /** Parts of a workbook that can run code, or reach other files and programs. */
-const ACTIVE_PARTS = /vbaproject|macrosheets|dialogsheets|activex|ctrlprops|embeddings|externallinks|customui|webextensions|\.bin$|connections\.xml$/i;
+const ACTIVE_PARTS = /vbaproject|macrosheets|dialogsheets|activex|embeddings|externallinks|customui|webextensions|\.bin$|connections\.xml$/i;
 /** Excel writes this one for printers. It holds settings only. */
 const HARMLESS_PARTS = /^xl\/printersettings\/[^/]+\.bin$/i;
 const ACTIVE_TYPES = /macroenabled|vbaproject|ms-excel\.(macrosheet|intlmacrosheet)|activex|oleobject/i;
@@ -116,7 +116,9 @@ function parseXml(xml: string): Record<string, unknown> {
 export function readCsv(bytes: Uint8Array): Rows {
   let source: string;
   try {
-    source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    // Excel saves "Unicode text" as UTF-16, which starts with these two bytes.
+    const wide = bytes[0] === 0xff && bytes[1] === 0xfe;
+    source = new TextDecoder(wide ? "utf-16le" : "utf-8", { fatal: true }).decode(bytes);
   } catch {
     // Older Excel versions save CSV files this way.
     source = new TextDecoder("windows-1252").decode(bytes);

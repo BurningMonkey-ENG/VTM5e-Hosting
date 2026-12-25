@@ -8,6 +8,7 @@ import {
   parseTraits,
   traitName,
   type AdvantageKind,
+  type Conviction,
   type Story,
 } from "../sheet";
 import type { Sheet } from "../changes";
@@ -30,6 +31,11 @@ export interface Findings {
   /** Label to text: story fields, specialties of a skill, powers of a Discipline. */
   texts: Map<string, string>;
   advantages: { kind: AdvantageKind; name: string; dots: number }[];
+  convictions: Conviction[];
+  /** Traits with something next to them that is not a rating, by label. */
+  unread: Map<string, string>;
+  /** What the player has to look at, in the words of the page. */
+  notes: string[];
 }
 
 export interface ImportedSheet {
@@ -74,7 +80,7 @@ export function maxDots(label: Label): number | undefined {
 /** Labels are kept under one name, so "Craft" and "Crafts" are the same. */
 export const labelKey = (label: Label) => ("name" in label ? `${label.kind} ${label.name}` : label.kind);
 
-export const noFindings = (): Findings => ({ ratings: new Map(), seen: new Set(), texts: new Map(), advantages: [] });
+export const noFindings = (): Findings => ({ ratings: new Map(), seen: new Set(), texts: new Map(), advantages: [], convictions: [], unread: new Map(), notes: [] });
 
 /** The first rating found counts, because sheets often repeat a trait in a list of rolls further on. */
 export function addRating(findings: Findings, label: Label, dots: number | null) {
@@ -107,8 +113,12 @@ export function buildSheet(findings: Findings): ImportedSheet {
     );
   }
 
+  if (attributes.every((name) => ratings.get(`attribute ${name}`)! <= 1)) {
+    throw new ImportError("This is a V5 sheet, but no dots are filled in, so there is nothing to import.");
+  }
+
   const missing = ALL_SKILLS.filter((name) => !skills.includes(name)).map(traitName);
-  const story = readStory(texts, missing);
+  const story = { ...readStory(texts, missing), convictions: parseStory({ convictions: findings.convictions }).convictions };
   const traits = parseTraits({
     attributes: Object.fromEntries(attributes.map((name) => [name, ratings.get(`attribute ${name}`)])),
     skills: Object.fromEntries(
@@ -129,8 +139,11 @@ export function buildSheet(findings: Findings): ImportedSheet {
   if (!ratings.has("tracker humanity")) missing.push("Humanity");
   if (traits.disciplines.length === 0) missing.push("Disciplines");
   if (traits.advantages.length === 0) missing.push("Merits, backgrounds and flaws");
+  for (const [key, text] of findings.unread) if (!ratings.has(key)) missing.push(text);
+  missing.push(...findings.notes);
+  // Hunger 0 is an empty row of boxes on most sheets, so it is left at the starting value.
   const trackers = parseTrackers(
-    { humanity: ratings.get("tracker humanity"), hunger: ratings.get("tracker hunger") },
+    { humanity: ratings.get("tracker humanity"), hunger: ratings.get("tracker hunger") || undefined },
     traits,
   );
   return { sheet: { name: (texts.get("name") ?? "").slice(0, 60).trim(), traits, trackers, story }, missing };
@@ -155,7 +168,7 @@ function readStory(texts: ReadonlyMap<string, string>, missing: string[]): Story
     desire: text("desire"),
     clan: choice("Clan", "clan", CLANS.filter((clan) => Object.hasOwn(CLAN_DISCIPLINES, clan))),
     predatorType: choice("Predator type", "predatorType", Object.keys(PREDATOR_TYPES)),
-    age: choice("Age", "age", ["childer", "neonate", "ancilla"]),
+    age: choice("Age (childer, neonate or ancilla)", "age", ["childer", "neonate", "ancilla"]),
     generation: generation ?? "",
     extraXp: Number(/^\d+$/.exec(text("extraXp"))?.[0] ?? 0),
   });
