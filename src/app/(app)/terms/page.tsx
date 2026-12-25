@@ -10,8 +10,8 @@ export default function Page() {
     <LegalPage title="Terms" updated="25 December 2026">
       <LegalSection title="What this is">
         <p>
-          V5 table is a free, non-commercial fan app for playing Vampire: The Masquerade 5th Edition, made by one person
-          for a course. By creating an account you accept these terms. The{" "}
+          V5 table is a free, non-commercial fan app for playing Vampire: The Masquerade 5th Edition. “We”
+          on this page means V5 table. By creating an account you accept these terms. The{" "}
           <Link href="/privacy">privacy policy</Link> says what we store about you.
         </p>
       </LegalSection>

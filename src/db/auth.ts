@@ -76,25 +76,53 @@ export async function changePassword(password: string): Promise<void> {
   if (error) throw authError(error);
 }
 
-/** Deletes the signed-in user for good. The password shows that it is them, not someone at their open screen. */
-export async function deleteAccount(password: string): Promise<void> {
-  const { data } = await (await userDb()).auth.getClaims();
+/** Emails the signed-in user a link that deletes their account. Nothing is deleted yet. */
+export async function requestDeletion(): Promise<void> {
+  const db = await userDb();
+  const { data } = await db.auth.getClaims();
   if (!data?.claims.email) throw new UserError("Log in again first.");
-  const { sub: id, email } = data.claims;
-  // Apart from userDb, so that checking the password leaves the login cookies as they are.
-  const { error: refused } = await createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  }).auth.signInWithPassword({ email, password });
-  if (refused?.code === "invalid_credentials") throw new UserError("That is not your password.");
-  if (refused) throw authError(refused);
+  // Supabase calls this a login link. The app uses it only here, so its template is about deletion.
+  const { error } = await linkDb().auth.signInWithOtp({
+    email: data.claims.email,
+    options: { shouldCreateUser: false },
+  });
+  if (error) throw authError(error);
+  check(await db.rpc("request_deletion"));
+}
+
+/**
+ * Deletes an account for good. It takes the emailed link, the username and the password, all of the
+ * same account. It also works on a device that is not logged in.
+ */
+export async function deleteAccount(input: { token: string; username: string; password: string }): Promise<void> {
+  // Before the link, which works only once: after a typing mistake the person can try again.
+  const wrong = new UserError("Wrong username or password.");
+  const email = check(await adminDb().rpc("email_for_username", { p_username: input.username }));
+  if (!email) throw wrong;
+  const login = await linkDb().auth.signInWithPassword({ email, password: input.password });
+  if (login.error?.code === "invalid_credentials") throw wrong;
+  if (login.error) throw authError(login.error);
+  const { id } = login.data.user;
+
+  const expired = new UserError("This link has expired or was already used. Ask for a new one on your account page.");
+  const { data, error: refused } = await linkDb().auth.verifyOtp({ token_hash: input.token, type: "email" });
+  if (refused || data.user?.id !== id) throw expired;
 
   const admin = adminDb();
+  if (!check(await admin.rpc("take_deletion_request", { p_user: id }))) throw expired;
   const { error } = await admin.auth.admin.deleteUser(id);
   if (error) throw authError(error);
   // The account is gone by now, so a failure here is for our logs and not for the person.
   const { error: kept } = await admin.rpc("forget_login_records", { p_user: id });
   if (kept) console.error("Login records were not cleared", kept.message);
-  await logOut();
+
+  const { data: here } = await (await userDb()).auth.getClaims();
+  if (here?.claims.sub === id) await logOut();
+}
+
+/** Apart from userDb, so that a link from an email leaves this browser's login as it is. */
+function linkDb() {
+  return createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
 function authError(error: { code?: string | undefined; message: string }): Error {

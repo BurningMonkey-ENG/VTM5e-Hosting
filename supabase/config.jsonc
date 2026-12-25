@@ -16,6 +16,11 @@
         "recovery": {
           "subject": "Reset your password",
           "content_path": "./supabase/templates/recovery.html"
+        },
+        // Login links are used only to confirm deleting an account.
+        "magic_link": {
+          "subject": "Delete your account",
+          "content_path": "./supabase/templates/delete-account.html"
         }
       }
     }

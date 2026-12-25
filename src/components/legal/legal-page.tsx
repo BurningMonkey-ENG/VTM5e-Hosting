@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 /** A long page of text, with the date it last changed. */
@@ -22,12 +23,11 @@ export function LegalSection({ title, children }: { title: string; children: Rea
   );
 }
 
-/** Where people send questions and requests. The privacy policy and the terms both show it. */
+/** The privacy policy and the terms both end with it. */
 export function Contact() {
   return (
     <p>
-      Open an issue on the <a href="https://github.com/BurningMonkey-ENG/VTM5e-Hosting/issues">project’s GitHub page</a>.
-      Issues are public, so leave personal details out. We will agree there on a private way to go on.
+      Write to us with the <Link href="/contact">contact form</Link>. We answer by email.
     </p>
   );
 }

@@ -25,6 +25,7 @@ export function Credits() {
         <nav aria-label="Legal" className="flex gap-4 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:underline">
           <Link href="/privacy">Privacy policy</Link>
           <Link href="/terms">Terms</Link>
+          <Link href="/contact">Contact</Link>
         </nav>
       </div>
     </>

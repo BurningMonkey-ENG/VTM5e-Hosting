@@ -10,6 +10,7 @@ import {
   deleteAccount,
   logIn,
   logOut,
+  requestDeletion,
   requireUser,
   sendPasswordReset,
   signUp,
@@ -94,10 +95,17 @@ export async function resetAction(_: FormState, form: FormData): Promise<FormSta
   redirect("/characters");
 }
 
-export async function deleteAccountAction(_: FormState, form: FormData): Promise<FormState> {
+export async function requestDeletionAction(): Promise<FormState> {
   await requireUser("/account");
-  const result = await attempt(() => deleteAccount(field(form, "password")));
-  if (!result.ok) return { error: result.error };
+  const result = await attempt(() => requestDeletion());
+  return result.ok ? { done: true } : { error: result.error };
+}
+
+export async function deleteAccountAction(_: FormState, form: FormData): Promise<FormState> {
+  const username = field(form, "username").trim();
+  const input = { token: field(form, "token"), username, password: field(form, "password") };
+  const result = await attempt(() => deleteAccount(input));
+  if (!result.ok) return { error: result.error, values: { username } };
   redirect("/account/deleted");
 }
 

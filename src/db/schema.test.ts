@@ -219,22 +219,20 @@ describe("deleting an account", () => {
       [chronicle, character, roller],
     );
 
-  it("removes a player's data, and keeps their rolls in the log without a name", async () => {
+  it("removes a player's data, and keeps their rolls in the log without the player", async () => {
     const id = await approvedCharacter();
     await addRoll(id, ANA);
     await addRoll(id, ST); // The Storyteller can roll for a player's character.
-    await addRoll(await createCharacter(ST, "Mara"), ST);
     await remove(ANA);
     expect(await as(null, "select username from profiles order by 1")).toEqual([
       { username: "Ben" },
       { username: "Story" },
     ]);
-    expect(await as(null, "select id from characters where owner_id <> $1", [ST])).toEqual([]);
+    expect(await as(null, "select id from characters")).toEqual([]);
     expect(await as(null, "select user_id from chronicle_members")).toEqual([]);
     expect(await as(ST, "select character_name as name, roller_id as roller from rolls order by 1, 2")).toEqual([
-      { name: "Deleted character", roller: ST },
-      { name: "Deleted character", roller: null },
       { name: "Mara", roller: ST },
+      { name: "Mara", roller: null },
     ]);
   });
 
@@ -258,6 +256,21 @@ describe("deleting an account", () => {
     await expect(as("anon", "select forget_login_records($1)", [ANA])).rejects.toThrow("permission denied");
   });
 
+  it("needs a request by that person from the last hour, and uses it up", async () => {
+    const take = async () => (await as<{ ok: boolean }>(null, "select take_deletion_request($1) as ok", [ANA]))[0]!.ok;
+    await expect(as("anon", "select request_deletion()")).rejects.toThrow("permission denied");
+    await expect(as(ANA, "select take_deletion_request($1)", [ANA])).rejects.toThrow("permission denied");
+    await as(BEN, "select request_deletion()");
+    expect(await take()).toBe(false);
+    await as(ANA, "select request_deletion()");
+    await as(ANA, "select request_deletion()");
+    expect(await take()).toBe(true);
+    expect(await take()).toBe(false);
+    await as(ANA, "select request_deletion()");
+    await db.exec("update private.deletion_requests set requested_at = now() - interval '61 minutes'");
+    expect(await take()).toBe(false);
+  });
+
   it("clears that person's login records only, and only once the account is gone", async () => {
     await db.exec("delete from auth.audit_log_entries");
     for (const payload of [
@@ -274,6 +287,16 @@ describe("deleting an account", () => {
     const { rows } = await db.query("select payload ->> 'actor_id' as actor from auth.audit_log_entries");
     expect(rows).toEqual([{ actor: BEN }]);
   });
+});
+
+it("lets only the server count contact messages, up to 10 an hour", async () => {
+  const take = async (user: string | null) => (await as<{ ok: boolean }>(user, "select take_contact_slot() as ok"))[0]!.ok;
+  await expect(take("anon")).rejects.toThrow("permission denied");
+  await expect(take(ANA)).rejects.toThrow("permission denied");
+  for (let count = 1; count <= 10; count++) expect(await take(null)).toBe(true);
+  expect(await take(null)).toBe(false);
+  await db.exec("update private.contact_messages set sent_at = now() - interval '61 minutes'");
+  expect(await take(null)).toBe(true);
 });
 
 it("has an index for every foreign key, so deleting a row does not scan whole tables", async () => {

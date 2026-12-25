@@ -21,8 +21,8 @@ export default function Page() {
 
       <LegalSection title="Who runs this">
         <p>
-          V5 table is a free fan project, made for a course by one person, known on GitHub as BurningMonkey. “We” on
-          this page means that person, who decides how your data is used. How to reach us is at the end of this page.
+          V5 table is a free, non-commercial fan project. “We” on this page means V5 table, which decides how your data
+          is used. How to reach us is at the end of this page.
         </p>
       </LegalSection>
 
@@ -45,6 +45,10 @@ export default function Page() {
           <li>
             <strong>What you make:</strong> your characters, the chronicles you run or join, and the rolls from approved
             characters. This is the app itself.
+          </li>
+          <li>
+            <strong>Messages to us:</strong> what you write in the contact form, your email address and, if you are
+            logged in, your username. We use them to answer you.
           </li>
         </ul>
         <p>
@@ -78,8 +82,9 @@ export default function Page() {
           <li>
             <strong>Companies that run the app for us:</strong> <a href="https://supabase.com/privacy">Supabase</a>{" "}
             (accounts and database, stored in Frankfurt, Germany),{" "}
-            <a href="https://vercel.com/legal/privacy-policy">Vercel</a> (the website), and the email service that
-            delivers our messages. They also work from other countries, such as the United States, so some data can be
+            <a href="https://vercel.com/legal/privacy-policy">Vercel</a> (the website),{" "}
+            <a href="https://policies.google.com/privacy">Google</a> (the Gmail mailbox that gets contact messages), and
+            the email service that sends our account emails. They also work from other countries, such as the United States, so some data can be
             handled there.
           </li>
         </ul>
@@ -90,18 +95,20 @@ export default function Page() {
         <ul>
           <li>Your account and what you make: until you delete it. We don’t delete accounts for being unused.</li>
           <li>The IP address and browser of a login: until that login ends.</li>
+          <li>Contact messages: for as long as we need them to deal with your question.</li>
           <li>Technical logs at Supabase and Vercel, which can hold IP addresses: about a day.</li>
         </ul>
       </LegalSection>
 
       <LegalSection title="When you delete your account">
         <p>
-          This happens right away on the <Link href="/account">account page</Link> and cannot be undone. It removes your
-          email, username, password, logins, characters, and the chronicles you run with all their rolls.
+          Ask for it on the <Link href="/account">account page</Link>. We email you a link, and you
+          confirm with your username and password. Then it happens right away and cannot be undone. It removes your email, username, password, logins, characters, and
+          the chronicles you run with all their rolls.
         </p>
         <p>
-          Your rolls in other people’s chronicles stay in their log, because they are part of that table’s game. Your
-          username and the character’s name are taken off them. The dice and the names of the traits you used remain.
+          Your rolls in other people’s chronicles stay in their log, because they are part of that table’s game. They
+          keep the character’s name, the dice and the traits used, but no longer say who the player was.
         </p>
       </LegalSection>
 
@@ -131,8 +138,7 @@ export default function Page() {
 
       <LegalSection title="Changes">
         <p>
-          When this policy changes, the date at the top changes too. Every earlier version is in the project’s public
-          history on GitHub.
+          When this policy changes, the date at the top changes too.
         </p>
       </LegalSection>
 

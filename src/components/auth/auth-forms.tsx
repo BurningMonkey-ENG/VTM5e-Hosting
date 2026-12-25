@@ -7,6 +7,7 @@ import {
   deleteAccountAction,
   forgotAction,
   logInAction,
+  requestDeletionAction,
   resetAction,
   signUpAction,
 } from "@/actions/auth";
@@ -130,20 +131,31 @@ export function ResetForm() {
   );
 }
 
-export function DeleteAccountForm() {
+export function RequestDeletionForm() {
   return (
     <ActionForm
-      action={deleteAccountAction}
-      submit="Delete my account"
-      confirm="Delete your account for good? Nobody can bring it back."
-    >
-      <Field
-        label="Your password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        hint="To make sure it is you."
-      />
+      action={requestDeletionAction}
+      submit="Email me the link"
+      done={
+        <p className="text-lg">
+          Check your email and open the link we sent to delete your account. It works for an hour, and it may land in
+          spam.
+        </p>
+      }
+    />
+  );
+}
+
+/** The last step, from the link in the email. */
+export function DeleteAccountForm({ token }: { token: string }) {
+  return (
+    <ActionForm action={deleteAccountAction} submit="Delete my account" hidden={{ token }}>
+      {(values) => (
+        <>
+          <Field label="Username" name="username" autoComplete="username" defaultValue={values.username} />
+          <Field label="Password" name="password" type="password" autoComplete="current-password" />
+        </>
+      )}
     </ActionForm>
   );
 }

@@ -34,7 +34,17 @@ In the Supabase dashboard, under Authentication:
 
 1. **URL Configuration:** set the Site URL to the live address.
 2. **Emails, SMTP Settings:** add a mailbox to send from. Without one, only the project's own team gets emails.
-3. **Emails, Templates:** paste `supabase/templates/confirmation.html` into "Confirm signup" and `recovery.html` into "Reset password".
+3. **Emails, Templates:** paste `supabase/templates/confirmation.html` into "Confirm signup", `recovery.html` into "Reset password", and `delete-account.html` into "Magic link", with the subject "Delete your account". The app uses login links only to confirm deleting an account.
+
+## Contact form
+
+Messages go to a Gmail mailbox, and its address must not appear on the site or in this public repository.
+
+1. In that Google account, turn on 2-Step Verification and create an [app password](https://support.google.com/accounts/answer/185833).
+2. In Vercel, under Settings, Environment Variables, add `CONTACT_EMAIL` (the address) and `CONTACT_EMAIL_PASSWORD` (the app password, not the normal one) for Production. Mark both as sensitive.
+3. Redeploy. Until then `/contact` says that the form does not work.
+
+The form sends at most 10 messages an hour. Answering from Gmail shows the address to that person.
 
 ## Personal data
 
@@ -49,6 +59,7 @@ The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx
 | [`src/actions`](../src/actions) | What forms and buttons run on the server |
 | [`src/character`](../src/character) | The sheet's fields and limits, and how it builds a dice pool |
 | [`src/dice`](../src/dice) | The dice engine: rules only, no UI or database code |
+| [`src/contact`](../src/contact) | Checks and sends the messages of the contact form |
 | [`src/roller`](../src/roller) | Checks on roll requests, dice symbols and the roll log |
 | [`src/db`](../src/db) | The code that talks to Supabase, apart from the login refresh in `src/proxy.ts` |
 | [`supabase`](../supabase) | Database migrations (tables, and the rules for who may read or change what), email templates and local settings |
@@ -63,7 +74,7 @@ Components go in the folder of the feature they belong to:
 | `character` | The character sheet, its creation steps and its dice panel |
 | `chronicle` | Invite link, roll log and the Storyteller's difficulty form |
 | `dice` | Dice, roll results and the dice tray |
-| `legal` | The layout and contact details of the privacy policy and terms |
+| `legal` | The layout of the privacy policy and terms, and the contact form |
 | `ui` | Parts that several features share: the site menu, buttons, form fields, badges |
 
 A test sits next to the file it tests. Imports from another folder start with `@/`, which stands for `src/`. Imports from the same folder start with `./`.
