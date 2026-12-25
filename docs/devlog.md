@@ -11,7 +11,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Instructions that mattered:** check that an imported file really is a character sheet. Support PDF and spreadsheets, and block Excel files that could run code.
 - **What went wrong:** the first template had example text next to the empty cells, which the import would have read as answers. It was removed before the first test.
 - **Decisions:** the owner chose the file types. The agent chose to read files in the browser and never upload them, a maximum of 500 XP, to open out-of-clan Disciplines and extra specialties for these characters, and to ignore scripts in PDFs instead of refusing them, because fillable sheets often use them for sums. PDF import has only been tried with a test PDF, not with a sheet that a table uses.
-- **Pull requests:** the one that adds this entry.
+- **Pull requests:** [#26](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/26)
 
 ## 2026-12-25: Characters stay after their player leaves, and Storyteller notes
 
