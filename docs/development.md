@@ -76,7 +76,7 @@ The repository is public. Leave out names, email addresses, locations, links to 
 | [`src/app`](../src/app) | Pages and API routes. Folder names are the web addresses, apart from `(app)`, which only groups the pages that share a header |
 | [`src/components`](../src/components) | What pages are built from, grouped by feature (see below) |
 | [`src/actions`](../src/actions) | What forms and buttons run on the server |
-| [`src/character`](../src/character) | The sheet's fields and limits, and how it builds a dice pool |
+| [`src/character`](../src/character) | The sheet's fields and limits, XP prices, and how it builds a dice pool |
 | [`src/character/import`](../src/character/import) | Reads a sheet from a PDF or spreadsheet, in the browser |
 | [`src/dice`](../src/dice) | The dice engine: rules only, no UI or database code |
 | [`src/contact`](../src/contact) | Checks and sends the messages of the contact form |
@@ -91,7 +91,7 @@ Components go in the folder of the feature they belong to:
 | Folder in `src/components` | Contents |
 | --- | --- |
 | `auth` | Login, sign-up, password and account deletion forms |
-| `character` | The character sheet, its creation steps and its dice panel |
+| `character` | The character sheet, its creation steps, its dice panel, and spending and awarding XP |
 | `chronicle` | Tables, invite link, roll log and the Storyteller's difficulty form |
 | `dice` | Dice, roll results and the dice tray |
 | `legal` | The layout of the privacy policy and terms, the contact form and the cookie notice |

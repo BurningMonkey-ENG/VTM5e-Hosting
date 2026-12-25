@@ -8,16 +8,18 @@ export function Dots(props: {
   min?: number;
   /** The highest rating that can be picked now. */
   limit?: number | undefined;
+  /** Half-filled dots up to here, for a raise that is picked but not paid. */
+  preview?: number;
   onChange?: ((value: number) => void) | undefined;
 }) {
-  const { label, value, max = 5, min = 0, limit = max, onChange } = props;
+  const { label, value, max = 5, min = 0, limit = max, preview = 0, onChange } = props;
   const dot = (filled: boolean) =>
     `block size-4 rounded-full border-2 border-bone ${filled ? "bg-bone" : ""}`;
   if (!onChange) {
     return (
       <span role="img" aria-label={`${label}: ${value} of ${max}`} className="flex gap-1">
         {Array.from({ length: max }, (_, index) => (
-          <span key={index} className={dot(index < value)} />
+          <span key={index} className={index >= value && index < preview ? `${dot(false)} bg-bone/50` : dot(index < value)} />
         ))}
       </span>
     );

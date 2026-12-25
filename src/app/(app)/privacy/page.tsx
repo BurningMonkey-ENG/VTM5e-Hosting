@@ -87,7 +87,7 @@ export default function Page() {
         <LegalItem title="Characters">
           <p>
             A draft is yours alone. Once you send a character to a chronicle, its Storyteller sees the full sheet,
-            including the story and every later change. They can write notes on that sheet, which only they can see in
+            including the story, the log of its XP and every later change. They can write notes on that sheet, which only they can see in
             the app.
           </p>
           <p>

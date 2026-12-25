@@ -130,6 +130,29 @@ The skills step only offers these, unless the character has XP from earlier play
 
 [`src/character/creation.ts`](../src/character/creation.ts) shows the limits on the sheet, and the database enforces them. A test runs the same sheets through both.
 
+## XP after approval
+
+An approved character opens in play mode, with the trackers and rolls. The "Spend XP" mode shows the price of the next dot of every trait, and a log.
+
+| Bought | Cost |
+| --- | --- |
+| Attribute, skill, Discipline, merit, background, Blood Potency | As [above](#spending-starting-xp) |
+| Specialty | 3 |
+| Ritual, ceremony or thin-blood formula | 3 × its level |
+
+- **Earning:** the Storyteller awards 1 to 500 XP with a reason, to one character or to several at a table. What was left of the starting XP at approval is there too.
+- **Spending:** the player picks, sees the price and confirms. Attributes, skills, Disciplines and Blood Potency go up 1 dot at a time.
+- **Asking first:** the Storyteller can make players' spends in a chronicle wait until they accept them. The XP is held meanwhile. A player can take back a spend that waits.
+- **Undo:** only the Storyteller undoes a spend or an award. What was bought on top has to be undone first, and an award has to be unspent. Undone entries stay in the log.
+- **Disciplines:** a new dot comes with a power, picked right away or later with the Storyteller. A character can learn any Discipline out of clan, and the Storyteller judges whether that fits the story. Thin-bloods learn only their alchemy, and only Caitiff can learn it besides them.
+- **Rituals:** the level is at most the dots in the Discipline.
+- **Specialties:** the first dot in Academics, Craft, Performance or Science gives one for free.
+- **Blood Potency:** XP raises it to 4 at most for the 10th and 11th generation, and to 3 for the 12th and 13th. It stays at 0 from the 14th. Farmers stay below 3.
+- **By hand:** dots that the Storyteller changes with Edit sheet cost no XP. When they change the age or the XP from earlier play, the XP left changes with it.
+- **Leaving and coming back:** a character that returns to the same chronicle with the same dots and origin keeps its XP and log. With changes, or in another chronicle, it starts over within the creation limits, so its awards go into "XP from earlier play".
+
+[`src/character/xp.ts`](../src/character/xp.ts) shows the prices, and the database checks and applies every spend.
+
 ## Trackers
 
 - Clicking a Health or Willpower box marks superficial damage. A second click makes it aggravated, and a third clears it.

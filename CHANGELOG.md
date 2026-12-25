@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- An approved character has two modes, Play and Spend XP. Play has the trackers and rolls. Spend XP shows what the next dot of each trait costs, and buys it, or a specialty, Discipline, ritual, merit or background.
+- The Storyteller awards XP with a reason, to one character or to a whole table. A log on the sheet keeps every award and spend, and the Storyteller can undo each.
+- A chronicle can make players' XP spends wait until the Storyteller accepts them.
 - A chronicle can have several tables, for groups that play in the same world. Each table has its own invite link, players, characters and roll log. Players see only their own table, and the Storyteller switches between all of them. Existing chronicles have one table with everything they had, and their invite links still work.
 - Import a character from a fillable PDF, an .xlsx or a .csv file. The browser reads the file, refuses macros and anything that is not a V5 sheet, and shows what it found before saving a draft. An empty spreadsheet to fill in can be downloaded.
 - "XP from earlier play" for characters that were played before the app. The player fills in what the character earned, it pays for dots like starting XP, and the Storyteller sees it before approving. It also opens Disciplines out of clan and more specialties.
@@ -44,6 +47,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The XP left on an approved character no longer goes down when the Storyteller changes dots by hand.
 - A sheet starts with nothing picked for a roll. Pick an attribute to roll, or pick it again to leave it out.
 - Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.
 - The free roller is now called the dice tray. Its address stays the same.

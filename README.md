@@ -9,6 +9,7 @@ A web app for playing Vampire: The Masquerade 5th Edition, with online character
 ## Features
 
 - **Character sheets:** the V5 sheet, with trackers for Health, Willpower, Hunger and Humanity. Dots lock once the Storyteller approves a character.
+- **XP:** the Storyteller awards it, and players spend it on the sheet at V5 prices. Every award and spend is in a log, and the Storyteller can undo it.
 - **Dice from the sheet:** pick an attribute and a skill, and the app builds the pool and adds Hunger dice. Bonus dice and Willpower rerolls are part of the roll.
 - **Chronicles:** a Storyteller creates a chronicle and invites players with a link. One chronicle can have several tables, each with its own players, invite and roll log.
 - **Shared roll log:** every roll from a sheet is made and stored by the server. Nobody can edit it.
@@ -35,7 +36,7 @@ It works in the browser on phones, tablets and computers.
 ## Documentation
 
 - [Dice rules](docs/dice-rules.md): every rule, case by case. Each case has a test.
-- [Character creation](docs/character-rules.md): the dots and XP a new character may have.
+- [Character creation](docs/character-rules.md): the dots and XP a new character may have, and what XP buys later.
 - [Decisions](docs/decisions): the main technical choices and the reasons for them.
 - [Development guide](docs/development.md): how to run, test and deploy the app, and where everything is in the code.
 - [Devlog](docs/devlog.md): how the project was built with AI agents, what went wrong and what was decided.
@@ -43,7 +44,7 @@ It works in the browser on phones, tablets and computers.
 
 ## Project status
 
-Built for the Agentic Software Engineering (ASE) course and under active development. XP spending, player notes and more Storyteller tools come next.
+Built for the Agentic Software Engineering (ASE) course and under active development. Player notes and more Storyteller tools come next.
 
 ## Credits
 

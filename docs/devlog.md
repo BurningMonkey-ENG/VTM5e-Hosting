@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Play mode and spending XP
+
+- **Goal:** give the sheet one mode for playing and one for spending XP, like another character app that the owner knows.
+- **What the agent did:** added a switch to approved sheets. Play keeps the trackers and rolls. Spend XP shows prices next to each trait, and has the log. The Storyteller awards XP, undoes spends, and can ask to accept each spend first. The database checks the price and the XP left, and changes the dots and the log together.
+- **Instructions that mattered:** two separate modes. The specification from the start of the project already had the prices, awards with a reason, the log, the undo and the optional approval.
+- **What went wrong:** nothing recorded.
+- **Decisions:** the agent made its own design instead of copying the other app. It also chose that only the Storyteller undoes spends, that dots they change by hand cost no XP, that generation limits how much Blood Potency XP can buy, and that a character that comes back with other dots starts a new log. The specification also wants house prices for each chronicle. Those are not built yet.
+- **Pull requests:** [#PRNUM](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/PRNUM)
+
 ## 2026-12-25: Several tables in one chronicle
 
 - **Goal:** let a Storyteller run a living world, with more than one group causing havoc in the same chronicle.

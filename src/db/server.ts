@@ -48,6 +48,18 @@ const MESSAGES: Record<string, string> = {
   roll_changed: "This roll changed in another tab. Reload the page.",
   roll_finished: "A newer roll has been made, so this one is final.",
   no_willpower: "No undamaged Willpower is left.",
+  xp_refused: "This character can't buy that with XP. Your Storyteller can change the sheet by hand.",
+  xp_outdated: "The sheet changed in the meantime. Reload the page and pick it again.",
+  xp_not_enough: "There is not enough XP left for that.",
+  xp_no_clan: "Disciplines need a clan first, because it sets their price. Ask your Storyteller to add it.",
+  xp_no_room: "There is no room left for that on the sheet.",
+  xp_one_specialty: "Buy one specialty at a time, without a comma.",
+  xp_waiting: "A raise of this already waits for your Storyteller.",
+  xp_settled: "This was already dealt with. Reload the page to see the latest log.",
+  xp_bad_award: "Give an amount from 1 to 500 XP and a reason of up to 200 characters.",
+  xp_already_spent: "This XP is already spent. Undo a spend first.",
+  xp_undo_later_first: "Something was bought on top of this. Undo that first.",
+  xp_undo_outdated: "The sheet was changed by hand since, so this can't be undone. Use Edit sheet instead.",
 };
 
 /** Turns a database refusal into a UserError, and anything unexpected into a crash we can see in the logs. */

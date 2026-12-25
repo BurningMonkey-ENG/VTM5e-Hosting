@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 
 import { watchRolls } from "@/db/live-rolls";
 import { mergeRoll, scoreSaved, type SavedRoll } from "@/roller/saved-roll";
 import { DieIcon, dieName } from "@/components/dice/die-icon";
 import { outcomeText } from "@/components/dice/roll-view";
+import { LocalTime } from "@/components/ui/local-time";
 import { DifficultyForm } from "./difficulty-form";
 
 /** The table's rolls, newest first. New ones appear without a reload. */
@@ -79,15 +80,3 @@ function LogEntry(props: {
     </li>
   );
 }
-
-/** The server does not know the reader's time zone, so the time appears once the page runs in the browser. */
-function LocalTime({ iso }: { iso: string }) {
-  const inBrowser = useSyncExternalStore(noUpdates, () => true, () => false);
-  return (
-    <time dateTime={iso}>
-      {inBrowser ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "…"}
-    </time>
-  );
-}
-
-const noUpdates = () => () => {};
