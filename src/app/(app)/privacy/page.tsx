@@ -36,14 +36,14 @@ export default function Page() {
             <strong>Password:</strong> only as a scrambled code (a hash) that cannot be read back.
           </li>
           <li>
-            <strong>Username:</strong> so the people in your chronicles know who you are.
+            <strong>Username:</strong> so the people at your tables know who you are.
           </li>
           <li>
             <strong>Logins:</strong> when you signed up and logged in, and the IP address and browser of each open
             login. They keep you logged in and help stop abuse.
           </li>
           <li>
-            <strong>What you make:</strong> your characters, the chronicles you run or join, and the rolls from approved
+            <strong>What you make:</strong> your characters, the chronicles and tables you run or join, and the rolls from approved
             characters. This is the app itself.
           </li>
           <li>
@@ -68,7 +68,7 @@ export default function Page() {
       <LegalSection title="Who can see it">
         <ul>
           <li>
-            <strong>Everyone in your chronicle:</strong> your username, and the rolls made there with the character’s
+            <strong>Everyone at your table in a chronicle:</strong> your username, and the rolls made there with the character’s
             name and the traits used.
           </li>
           <li>

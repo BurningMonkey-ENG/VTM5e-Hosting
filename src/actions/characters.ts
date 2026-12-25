@@ -123,7 +123,7 @@ async function saveSheet(id: string, base: unknown, edited: unknown): Promise<Sh
 }
 
 export async function submitAction(_: FormState, form: FormData): Promise<FormState> {
-  return change(form, (id) => submitCharacter(id, field(form, "chronicle")));
+  return change(form, (id) => submitCharacter(id, field(form, "table")));
 }
 
 export async function approveAction(_: FormState, form: FormData): Promise<FormState> {

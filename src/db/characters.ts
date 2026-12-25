@@ -25,6 +25,8 @@ export interface Character {
   /** It was approved in a chronicle before, so a Storyteller can have a copy. */
   approvedBefore: boolean;
   chronicleId: string | null;
+  /** The table it plays at. Null exactly when there is no chronicle. */
+  tableId: string | null;
   status: CharacterStatus;
   name: string;
   traits: Traits;
@@ -67,6 +69,7 @@ export async function getCharacter(id: string): Promise<Character | null> {
     playerLeft: row.player_left,
     approvedBefore: row.approved_in !== null,
     chronicleId: row.chronicle_id,
+    tableId: row.table_id,
     status: row.status,
     name: row.name,
     traits,
@@ -99,8 +102,8 @@ export async function deleteDraft(id: string): Promise<void> {
   check(await (await userDb()).from("characters").delete().eq("id", id));
 }
 
-export async function submitCharacter(id: string, chronicleId: string): Promise<void> {
-  check(await (await userDb()).rpc("submit_character", { p_character: id, p_chronicle: chronicleId }));
+export async function submitCharacter(id: string, tableId: string): Promise<void> {
+  check(await (await userDb()).rpc("submit_to_table", { p_character: id, p_table: tableId }));
 }
 
 export async function approveCharacter(id: string, version: number): Promise<void> {

@@ -6,6 +6,7 @@ import { approveAction, deleteAction, releaseAction, submitAction } from "@/acti
 import { PLAYER_LEFT } from "@/character/player-left";
 import { CharacterSheet } from "@/components/character/character-sheet";
 import { StorytellerNotes } from "@/components/character/storyteller-notes";
+import { tablePath } from "@/components/chronicle/table-tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ActionForm, inputClass } from "@/components/ui/forms";
 import { requireUser } from "@/db/auth";
@@ -25,6 +26,7 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
     character.status === "approved" ? latestRoll(id) : null,
   ]);
   const chronicle = chronicles.find((entry) => entry.id === character.chronicleId);
+  const table = chronicle?.tables.find((entry) => entry.id === character.tableId);
   const owner = character.ownerId === user.id;
   const playerLeft = character.playerLeft !== null;
   const storyteller = chronicle?.storytellerId === user.id;
@@ -34,9 +36,10 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
     <div className="mx-auto grid max-w-7xl gap-8 2xl:max-w-[108rem]">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <StatusBadge status={character.status} />
-        {chronicle && (
-          <Link href={`/chronicles/${chronicle.id}`} className="text-lg font-bold underline">
+        {chronicle && table && (
+          <Link href={tablePath(chronicle.id, table.id)} className="text-lg font-bold underline">
             {chronicle.name}
+            {chronicle.tables.length > 1 && `, ${table.name}`}
           </Link>
         )}
         {owner && character.status === "draft" && (
@@ -48,12 +51,14 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
                 hidden={{ character: id }}
                 className="flex flex-wrap items-center gap-2"
               >
-                <select name="chronicle" aria-label="Chronicle" className={`${inputClass} w-auto max-w-60`}>
-                  {chronicles.map((entry) => (
-                    <option key={entry.id} value={entry.id}>
-                      {entry.name}
-                    </option>
-                  ))}
+                <select name="table" aria-label="Chronicle and table" className={`${inputClass} w-auto max-w-60`}>
+                  {chronicles.flatMap((entry) =>
+                    entry.tables.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {entry.tables.length > 1 ? `${entry.name}, ${option.name}` : entry.name}
+                      </option>
+                    )),
+                  )}
                 </select>
               </ActionForm>
             ) : (
@@ -105,7 +110,7 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
       {character.status !== "approved" && (
         <p className="text-ash">
           Once the sheet is saved, you can roll from it for practice. Once a Storyteller approves the character, its rolls show in the
-          chronicle’s log.
+          table’s log.
         </p>
       )}
       {/* The key starts the sheet afresh when its status changes, so it never holds stale rights. */}

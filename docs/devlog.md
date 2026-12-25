@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Several tables in one chronicle
+
+- **Goal:** let a Storyteller run a living world, with more than one group causing havoc in the same chronicle.
+- **What the agent did:** gave a chronicle tables. Each has its own invite, players, characters and roll log, and players see only their own. The Storyteller switches between tables, and adds, renames or deletes them. Every existing chronicle became one table with everything it had.
+- **Instructions that mattered:** the groups play separately, but in one chronicle.
+- **What went wrong:** nothing recorded.
+- **Decisions:** the owner wanted several tables. The agent chose to hide the names of other tables and their players, to let one person play at more than one table, and to delete only tables that were never used. NPCs and notes about the world do not exist yet, so there is nothing of that kind to share between tables. Notes on characters already work across them.
+- **Pull requests:** the one that adds this entry.
+
 ## 2026-12-25: Characters stay after their player leaves, and Storyteller notes
 
 - **Goal:** let a table keep playing with a character whose player is gone.
