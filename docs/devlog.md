@@ -11,7 +11,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Instructions that mattered:** jump straight to any number of superficial damage, and to any Hunger up to 5. A second press must only make that one box aggravated, never the whole run.
 - **What went wrong:** nothing recorded.
 - **Decisions:** the agent gave Willpower the same jump, because it uses the same boxes. A press on the current Hunger takes 1 off, as the dots on the sheet do.
-- **Pull requests:** [#PRNUM](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/PRNUM)
+- **Pull requests:** [#30](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/30)
 
 ## 2026-12-25: Several tables in one chronicle
 
