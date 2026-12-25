@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Contact, LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { lastChange } from "@/components/legal/policy-changes";
 
 export const metadata: Metadata = { title: "Terms" };
 
 export default function Page() {
   return (
-    <LegalPage title="Terms" updated="25 December 2026">
+    <LegalPage title="Terms" updated={lastChange("terms").date}>
       <LegalSection title="What this is">
         <p>
           V5 table is a free, non-commercial fan app for playing Vampire: The Masquerade 5th Edition. “We”
@@ -69,8 +70,8 @@ export default function Page() {
 
       <LegalSection title="Changes">
         <p>
-          When these terms change, the date at the top changes too. If you don’t agree with a change, you can delete your
-          account.
+          When these terms change, the app shows a notice with what is new after you log in. If you don’t agree with a
+          change, you can delete your account.
         </p>
       </LegalSection>
 
