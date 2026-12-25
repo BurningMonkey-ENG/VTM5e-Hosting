@@ -93,6 +93,26 @@ describe("accounts", () => {
     expect(await as("anon", "select username_available('aNa') as free")).toEqual([{ free: false }]);
   });
 
+  it("remember which version of the policies someone saw, for that person only", async () => {
+    const seen = (user: string) => as(user, "select user_id, version from policy_reads");
+    const read = (user: string, version: number) => as(user, "select read_policies($1)", [version]);
+    expect(await seen(ANA)).toEqual([]);
+    await read(ANA, 2);
+    await read(ANA, 1); // From an old tab.
+    expect(await seen(ANA)).toEqual([{ user_id: ANA, version: 2 }]);
+    expect(await seen(ST)).toEqual([]);
+    await expect(read("anon", 1)).rejects.toThrow("permission denied");
+    await expect(as(ANA, "update policy_reads set version = 9")).rejects.toThrow("permission denied");
+
+    const signUp = async (username: string, policies: unknown) => {
+      await db.query("insert into auth.users values (gen_random_uuid(), 'x@example.com', $1)", [{ username, policies }]);
+      return as(null, "select version from policy_reads join profiles on id = user_id where username = $1", [username]);
+    };
+    expect(await signUp("New", 3)).toEqual([{ version: 3 }]);
+    expect(await signUp("Odd", "none")).toEqual([]);
+    expect(await signUp("Old", undefined)).toEqual([]);
+  });
+
   it("never lets users look up an email", async () => {
     await expect(as(ANA, "select email_for_username('Ben')")).rejects.toThrow("permission denied");
     await expect(as("anon", "select email_for_username('Ben')")).rejects.toThrow("permission denied");
