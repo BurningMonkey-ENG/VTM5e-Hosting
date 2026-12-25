@@ -6,7 +6,11 @@ import { watchRolls } from "@/db/live-rolls";
 import { mergeRoll, scoreSaved, type SavedRoll } from "@/roller/saved-roll";
 import { DieIcon, dieName } from "@/components/dice/die-icon";
 import { outcomeText } from "@/components/dice/roll-view";
+import { buttonClass } from "@/components/ui/classes";
 import { DifficultyForm } from "./difficulty-form";
+
+/** Rolls shown on a phone, where the characters and settings come below them. */
+const SHORT_LOG = 5;
 
 /** The table's rolls, newest first. New ones appear without a reload. */
 export function RollLog(props: {
@@ -17,6 +21,7 @@ export function RollLog(props: {
 }) {
   const { tableId, initial, people, storyteller } = props;
   const [log, setLog] = useState<readonly SavedRoll[]>(initial);
+  const [all, setAll] = useState(false);
   // Read out for screen readers. The whole list would be too much.
   const [news, setNews] = useState("");
   const update = (roll: SavedRoll) => {
@@ -35,32 +40,45 @@ export function RollLog(props: {
         {news}
       </p>
       <ol>
-        {log.map((entry) => (
+        {log.map((entry, index) => (
           <LogEntry
             key={entry.id}
+            older={index >= SHORT_LOG && !all}
             entry={entry}
             roller={people.find((person) => person.id === entry.rollerId)?.username ?? "Former player"}
             onDifficulty={storyteller ? update : undefined}
           />
         ))}
       </ol>
+      {log.length > SHORT_LOG && (
+        <button
+          type="button"
+          aria-expanded={all}
+          className={`${buttonClass} mt-2 justify-self-start lg:hidden`}
+          onClick={() => setAll(!all)}
+        >
+          {all ? "Show only the last rolls" : `Show all ${log.length} rolls`}
+        </button>
+      )}
     </section>
   );
 }
 
 function LogEntry(props: {
   entry: SavedRoll;
+  /** Hidden on phones until the reader asks for all rolls. */
+  older: boolean;
   roller: string;
   /** Given to the Storyteller, who may change the difficulty. */
   onDifficulty?: ((roll: SavedRoll) => void) | undefined;
 }) {
-  const { entry, roller, onDifficulty } = props;
+  const { entry, older, roller, onDifficulty } = props;
   const { roll, pool, difficulty, difficultyHidden } = entry;
   const score = scoreSaved(entry);
   const { headline, detail } = outcomeText(score);
   const red = score.bestial || score.crit === "messy";
   return (
-    <li className="grid gap-2 border-b-2 border-line py-4">
+    <li className={`grid gap-2 border-b-2 border-line py-4 ${older ? "max-lg:hidden" : ""}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xl font-bold break-words">{entry.characterName}</p>

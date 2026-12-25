@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Fixing what the design review found
+
+- **Goal:** fix the seven design problems from the review that were not about accessibility.
+- **What the agent did:** on phones, a roll opens above the Roll button and the sheet stays where it was. On laptops, the Roll button stays on screen. The front page says what the app is. Rolls come first on a chronicle's page on phones. The invite link shows its full address. The buttons that take back or delete a character moved below the sheet. The app has an icon and a preview picture.
+- **Instructions that mattered:** fix all of the findings on the list.
+- **What went wrong:** the page still jumped when the panel opened. The space kept free for the Roll bar was set on the whole page, so the browser also scrolled for buttons inside the bar. It is now set on the other controls.
+- **Decisions:** the agent chose the sentence on the front page, the icon and the preview picture, all from the app's own die drawings. It also chose to show only the last 5 rolls at first on phones, so that the characters stay in reach.
+- **Pull requests:** [#34](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/34)
+
 ## 2026-12-25: Downloading characters and account data
 
 - **Goal:** let players take their characters and their data out of the app.
@@ -43,7 +52,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 ## 2026-12-25: Design review and accessibility
 
 - **Goal:** review the design again, and make the app accessible even where no law asks for it.
-- **What the agent did:** went through every page on three screen sizes with an automatic checker, a keyboard and a narrow screen, against WCAG 2.2 level AA. Fixed what that found, added an accessibility statement and a test for the colours. The other design findings went to the owner as a list.
+- **What the agent did:** went through every page on three screen sizes with an automatic checker, a keyboard and a narrow screen, against WCAG 2.2 level AA. Fixed what that found, added an accessibility statement and a test for the colours. The other design findings went to the owner as a list, and were fixed afterwards.
 - **Instructions that mattered:** meet the guidelines even if they are not required, and add a short statement.
 - **What went wrong:**
   - The list for choosing a chronicle had no styling at all, because the page read the style from a file that only works in the browser. The automatic checker did not notice. It came up while looking at the screenshots.

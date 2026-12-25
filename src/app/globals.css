@@ -43,13 +43,32 @@ body {
   outline-offset: 3px;
 }
 
-/* Bars that stay in view would otherwise cover what the keyboard focuses. */
-html:has([data-bar="bottom"]) {
-  scroll-padding-bottom: 9rem;
+/*
+ * Bars that stay in view would otherwise cover what the keyboard focuses.
+ * The margin is on the other controls, because scroll padding on the page also moves it when a button in the bar gets the focus.
+ */
+html {
+  --bar-top: 0rem;
+  --bar-bottom: 0rem;
 }
 
 html:has([data-bar="top"]) {
-  scroll-padding-top: 6rem;
+  --bar-top: 6rem;
+}
+
+html:has([data-bar="bottom"]) {
+  --bar-bottom: 12rem;
+}
+
+/* The roll panel on small screens, when it is open. */
+@media (width < 80rem) {
+  html:has([data-bar="bottom"] > [aria-expanded="true"]) {
+    --bar-bottom: calc(55dvh + 11rem);
+  }
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):not([data-bar] *) {
+  scroll-margin-block: var(--bar-top) var(--bar-bottom);
 }
 
 /* The page behind an open menu stays still. */

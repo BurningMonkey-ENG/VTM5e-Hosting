@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The front page says what the app is, next to the login form.
+- An icon for the browser tab, and a preview picture for shared links.
 - An accessibility statement, linked at the bottom of every page. It says what works, what we know is missing and how to report a problem.
 - A "Skip to content" link for the keyboard, past the menu.
 - Download a character as an .xlsx spreadsheet from its sheet. It opens in any spreadsheet app, and importing it gives the same sheet as a new draft.
@@ -49,6 +51,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- On phones, a roll from the sheet opens right above the Roll button. The page no longer jumps to the bottom, and the result folds away to one line.
+- On laptops, the Roll button on the sheet stays on screen after a roll.
+- On phones, the rolls come first on a chronicle's page: the last 5, with a button for the rest. The invite link moves below the players once someone has joined, and shows its full address.
+- "Take back to draft", "Delete" and "Download spreadsheet" moved from above the character's name to below the sheet.
 - One press on a Health or Willpower box marks superficial damage up to that box, and one press on a Hunger box sets Hunger to that number.
 - A sheet starts with nothing picked for a roll. Pick an attribute to roll, or pick it again to leave it out.
 - Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.
