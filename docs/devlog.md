@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Jumping to any Health damage or Hunger
+
+- **Goal:** set damage and Hunger in one press during play, not one step at a time.
+- **What the agent did:** a press on an empty Health box now fills every empty box up to it with superficial damage. The Hunger boxes can be pressed too, and set Hunger to that number.
+- **Instructions that mattered:** jump straight to any number of superficial damage, and to any Hunger up to 5. A second press must only make that one box aggravated, never the whole run.
+- **What went wrong:** nothing recorded.
+- **Decisions:** the agent gave Willpower the same jump, because it uses the same boxes. A press on the current Hunger takes 1 off, as the dots on the sheet do.
+- **Pull requests:** [#PRNUM](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/PRNUM)
+
 ## 2026-12-25: Several tables in one chronicle
 
 - **Goal:** let a Storyteller run a living world, with more than one group causing havoc in the same chronicle.
