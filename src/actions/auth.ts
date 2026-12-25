@@ -54,8 +54,9 @@ export async function signUpAction(_: FormState, form: FormData): Promise<FormSt
 
 export async function logInAction(_: FormState, form: FormData): Promise<FormState> {
   const login = field(form, "login").trim();
-  const result = await attempt(() => logIn(login, field(form, "password")));
-  if (!result.ok) return { error: result.error, values: { login } };
+  const stay = field(form, "stay") === "on";
+  const result = await attempt(() => logIn(login, field(form, "password"), stay));
+  if (!result.ok) return { error: result.error, values: { login, stay: stay ? "on" : "" } };
   redirect(safePath(field(form, "next")));
 }
 

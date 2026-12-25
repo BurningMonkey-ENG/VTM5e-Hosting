@@ -23,8 +23,8 @@ export default function Page() {
           </li>
         </ul>
         <p>
-          <strong>Last change:</strong> the policy is now sorted by kind of data, and says what each one risks. What we
-          store did not change.
+          <strong>Last change:</strong> the policy is now sorted by kind of data, and says what each one risks. You
+          now choose at login whether to stay logged in.
         </p>
       </LegalSection>
 
@@ -112,13 +112,24 @@ export default function Page() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Browsing">
-        <p>We don’t follow what you do, here or on other sites. We only use cookies that the app needs, so there is no cookie banner:</p>
+      <LegalSection title="Browsing" id="cookies">
+        <p>
+          We don’t follow what you do, here or on other sites. The app only sets cookies for logging in and signing up, so the
+          cookie notice informs you and does not ask you to choose:
+        </p>
         <ul>
-          <li>Login cookies keep you logged in. They go when you log out.</li>
+          <li>
+            Login cookies keep you logged in. They go when you log out or close your browser. If you tick “Keep me logged
+            in”, they stay for up to 400 days, and one more cookie remembers that choice.
+          </li>
           <li>After you sign up, one cookie remembers for a day which page to open once your email is verified.</li>
+          <li>
+            When you close the cookie notice, your browser remembers that in its own storage. It is not sent to us.
+          </li>
         </ul>
-        <p>You can clear them in your browser at any time. That only logs you out.</p>
+        <p>
+          You can clear all of this in your browser at any time. That logs you out and brings the notice back.
+        </p>
       </LegalSection>
 
       <LegalSection title="Deleting your account" id="delete">

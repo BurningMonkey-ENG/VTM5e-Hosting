@@ -4,13 +4,13 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
-## 2026-12-25: Privacy policy sorted by kind of data
+## 2026-12-25: Privacy policy sorted by kind of data, and a cookie notice
 
 - **Goal:** make the privacy policy easier to read and more open about risks.
-- **What the agent did:** rebuilt the page around each kind of data. Every part says why the app needs it, who sees it, how long it stays, what the player risks and how to lower that risk.
-- **Instructions that mattered:** build it like the policy of another site that the owner liked.
-- **What went wrong:** nothing.
-- **Decisions:** the agent took over the order and the openness of the example, but wrote its own text. It kept the parts on rights, legal grounds and age, which the example does not have, because the GDPR asks for most of them.
+- **What the agent did:** rebuilt the page around each kind of data. Every part says why the app needs it, who sees it, how long it stays, what the player risks and how to lower that risk. Added a cookie notice that shows until it is closed, and a "Keep me logged in" box at login.
+- **Instructions that mattered:** build it like the policy of another site that the owner liked. Add a cookie banner.
+- **What went wrong:** the agent first thought that all cookies of the app were exempt from consent. Reading the EU guidance showed that a login that outlasts the browser session is not, and Supabase keeps logins for 400 days.
+- **Decisions:** the agent took over the order and the openness of the example, but wrote its own text. It kept the parts on rights, legal grounds and age, which the example does not have, because the GDPR asks for most of them. The notice has no accept or reject button: login cookies for one browser session are exempt from consent, and the box at login asks for the longer ones.
 - **Pull requests:** [#27](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/27)
 
 ## 2026-12-25: Characters stay after their player leaves, and Storyteller notes

@@ -1,10 +1,12 @@
 import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { hasDatabase, SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./env";
+import { STAY_COOKIE, STAY_SECONDS } from "./login-cookies";
 import { adminDb, check, userDb, UserError } from "./server";
 
 export interface User {
@@ -42,12 +44,19 @@ export async function signUp(input: { username: string; email: string; password:
   if (error) throw authError(error);
 }
 
-export async function logIn(login: string, password: string): Promise<void> {
+/** With `stay`, the login outlasts the browser session. */
+export async function logIn(login: string, password: string, stay: boolean): Promise<void> {
   const wrong = new UserError("Wrong username, email or password.");
   const email = login.includes("@")
     ? login
     : check(await adminDb().rpc("email_for_username", { p_username: login }));
   if (!email) throw wrong;
+  // Before the login itself, which looks at it to choose how long its cookies last.
+  const store = await cookies();
+  if (stay) {
+    const secure = process.env.NODE_ENV === "production";
+    store.set(STAY_COOKIE, "1", { sameSite: "lax", secure, maxAge: STAY_SECONDS, path: "/" });
+  } else store.delete(STAY_COOKIE);
   const db = await userDb();
   const { error } = await db.auth.signInWithPassword({ email, password });
   if (error?.code === "invalid_credentials") throw wrong;
@@ -56,6 +65,7 @@ export async function logIn(login: string, password: string): Promise<void> {
 
 export async function logOut(): Promise<void> {
   await (await userDb()).auth.signOut({ scope: "local" });
+  (await cookies()).delete(STAY_COOKIE);
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {

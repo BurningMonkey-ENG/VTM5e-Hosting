@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { hasDatabase, SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "@/db/env";
+import { loginCookie, STAY_COOKIE } from "@/db/login-cookies";
 
 /** Keeps the login fresh. Pages check for themselves who may see them. */
 export async function proxy(request: NextRequest) {
@@ -13,7 +14,8 @@ export async function proxy(request: NextRequest) {
       setAll(updates, headers) {
         for (const { name, value } of updates) request.cookies.set(name, value);
         response = NextResponse.next({ request });
-        for (const { name, value, options } of updates) response.cookies.set(name, value, options);
+        const stay = request.cookies.has(STAY_COOKIE);
+        for (const { name, value, options } of updates) response.cookies.set(name, value, loginCookie(options, stay));
         for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
       },
     },
