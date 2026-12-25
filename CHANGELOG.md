@@ -10,7 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Delete your account from the account page, which opens from your username in the menu. You confirm it through a link sent to your email, with your username and password. That removes your login, the chronicles you run and your other characters. A character in someone else's chronicle stays there with its sheet and rolls, but without your name, until the Storyteller removes it.
 - When a player takes an approved character back, or leaves the chronicle, the Storyteller keeps a copy of its latest sheet. The chronicle shows a notice. The copy goes once the character is approved there again.
 - A contact form that sends messages to the project's mailbox without showing its address.
-- A privacy policy and terms, linked at the bottom of every page and from sign-up.
+- A privacy policy and terms, linked at the bottom of every page and from sign-up. The policy goes through each kind of data and says what it risks and how to lower that.
 - A devlog, `docs/devlog.md`, with entries back to the start of the project. Every pull request now adds one.
 - A menu with Characters, Chronicles and Dice tray: a bar at the top on wide screens, and a side menu behind a button on phones. The dice tray shows it too when you are logged in.
 - While placing attributes and skills, a bar shows how many dots of each level are left. It stays in view while scrolling, and a button clears the dots to start over.

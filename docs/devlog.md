@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Privacy policy sorted by kind of data
+
+- **Goal:** make the privacy policy easier to read and more open about risks.
+- **What the agent did:** rebuilt the page around each kind of data. Every part says why the app needs it, who sees it, how long it stays, what the player risks and how to lower that risk.
+- **Instructions that mattered:** build it like the policy of another site that the owner liked.
+- **What went wrong:** nothing.
+- **Decisions:** the agent took over the order and the openness of the example, but wrote its own text. It kept the parts on rights, legal grounds and age, which the example does not have, because the GDPR asks for most of them.
+- **Pull requests:** the one that adds this entry.
+
 ## 2026-12-25: Characters stay after their player leaves, and Storyteller notes
 
 - **Goal:** let a table keep playing with a character whose player is gone.
