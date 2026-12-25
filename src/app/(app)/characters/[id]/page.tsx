@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { approveAction, deleteAction, releaseAction, submitAction } from "@/actions/characters";
+import { PLAYER_LEFT } from "@/character/player-left";
 import { CharacterSheet } from "@/components/character/character-sheet";
+import { StorytellerNotes } from "@/components/character/storyteller-notes";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ActionForm, inputClass } from "@/components/ui/forms";
 import { requireUser } from "@/db/auth";
-import { getCharacter } from "@/db/characters";
+import { getCharacter, getStorytellerNote } from "@/db/characters";
 import { listChronicles } from "@/db/chronicles";
 import { latestRoll } from "@/db/rolls";
 
@@ -24,7 +26,9 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
   ]);
   const chronicle = chronicles.find((entry) => entry.id === character.chronicleId);
   const owner = character.ownerId === user.id;
+  const playerLeft = character.playerLeft !== null;
   const storyteller = chronicle?.storytellerId === user.id;
+  const note = chronicle && storyteller ? await getStorytellerNote(id, chronicle.id) : null;
 
   return (
     <div className="mx-auto grid max-w-7xl gap-8 2xl:max-w-[108rem]">
@@ -59,7 +63,11 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
               action={deleteAction}
               submit="Delete"
               secondary
-              confirm={`Delete ${character.name} for good?`}
+              confirm={
+                character.approvedBefore
+                  ? `Delete ${character.name} for good? A Storyteller you took it back from keeps their copy.`
+                  : `Delete ${character.name} for good?`
+              }
               hidden={{ character: id }}
             />
           </>
@@ -75,14 +83,25 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
         {character.status !== "draft" && (owner || storyteller) && (
           <ActionForm
             action={releaseAction}
-            submit={owner ? "Take back to draft" : "Send back"}
+            submit={playerLeft ? "Remove" : owner ? "Take back to draft" : "Send back"}
             secondary
-            confirm="This character becomes a draft and has to be approved again before its rolls show in the log."
+            confirm={
+              playerLeft
+                ? `Delete ${character.name} for good? Its rolls stay in the log.`
+                : owner && !storyteller && character.status === "approved"
+                  ? "This character becomes a draft and has to be approved again before its rolls show in the log. Your Storyteller keeps a copy of the sheet as it is now."
+                  : "This character becomes a draft and has to be approved again before its rolls show in the log."
+            }
             hidden={{ character: id }}
             className="flex flex-wrap items-center gap-2"
           />
         )}
       </div>
+      {character.playerLeft && (
+        <p className="text-ash">
+          {PLAYER_LEFT[character.playerLeft]} You keep this sheet as it last was, and can go on using it or remove it.
+        </p>
+      )}
       {character.status !== "approved" && (
         <p className="text-ash">
           Once the sheet is saved, you can roll from it for practice. Once a Storyteller approves the character, its rolls show in the
@@ -98,6 +117,7 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
         userId={user.id}
         initialRoll={roll}
       />
+      {note !== null && <StorytellerNotes characterId={id} note={note} />}
     </div>
   );
 }

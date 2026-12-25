@@ -13,6 +13,24 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Decisions:** a specialty adds 1 die, as in V5. The agent let a second press on an attribute leave it out again, as skills already did.
 - **Pull requests:** [#24](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/24)
 
+## 2026-12-25: Privacy policy sorted by kind of data, and a cookie notice
+
+- **Goal:** make the privacy policy easier to read and more open about risks.
+- **What the agent did:** rebuilt the page around each kind of data. Every part says why the app needs it, who sees it, how long it stays, what the player risks and how to lower that risk. Added a cookie notice that shows until it is closed, and a "Keep me logged in" box at login.
+- **Instructions that mattered:** build it like the policy of another site that the owner liked. Add a cookie banner.
+- **What went wrong:** the agent first thought that all cookies of the app were exempt from consent. Reading the EU guidance showed that a login that outlasts the browser session is not, and Supabase keeps logins for 400 days.
+- **Decisions:** the agent took over the order and the openness of the example, but wrote its own text. It kept the parts on rights, legal grounds and age, which the example does not have, because the GDPR asks for most of them. The notice has no accept or reject button: login cookies for one browser session are exempt from consent, and the box at login asks for the longer ones.
+- **Pull requests:** [#27](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/27)
+
+## 2026-12-25: Characters stay after their player leaves, and Storyteller notes
+
+- **Goal:** let a table keep playing with a character whose player is gone.
+- **What the agent did:** a character in someone else's chronicle now keeps its sheet and loses its player when that player deletes their account. If the player takes the character back or leaves, the Storyteller keeps a copy of the latest sheet. The chronicle shows a notice, and the Storyteller can edit or remove the character. Storytellers also got private notes on every sheet they can see. The privacy policy and the account pages say all this.
+- **Instructions that mattered:** keep the sheet if the character is part of a chronicle, tell the Storyteller, keep their version up to date from the approval on, and never pass on player notes unless they were shared. Take the mentions of one country's law out of the policy and follow the GDPR, the stricter law.
+- **What went wrong:** the version that went live earlier that day deleted every character with the account. The next version made the copy only when the player deleted the character, so the Storyteller lost sight of it before that.
+- **Decisions:** the owner decided what stays. The app has no player notes yet, so the agent wrote the rule down for when they come. The agent chose to keep the Storyteller's notes hidden from the player, to show the notice in the app and not by email, to keep characters that still wait for approval too, to count the story fields as part of the sheet, and to leave no copy when the Storyteller had sent the character back.
+- **Pull requests:** [#25](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/25)
+
 ## 2026-12-25: Privacy policy, terms and account deletion
 
 - **Goal:** tell players what the app stores, and let them delete their account themselves.

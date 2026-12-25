@@ -8,9 +8,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Roll a Discipline, merit or background from the sheet in place of a skill. Discipline rolls add the bonus from Blood Potency.
 - Tick a skill's specialty next to the Roll button to add 1 die.
-- Delete your account from the account page, which opens from your username in the menu. You confirm it through a link sent to your email, with your username and password. That removes your login, characters and the chronicles you run. Your rolls in other chronicles stay in their log with the character's name, but not yours.
+- The Storyteller can write notes on every sheet in their chronicle. Only they see them.
+- Delete your account from the account page, which opens from your username in the menu. You confirm it through a link sent to your email, with your username and password. That removes your login, the chronicles you run and your other characters. A character in someone else's chronicle stays there with its sheet and rolls, but without your name, until the Storyteller removes it.
+- When a player takes an approved character back, or leaves the chronicle, the Storyteller keeps a copy of its latest sheet. The chronicle shows a notice. The copy goes once the character is approved there again.
 - A contact form that sends messages to the project's mailbox without showing its address.
-- A privacy policy and terms, linked at the bottom of every page and from sign-up.
+- A cookie notice on the first visit. It says what the app uses cookies for, and stays away once closed.
+- A "Keep me logged in" box on the login form. Without it, the login ends when the browser closes.
+- A privacy policy and terms, linked at the bottom of every page and from sign-up. The policy goes through each kind of data and says what it risks and how to lower that.
 - A devlog, `docs/devlog.md`, with entries back to the start of the project. Every pull request now adds one.
 - A menu with Characters, Chronicles and Dice tray: a bar at the top on wide screens, and a side menu behind a button on phones. The dice tray shows it too when you are logged in.
 - While placing attributes and skills, a bar shows how many dots of each level are left. It stays in view while scrolling, and a button clears the dots to start over.
