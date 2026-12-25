@@ -89,7 +89,7 @@ export async function resetAction(_: FormState, form: FormData): Promise<FormSta
     await changePassword(password);
   });
   if (!result.ok) return { error: result.error };
-  redirect("/dashboard");
+  redirect("/characters");
 }
 
 function checkPassword(password: string) {

@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A menu with Characters, Chronicles and Dice tray: a bar at the top on wide screens, and a side menu behind a button on phones. The dice tray shows it too when you are logged in.
 - While placing attributes and skills, a bar shows how many dots of each level are left. It stays in view while scrolling, and a button clears the dots to start over.
 - Players create a character in steps: origin, attributes, skills, Disciplines, merits and story. Each step saves the sheet, and the last one shows all of it.
 - Players pick a skill build: Jack of all trades, Balanced or Specialist. While a player edits a new character, the dots stop at what the build, the free dots and the starting XP allow. The Storyteller has no limit.
@@ -30,6 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.
 - The free roller is now called the dice tray. Its address stays the same.
 - Any saved sheet can roll, also without a chronicle or approval. A saved draft opens for reading and rolling, with Edit sheet to go on. Rolls before approval are practice: nothing is saved or marked on the sheet.
 - Merits, backgrounds, flaws and Discipline powers are picked by name from a list, which shows no rules text. Homebrew ones can still be typed.
