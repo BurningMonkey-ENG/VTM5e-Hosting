@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
+import { countMarks, pressBox, sortedMarks, type DamageMark } from "@/character/damage-boxes";
 import { clearStains, healProblem } from "@/character/healing";
 import { bloodValues, healthMax, undamaged, willpowerMax, type Damage, type Trackers, type Traits } from "@/character/sheet";
 import { buttonClass } from "@/components/ui/forms";
@@ -54,7 +55,21 @@ export function TrackerPanel(props: {
       </DamageTrack>
       <div className="grid content-start gap-2">
         <h2 className="text-xl font-bold">Hunger</h2>
-        <Boxes marks={Array.from({ length: 5 }, (_, index) => (index < trackers.hunger ? "hunger" : "empty"))} />
+        <div className="flex flex-wrap">
+          {[1, 2, 3, 4, 5].map((hunger) => (
+            <button
+              key={hunger}
+              type="button"
+              className={boxButton}
+              aria-label={`Hunger ${hunger}`}
+              aria-pressed={hunger <= trackers.hunger}
+              // Like the dots on the sheet: a click on the current number takes 1 off.
+              onClick={() => set({ hunger: hunger === trackers.hunger ? hunger - 1 : hunger })}
+            >
+              <Box mark={hunger <= trackers.hunger ? "hunger" : "empty"} />
+            </button>
+          ))}
+        </div>
         <Counter label="Hunger" value={trackers.hunger} max={5} onChange={(hunger) => set({ hunger })} />
       </div>
       <div className="grid content-start gap-2">
@@ -104,18 +119,7 @@ export function TrackerPanel(props: {
   );
 }
 
-/** Counts of damage as marks, from the left. */
-const sortedMarks = (max: number, { superficial, aggravated }: Damage): DamageMark[] =>
-  Array.from({ length: max }, (_, index) =>
-    index < aggravated ? "aggravated" : index < aggravated + superficial ? "superficial" : "empty",
-  );
-const countMarks = (marks: readonly DamageMark[]): Damage => ({
-  superficial: marks.filter((mark) => mark === "superficial").length,
-  aggravated: marks.filter((mark) => mark === "aggravated").length,
-});
-const NEXT_MARK = { empty: "superficial", superficial: "aggravated", aggravated: "empty" } as const;
-
-/** Click a box to mark superficial damage, again for aggravated, and again to clear it. */
+/** Click a box to mark superficial damage up to it, again to make it aggravated, and again to clear it. */
 function DamageTrack(props: {
   label: string;
   max: number;
@@ -145,10 +149,10 @@ function DamageTrack(props: {
           <button
             key={index}
             type="button"
-            className="-ml-1.5 cursor-pointer p-1.5 hover:bg-line"
+            className={boxButton}
             aria-label={`${label} box ${index + 1}: ${mark}`}
             onClick={() => {
-              const next = marks.map((old, place) => (place === index ? NEXT_MARK[old] : old));
+              const next = pressBox(marks, index);
               setClicked(next);
               onChange(countMarks(next));
             }}
@@ -172,7 +176,7 @@ function DamageTrack(props: {
   );
 }
 
-type DamageMark = "empty" | "superficial" | "aggravated";
+const boxButton = "-ml-1.5 cursor-pointer p-1.5 hover:bg-line";
 type Mark = DamageMark | "full" | "hunger";
 
 function Boxes({ marks }: { marks: Mark[] }) {

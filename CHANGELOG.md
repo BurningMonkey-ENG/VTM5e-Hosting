@@ -46,6 +46,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- One press on a Health or Willpower box marks superficial damage up to that box, and one press on a Hunger box sets Hunger to that number.
 - A sheet starts with nothing picked for a roll. Pick an attribute to roll, or pick it again to leave it out.
 - Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.
 - The free roller is now called the dice tray. Its address stays the same.
