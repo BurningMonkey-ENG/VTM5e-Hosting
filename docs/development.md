@@ -88,6 +88,8 @@ The repository is public. Leave out names, email addresses, locations, links to 
 
 ## Code layout
 
+The folders are below. The [code map](code-map.md) has a line for every file, how a task runs through them, and what has to change together. `docs/code-map.test.ts` fails when a file is missing there.
+
 | Path | Contents |
 | --- | --- |
 | [`src/app`](../src/app) | Pages and API routes. Folder names are the web addresses, apart from `(app)`, which only groups the pages that share a header |
