@@ -41,8 +41,12 @@ A player can import a sheet from a fillable PDF, an .xlsx or a .csv file. It bec
 - The browser reads the file. Only the dots and text that it found are sent to the server, which checks them again.
 - A file counts as a V5 sheet when all 9 attributes have dots and at least 20 of the 27 skills are named. Anything else is refused.
 - What a file is comes from its contents, not from its name. Refused: macros (also in a renamed file), ActiveX, embedded files, links to other files, passwords, and files over 10 MB. Formulas and scripts inside a PDF are never run.
-- In a spreadsheet, the dots stand to the right of the trait's name: a number, marks such as ●●○, or one ticked cell for each dot.
-- In a PDF, the form fields have to be named after the traits, such as `Strength` or `Strength1` to `Strength5`.
+- In a spreadsheet, the dots stand to the right of the trait's name: a number, `3/5`, marks such as ●●○, ★★☆ or ***, or one ticked cell for each dot. They can also be in the same cell, as in `Strength: 3`. When that does not give all 9 attributes, the app tries the cells below the names, and then the cells to the left.
+- A specialty can stand after the dots, or in brackets after the skill, as in `Brawl (Knives)`.
+- A sheet without a single dot above the first in its attributes counts as empty and is refused.
+- In a PDF, the form fields have to be named after the traits, such as `Strength` or `Strength1` to `Strength5`. Something may stand in front, as in `Page1.Strength1`. The last ticked dot counts, so ticking only the fourth is 4 dots.
+- A common fan-made sheet, with fields such as `AniKen-3`, is read in full. Its merits, backgrounds and flaws share one list, so the app's own lists tell them apart, and unknown ones come in as merits. Summaries after a name are left out. Health, Willpower damage, notes and the description are not imported.
+- The official fillable sheet is read in full too. Touchstones and convictions share one box there, so all of it comes in as convictions. Its Humanity boxes only work in Adobe Acrobat; when they are empty, the player is told to set Humanity.
 - The player sees what was found and what was not before importing.
 
 ## Predator types
@@ -132,7 +136,8 @@ The skills step only offers these, unless the character has XP from earlier play
 
 ## Trackers
 
-- Clicking a Health or Willpower box marks superficial damage. A second click makes it aggravated, and a third clears it.
+- Clicking a Health or Willpower box marks superficial damage in it and in every empty box before it. A second click makes that one box aggravated, and a third clears it.
+- Clicking a Hunger box sets Hunger to that number, up to 5. Clicking the current number takes 1 off.
 - After a day's sleep, the player or the Storyteller resets Willpower. This clears all superficial damage and leaves aggravated damage (homebrew).
 - Heal rolls a Rouse check, which can raise Hunger by 1. Either way it clears superficial Health damage: 1, 1, 2, 2, 3, 3, 3, 3, 4, 4 or 5 at Blood Potency 0 to 10. At Hunger 5 a vampire cannot heal this way. Aggravated damage is changed by hand.
 - Stains fill the empty Humanity boxes from the right.

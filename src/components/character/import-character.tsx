@@ -99,7 +99,7 @@ export function ImportCharacter() {
             This is a V5 sheet. {summary(found)}
           </p>
           {found.missing.length > 0 && (
-            <p className="text-ash">Not found, so fill these in or check them yourself: {found.missing.join(", ")}.</p>
+            <p className="text-ash">Not found or not certain, so check these yourself: {found.missing.join(", ")}.</p>
           )}
           <label className="grid gap-1.5">
             <span className="font-bold">Name</span>
