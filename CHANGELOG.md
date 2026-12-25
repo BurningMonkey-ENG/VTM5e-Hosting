@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Roll a Discipline, merit or background from the sheet in place of a skill. Discipline rolls add the bonus from Blood Potency.
 - Tick a skill's specialty next to the Roll button to add 1 die.
 - Delete your account from the account page, which opens from your username in the menu. You confirm it through a link sent to your email, with your username and password. That removes your login, characters and the chronicles you run. Your rolls in other chronicles stay in their log with the character's name, but not yours.
 - A contact form that sends messages to the project's mailbox without showing its address.

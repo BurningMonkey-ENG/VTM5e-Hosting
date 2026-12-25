@@ -6,9 +6,9 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 
 ## 2026-12-25: Picking a roll from the sheet
 
-- **Goal:** stop the sheet from starting every roll with Strength, and let players add a specialty to a roll.
-- **What the agent did:** a roll now starts empty and asks for an attribute. Roll stays off until one is picked. When the picked skill has a specialty, a tick box next to Roll adds its die.
-- **Instructions that mattered:** nothing should be selected by default, and a specialty can be ticked on and off.
+- **Goal:** stop the sheet from starting every roll with Strength, and let players roll with specialties, Disciplines, merits and backgrounds.
+- **What the agent did:** a roll now starts empty and asks for an attribute. Roll stays off until one is picked. When the picked skill has a specialty, a tick box next to Roll adds its die. A Discipline, merit or background can be picked in place of a skill.
+- **Instructions that mattered:** nothing should be selected by default, a specialty can be ticked on and off, and powers and some merits need their own pools.
 - **What went wrong:** the sheet stored specialties but never used them in a roll. That came up when the owner asked what the modifier was for.
 - **Decisions:** a specialty adds 1 die, as in V5. The agent let a second press on an attribute leave it out again, as skills already did.
 - **Pull requests:** [#24](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/24)

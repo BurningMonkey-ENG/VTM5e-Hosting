@@ -34,6 +34,12 @@ The example character has Dexterity 3, Stealth 2 with the specialty Crowds, a me
 | P5 | P2 with a modifier of −2 | 5 | The modifier adds or takes away dice |
 | P6 | P1 with the specialty | 6 | A ticked specialty adds 1 die, however many the skill has |
 | P7 | Dexterity and Brawl, with the specialty ticked | 3 | A skill without a specialty adds nothing for it |
+| P8 | Dexterity and Auspex 2, at Blood Potency 1 | 5 | A Discipline takes the place of the skill |
+| P9 | P8 at Blood Potency 2 | 6 | Blood Potency adds its Discipline bonus |
+| P10 | Haven 3, with and without Dexterity | 6 and 3 | A merit or background can take the place of the skill, or be rolled alone |
+| P11 | Dexterity and the merit, which has 1 dot | 4 | The merit rolled for its dots does not add its effect as well |
+
+A roll needs an attribute, or a merit or background. Flaws cannot be rolled.
 
 A pool never drops below one die (E6).
 
