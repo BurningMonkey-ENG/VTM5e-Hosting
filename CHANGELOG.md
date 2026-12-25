@@ -30,6 +30,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- A sheet that is not approved yet says when rolling from it starts.
 - Merits, backgrounds, flaws and Discipline powers are picked by name from a list, which shows no rules text. Homebrew ones can still be typed.
 - Health and Willpower boxes can be clicked: once for superficial damage, twice for aggravated, three times to clear.
 - A Heal button on the sheet rolls a Rouse check and clears superficial Health damage by Blood Potency.

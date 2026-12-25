@@ -83,6 +83,13 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
           />
         )}
       </div>
+      {character.status !== "approved" && (
+        <p className="text-ash">
+          {character.status === "pending"
+            ? "Rolling starts here once the Storyteller approves this character."
+            : "To roll from this sheet, finish the character and send it for approval. Rolling starts once the Storyteller approves it."}
+        </p>
+      )}
       {/* The key starts the sheet afresh when its status changes, so it never holds stale rights. */}
       <CharacterSheet
         key={character.status}
