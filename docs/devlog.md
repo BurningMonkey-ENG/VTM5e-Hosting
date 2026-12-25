@@ -13,6 +13,24 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Decisions:** the owner chose the file types. The agent chose to read files in the browser and never upload them, a maximum of 500 XP, to open out-of-clan Disciplines and extra specialties for these characters, and to ignore scripts in PDFs instead of refusing them, because fillable sheets often use them for sums. PDF import has only been tried with a test PDF, not with a sheet that a table uses.
 - **Pull requests:** [#26](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/26)
 
+## 2026-12-25: Picking a roll from the sheet
+
+- **Goal:** stop the sheet from starting every roll with Strength, and let players roll with specialties, Disciplines, merits and backgrounds.
+- **What the agent did:** a roll now starts empty and asks for an attribute. Roll stays off until one is picked. When the picked skill has a specialty, a tick box next to Roll adds its die. A Discipline, merit or background can be picked in place of a skill.
+- **Instructions that mattered:** nothing should be selected by default, a specialty can be ticked on and off, and powers and some merits need their own pools.
+- **What went wrong:** the sheet stored specialties but never used them in a roll. That came up when the owner asked what the modifier was for.
+- **Decisions:** a specialty adds 1 die, as in V5. The agent let a second press on an attribute leave it out again, as skills already did.
+- **Pull requests:** [#24](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/24)
+
+## 2026-12-25: Privacy policy sorted by kind of data, and a cookie notice
+
+- **Goal:** make the privacy policy easier to read and more open about risks.
+- **What the agent did:** rebuilt the page around each kind of data. Every part says why the app needs it, who sees it, how long it stays, what the player risks and how to lower that risk. Added a cookie notice that shows until it is closed, and a "Keep me logged in" box at login.
+- **Instructions that mattered:** build it like the policy of another site that the owner liked. Add a cookie banner.
+- **What went wrong:** the agent first thought that all cookies of the app were exempt from consent. Reading the EU guidance showed that a login that outlasts the browser session is not, and Supabase keeps logins for 400 days.
+- **Decisions:** the agent took over the order and the openness of the example, but wrote its own text. It kept the parts on rights, legal grounds and age, which the example does not have, because the GDPR asks for most of them. The notice has no accept or reject button: login cookies for one browser session are exempt from consent, and the box at login asks for the longer ones.
+- **Pull requests:** [#27](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/27)
+
 ## 2026-12-25: Characters stay after their player leaves, and Storyteller notes
 
 - **Goal:** let a table keep playing with a character whose player is gone.

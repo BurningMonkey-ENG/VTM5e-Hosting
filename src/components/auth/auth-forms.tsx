@@ -81,6 +81,15 @@ export function LogInForm({ next }: { next: string }) {
           <>
             <Field label="Username or email" name="login" autoComplete="username" defaultValue={values.login} />
             <Field label="Password" name="password" type="password" autoComplete="current-password" />
+            <label className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                name="stay"
+                defaultChecked={values.stay === "on"}
+                className="size-5 shrink-0 accent-blood"
+              />
+              Keep me logged in on this device (uses cookies)
+            </label>
           </>
         )}
       </ActionForm>

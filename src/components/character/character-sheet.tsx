@@ -7,7 +7,7 @@ import type { Sheet } from "@/character/changes";
 import { checkCreation, highestDots, ratingsLeft, savedXp, type CreationArea } from "@/character/creation";
 import { disciplineChoices } from "@/character/discipline-choices";
 import { AGES, DISCIPLINES, readOrigin } from "@/character/origins";
-import type { PoolChoice } from "@/character/pool";
+import { isRolled, type PoolChoice } from "@/character/pool";
 import {
   ATTRIBUTES,
   bloodValues,
@@ -65,8 +65,10 @@ export function CharacterSheet(props: {
   const [rollNote, setRollNote] = useState<{ kind: TrackerRollKind; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [choice, setChoice] = useState<PoolChoice>({
-    attribute: "strength",
+    attribute: null,
     skill: null,
+    other: null,
+    specialty: false,
     advantages: [],
     modifier: 0,
   });
@@ -110,10 +112,9 @@ export function CharacterSheet(props: {
       if (sheet.draft === sheet.saved || sheet.draft === typed) return { saved: fresh, draft: fresh };
       return typed ? { ...sheet, saved: fresh } : sheet;
     });
-    // Ticked merits are remembered by position, and these may have moved.
-    if (JSON.stringify(traits.advantages) !== JSON.stringify(saved.traits.advantages)) {
-      setChoice((current) => ({ ...current, advantages: [] }));
-    }
+    // Picked Disciplines and merits are remembered by position, and these may have moved.
+    const lists = (sheet: Traits) => JSON.stringify([sheet.disciplines, sheet.advantages]);
+    if (lists(traits) !== lists(saved.traits)) setChoice((current) => ({ ...current, other: null, advantages: [] }));
   }
 
   function saveTrackers(next: Trackers) {
@@ -186,6 +187,9 @@ export function CharacterSheet(props: {
   const picking = !editing;
   // A sheet that is still being made has no rolls. An approved one keeps its last roll in view.
   const canRoll = approved || !editing;
+  /** Picks a Discipline, merit or background to roll in place of a skill, or leaves it out again. */
+  const pickOther = (list: "disciplines" | "advantages", index: number) =>
+    setChoice({ ...choice, skill: null, specialty: false, other: isRolled(choice, list, index) ? null : { list, index } });
   const unspent = savedXp(saved.traits, saved.story);
   const blood = bloodValues(traits.bloodPotency);
 
@@ -301,7 +305,11 @@ export function CharacterSheet(props: {
                       key={key}
                       name={traitName(key)}
                       selected={picking && choice.attribute === key}
-                      onPick={picking ? () => setChoice({ ...choice, attribute: key }) : undefined}
+                      onPick={
+                        picking
+                          ? () => setChoice({ ...choice, attribute: choice.attribute === key ? null : key })
+                          : undefined
+                      }
                     >
                       <Dots
                         label={traitName(key)}
@@ -374,7 +382,7 @@ export function CharacterSheet(props: {
                         note={editDots ? undefined : skill.specialties}
                         selected={picking && choice.skill === key}
                         onPick={
-                          picking ? () => setChoice({ ...choice, skill: choice.skill === key ? null : key }) : undefined
+                          picking ? () => setChoice({ ...choice, skill: choice.skill === key ? null : key, other: null, specialty: false }) : undefined
                         }
                         below={
                           editDots &&
@@ -410,7 +418,7 @@ export function CharacterSheet(props: {
           <div className={`grid gap-10 ${stepping ? "" : "md:grid-cols-2"}`}>
             {shows("disciplines") && (
               <section className="grid content-start gap-4">
-                <SectionTitle>Disciplines</SectionTitle>
+                <SectionTitle hint={picking && traits.disciplines.length > 0 ? "Pick one to roll with" : undefined}>Disciplines</SectionTitle>
                 {limitNote("Disciplines")}
                 {traits.disciplines.length === 0 && !editDots && <p className="text-ash">None yet</p>}
                 {stepping && (
@@ -444,13 +452,15 @@ export function CharacterSheet(props: {
                       <PowerPicker discipline={discipline} all={traits.disciplines} onChange={(powers) => set({ powers })} />
                     </div>
                   ) : (
-                    <div key={index}>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-lg font-bold">{discipline.name || "Unnamed"}</span>
-                        <Dots label={discipline.name || "Discipline"} value={discipline.dots} />
-                      </div>
-                      <p className="whitespace-pre-line text-ash">{discipline.powers}</p>
-                    </div>
+                    <TraitRow
+                      key={index}
+                      name={discipline.name || "Unnamed"}
+                      selected={picking && isRolled(choice, "disciplines", index)}
+                      onPick={picking ? () => pickOther("disciplines", index) : undefined}
+                      below={discipline.powers && <p className="px-2 whitespace-pre-line text-ash">{discipline.powers}</p>}
+                    >
+                      <Dots label={discipline.name || "Discipline"} value={discipline.dots} />
+                    </TraitRow>
                   );
                 })}
                 <datalist id="disciplines">
@@ -491,7 +501,9 @@ export function CharacterSheet(props: {
 
             {shows("merits") && (
               <section className="grid content-start gap-4">
-                <SectionTitle>Merits, backgrounds and flaws</SectionTitle>
+                <SectionTitle hint={picking && traits.advantages.length > 0 ? "Pick a merit or background to roll with" : undefined}>
+                  Merits, backgrounds and flaws
+                </SectionTitle>
                 {limitNote("Merits and backgrounds")}
                 {limitNote("Flaws")}
                 {traits.advantages.length === 0 && !editDots && <p className="text-ash">None yet</p>}
@@ -510,19 +522,21 @@ export function CharacterSheet(props: {
                       onRemove={() => setTraits({ advantages: removeAt(traits.advantages, index) })}
                     />
                   ) : (
-                    <div key={index} className="flex items-center justify-between gap-3">
-                      <span className="min-w-0">
-                        <span className="text-lg font-bold">{advantage.name || "Unnamed"}</span>{" "}
-                        <span className="text-ash">{traitName(advantage.kind)}</span>
-                        {advantage.dice !== 0 && (
-                          <span className="block text-sm break-words text-ash">
-                            {diceText(advantage.dice)} {Math.abs(advantage.dice) === 1 ? "die" : "dice"}
-                            {advantage.when && `, ${advantage.when}`}
-                          </span>
-                        )}
-                      </span>
+                    <TraitRow
+                      key={index}
+                      name={advantage.name || "Unnamed"}
+                      note={[
+                        traitName(advantage.kind),
+                        advantage.dice !== 0 && `${diceText(advantage.dice)} ${Math.abs(advantage.dice) === 1 ? "die" : "dice"}`,
+                        advantage.dice !== 0 && advantage.when,
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
+                      selected={picking && isRolled(choice, "advantages", index)}
+                      onPick={picking && advantage.kind !== "flaw" ? () => pickOther("advantages", index) : undefined}
+                    >
                       <Dots label={advantage.name || "Advantage"} value={advantage.dots} />
-                    </div>
+                    </TraitRow>
                   );
                 })}
                 {editDots && (
