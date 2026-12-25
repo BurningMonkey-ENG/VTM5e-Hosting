@@ -1,5 +1,6 @@
 import { AGES, GENERATIONS, PREDATOR_TYPES, type Age } from "@/character/origins";
 import { CLANS, type Story } from "@/character/sheet";
+import { predatorSpecialties, skillNames } from "@/character/specialties";
 import { inputClass } from "@/components/ui/forms";
 
 /** The choices that decide a character's free dots, Blood Potency and starting XP. */
@@ -34,7 +35,7 @@ export function OriginFields({ story, onChange }: { story: Story; onChange: (cha
         options={Object.keys(PREDATOR_TYPES)}
         hint={
           Object.hasOwn(PREDATOR_TYPES, story.predatorType)
-            ? `${PREDATOR_TYPES[story.predatorType]?.gives}. Add these to the sheet yourself.`
+            ? `${PREDATOR_TYPES[story.predatorType]?.gives}. Specialty in ${skillNames(predatorSpecialties(story), "or")}. Add these to the sheet yourself.`
             : undefined
         }
         onChange={(predatorType) => onChange({ predatorType })}

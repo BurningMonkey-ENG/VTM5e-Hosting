@@ -1,4 +1,4 @@
-import type { Story } from "./sheet";
+import type { Skill, Story } from "./sheet";
 
 /**
  * What clan, generation, age and predator type give a new character (docs/character-rules.md).
@@ -39,8 +39,10 @@ export interface PredatorType {
   flaws: number;
   humanity: number;
   bloodPotency: number;
-  /** What the dots are for, and the specialty. */
+  /** What the dots are for. */
   gives: string;
+  /** A specialty in one of these skills. */
+  specialties: readonly Skill[];
 }
 
 const predator = (
@@ -48,24 +50,25 @@ const predator = (
   advantages: number,
   flaws: number,
   gives: string,
+  specialties: readonly Skill[],
   other: { humanity?: number; bloodPotency?: number } = {},
-): PredatorType => ({ disciplines, advantages, flaws, humanity: 0, bloodPotency: 0, gives, ...other });
+): PredatorType => ({ disciplines, advantages, flaws, humanity: 0, bloodPotency: 0, gives, specialties, ...other });
 
 export const PREDATOR_TYPES: Record<string, PredatorType> = {
-  Alleycat: predator(["Celerity", "Potence"], 3, 0, "Contacts (criminal) 3. Specialty in Intimidation or Brawl", { humanity: -1 }),
-  Bagger: predator(["Blood Sorcery", "Oblivion", "Obfuscate"], 3, 2, "Iron Gullet 3, and the flaw Enemy 2. Specialty in Larceny or Streetwise"),
-  "Blood Leech": predator(["Celerity", "Protean"], 0, 4, "The flaws Diablerist or Shunned 2 and Prey Exclusion 2. Specialty in Brawl or Stealth", { humanity: -1, bloodPotency: 1 }),
-  Cleaver: predator(["Animalism", "Dominate"], 2, 1, "Herd 2, and the flaw Dark Secret 1. Specialty in Persuasion or Subterfuge"),
-  Consensualist: predator(["Auspex", "Fortitude"], 0, 2, "The flaws Dark Secret 1 and Prey Exclusion 1. Specialty in Medicine or Persuasion", { humanity: 1 }),
-  Extortionist: predator(["Dominate", "Potence"], 3, 2, "3 dots between Contacts and Resources, and the flaw Enemy 2. Specialty in Intimidation or Larceny"),
-  Farmer: predator(["Animalism", "Protean"], 0, 2, "The flaw Farmer 2. Specialty in Animal Ken or Survival", { humanity: 1 }),
-  Graverobber: predator(["Fortitude", "Oblivion"], 4, 2, "Iron Gullet 3 and Haven 1, and the flaw Obvious Predator 2. Specialty in Occult or Medicine"),
-  "Grim Reaper": predator(["Auspex", "Oblivion"], 1, 1, "Allies or Influence (medical) 1, and the flaw Prey Exclusion 1. Specialty in Awareness or Larceny", { humanity: 1 }),
-  Osiris: predator(["Blood Sorcery", "Presence"], 3, 2, "3 dots between Fame and Herd, and 2 flaw dots between Enemy and mythic flaws. Specialty in Occult or Performance"),
-  Sandman: predator(["Auspex", "Obfuscate"], 1, 0, "Resources 1. Specialty in Medicine or Stealth"),
-  "Scene Queen": predator(["Dominate", "Potence"], 2, 1, "Fame 1 and Contacts 1, and the flaw Disliked or Prey Exclusion 1. Specialty in Etiquette, Leadership or Streetwise"),
-  Siren: predator(["Fortitude", "Presence"], 2, 1, "Beautiful 2, and the flaw Enemy 1. Specialty in Persuasion or Subterfuge"),
-  Trapdoor: predator(["Obfuscate", "Protean"], 2, 1, "Haven 1 and one more dot of Haven, Herd or Retainers, and the flaw Creepy or Haunted 1. Specialty in Persuasion or Stealth"),
+  Alleycat: predator(["Celerity", "Potence"], 3, 0, "Contacts (criminal) 3", ["intimidation", "brawl"], { humanity: -1 }),
+  Bagger: predator(["Blood Sorcery", "Oblivion", "Obfuscate"], 3, 2, "Iron Gullet 3, and the flaw Enemy 2", ["larceny", "streetwise"]),
+  "Blood Leech": predator(["Celerity", "Protean"], 0, 4, "The flaws Diablerist or Shunned 2 and Prey Exclusion 2", ["brawl", "stealth"], { humanity: -1, bloodPotency: 1 }),
+  Cleaver: predator(["Animalism", "Dominate"], 2, 1, "Herd 2, and the flaw Dark Secret 1", ["persuasion", "subterfuge"]),
+  Consensualist: predator(["Auspex", "Fortitude"], 0, 2, "The flaws Dark Secret 1 and Prey Exclusion 1", ["medicine", "persuasion"], { humanity: 1 }),
+  Extortionist: predator(["Dominate", "Potence"], 3, 2, "3 dots between Contacts and Resources, and the flaw Enemy 2", ["intimidation", "larceny"]),
+  Farmer: predator(["Animalism", "Protean"], 0, 2, "The flaw Farmer 2", ["animalKen", "survival"], { humanity: 1 }),
+  Graverobber: predator(["Fortitude", "Oblivion"], 4, 2, "Iron Gullet 3 and Haven 1, and the flaw Obvious Predator 2", ["occult", "medicine"]),
+  "Grim Reaper": predator(["Auspex", "Oblivion"], 1, 1, "Allies or Influence (medical) 1, and the flaw Prey Exclusion 1", ["awareness", "larceny"], { humanity: 1 }),
+  Osiris: predator(["Blood Sorcery", "Presence"], 3, 2, "3 dots between Fame and Herd, and 2 flaw dots between Enemy and mythic flaws", ["occult", "performance"]),
+  Sandman: predator(["Auspex", "Obfuscate"], 1, 0, "Resources 1", ["medicine", "stealth"]),
+  "Scene Queen": predator(["Dominate", "Potence"], 2, 1, "Fame 1 and Contacts 1, and the flaw Disliked or Prey Exclusion 1", ["etiquette", "leadership", "streetwise"]),
+  Siren: predator(["Fortitude", "Presence"], 2, 1, "Beautiful 2, and the flaw Enemy 1", ["persuasion", "subterfuge"]),
+  Trapdoor: predator(["Obfuscate", "Protean"], 2, 1, "Haven 1 and one more dot of Haven, Herd or Retainers, and the flaw Creepy or Haunted 1", ["persuasion", "stealth"]),
 };
 /** Predator types that a Ventrue cannot have. */
 const NOT_FOR_VENTRUE = ["Bagger", "Farmer"];

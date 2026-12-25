@@ -19,9 +19,11 @@ import {
   traitName,
   type Advantage,
   type AdvantageKind,
+  type Skill,
   type Trackers,
   type Traits,
 } from "@/character/sheet";
+import { specialtyPlaces } from "@/character/specialties";
 import type { Character } from "@/db/characters";
 import type { SavedRoll } from "@/roller/saved-roll";
 import { buttonClass, ErrorNote, inputClass, primaryClass } from "@/components/ui/forms";
@@ -32,6 +34,7 @@ import { OriginFields } from "./origin-fields";
 import { SheetRoller } from "./sheet-roller";
 import { RatingsLeft } from "./ratings-left";
 import { SkillBuildPicker } from "./skill-build-picker";
+import { SpecialtyPicker } from "./specialty-picker";
 import { TrackerPanel } from "./trackers";
 import { useUnsavedWarning } from "./use-unsaved-warning";
 
@@ -51,6 +54,7 @@ export function CharacterSheet(props: {
   const setDraft = (next: Draft) => setSheet((sheet) => ({ ...sheet, draft: next }));
   const [trackers, setTrackers] = useState(character.trackers);
   const [editing, setEditing] = useState(character.status === "draft");
+  const [freeSkill, setFreeSkill] = useState<Skill | null>(null);
   const [step, setStep] = useState<CreationStep>("origin");
   const stepList = useRef<HTMLElement>(null);
   const [saving, setSaving] = useState(false);
@@ -137,6 +141,7 @@ export function CharacterSheet(props: {
   const stepping = editDots && limited;
   const shows = (part: CreationStep) => !stepping || step === part;
   const creation = checkCreation(traits, story);
+  const specialties = specialtyPlaces(traits, story, freeSkill);
   /** While reading, only what has to be fixed shows. */
   const limitNote = (area: CreationArea) => {
     const check = creation.checks.find((entry) => entry.area === area);
@@ -298,6 +303,19 @@ export function CharacterSheet(props: {
                 onClear={() => setTraits({ skills: parseTraits({}).skills })}
               />
             )}
+            {stepping && (
+              <SpecialtyPicker
+                traits={traits}
+                story={story}
+                offered={specialties.offered}
+                free={specialties.free}
+                onPick={(next) => {
+                  const old = specialties.free;
+                  if (old) setTraits({ skills: { ...traits.skills, [old]: { ...traits.skills[old], specialties: "" } } });
+                  setFreeSkill(next);
+                }}
+              />
+            )}
             <div className="grid gap-x-8 gap-y-4 md:grid-cols-3">
               {GROUPS.map((group) => (
                 <div key={group}>
@@ -320,7 +338,8 @@ export function CharacterSheet(props: {
                         }
                         below={
                           editDots &&
-                          skill.dots > 0 && (
+                          skill.dots > 0 &&
+                          (!limited || specialties.shown.includes(key)) && (
                             <input
                               className={inputClass}
                               aria-label={`${traitName(key)} specialties`}
@@ -336,7 +355,7 @@ export function CharacterSheet(props: {
                           label={traitName(key)}
                           value={skill.dots}
                           limit={needsBuild ? 0 : limit(skill.dots, (dots) => withSkill({ dots }))}
-                          onChange={editDots ? (dots) => setSkill({ dots }) : undefined}
+                          onChange={editDots ? (dots) => setSkill(dots === 0 ? { dots, specialties: "" } : { dots }) : undefined}
                         />
                       </TraitRow>
                     );

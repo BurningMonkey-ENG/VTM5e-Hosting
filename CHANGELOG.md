@@ -30,6 +30,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- While creating a character, players write specialties only where the rules give one: Academics, Craft, Performance, Science, the predator type and one free pick.
 - Components are grouped in folders by feature, and imports from other folders start with `@/`. The development guide has a map of the code. The app itself works as before.
 - Deleting an account no longer has to read every saved roll.
 - Clan, generation and predator type lock after approval, because they decide the free dots.

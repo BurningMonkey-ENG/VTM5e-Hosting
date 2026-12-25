@@ -46,7 +46,36 @@ Each type gives one free dot in one of its Disciplines, a specialty and the dots
 | Siren | Fortitude or Presence | 2 | 1 | |
 | Trapdoor | Obfuscate or Protean | 2 | 1 | |
 
+The specialty goes to one of these skills:
+
+| Type | Skills |
+| --- | --- |
+| Alleycat | Intimidation or Brawl |
+| Bagger | Larceny or Streetwise |
+| Blood Leech | Brawl or Stealth |
+| Cleaver | Persuasion or Subterfuge |
+| Consensualist | Medicine or Persuasion |
+| Extortionist | Intimidation or Larceny |
+| Farmer | Animal Ken or Survival |
+| Graverobber | Occult or Medicine |
+| Grim Reaper | Awareness or Larceny |
+| Osiris | Occult or Performance |
+| Sandman | Medicine or Stealth |
+| Scene Queen | Etiquette, Leadership or Streetwise |
+| Siren | Persuasion or Subterfuge |
+| Trapdoor | Persuasion or Stealth |
+
 Only Banu Haqim and Tremere can take Blood Sorcery this way, and only Hecata can take Oblivion as a Bagger. Ventrue cannot be Baggers or Farmers. Thin-bloods can have a predator type.
+
+## Specialties
+
+A skill needs at least 1 dot to have a specialty. A new character gets:
+
+- one in each of Academics, Craft, Performance and Science that has dots
+- one from the predator type
+- one in any skill
+
+The skills step only offers these. The Storyteller can write one in any skill.
 
 ## Spending starting XP
 
