@@ -23,7 +23,7 @@ export function AwardForm({ characters }: { characters: readonly { id: string; n
               {characters.map(({ id, name }) => (
                 <label key={id} className="flex min-h-11 items-center gap-3">
                   <input type="checkbox" name="character" value={id} defaultChecked className="size-5 shrink-0 accent-blood" />
-                  <span className="min-w-0 break-words">{name}</span>
+                  <span className="min-w-0 break-words"><bdi>{name}</bdi></span>
                 </label>
               ))}
             </fieldset>

@@ -1,3 +1,4 @@
+import { cleanText } from "@/text/plain-text";
 import { ALL_ATTRIBUTES, type AdvantageKind } from "../sheet";
 import { addRating, addText, findLabel, labelKey, maxDots, noFindings, plain, type Findings } from "./match-sheet";
 
@@ -35,7 +36,7 @@ export function readTabs(tabs: readonly (readonly (readonly string[])[])[]): Fin
  */
 export function readGrid(rows: readonly (readonly string[])[], findings: Findings = noFindings()): Findings {
   for (const row of rows) {
-    const cells = row.flatMap((cell) => splitCell(cell.replace(EMOJI_FORM, "").trim()));
+    const cells = row.flatMap((cell) => splitCell(cleanText(cell).replace(EMOJI_FORM, "").trim()));
     const kind = Object.hasOwn(KINDS, plain(cells[0] ?? "")) ? KINDS[plain(cells[0]!)] : undefined;
     if (kind) {
       const rating = readRating(cells, 2, 5);

@@ -16,12 +16,13 @@ import {
   resetInvite,
 } from "@/db/chronicles";
 import { UserError } from "@/db/server";
+import { cleanName } from "@/text/plain-text";
 import type { FormState } from "./auth";
 import { attempt, field } from "./result";
 
 export async function createChronicleAction(_: FormState, form: FormData): Promise<FormState> {
   await requireUser("/chronicles");
-  const name = field(form, "name").trim();
+  const name = cleanName(field(form, "name"));
   const result = await attempt(async () => {
     if (name.length < 1 || name.length > 80) throw new UserError("Give the chronicle a name of up to 80 characters.");
     return createChronicle(name, field(form, "ruleset") === "default" ? "default" : "homebrew");
@@ -45,7 +46,7 @@ export async function joinAction(_: FormState, form: FormData): Promise<FormStat
 export async function addTableAction(_: FormState, form: FormData): Promise<FormState> {
   const chronicle = field(form, "chronicle");
   await requireUser("/chronicles");
-  const name = field(form, "name").trim();
+  const name = cleanName(field(form, "name"));
   const result = await attempt(async () => addTable(chronicle, checkTableName(name)));
   if (!result.ok) return { error: result.error, values: { name } };
   redirect(tablePath(chronicle, result.value));
@@ -53,7 +54,7 @@ export async function addTableAction(_: FormState, form: FormData): Promise<Form
 
 export async function renameTableAction(_: FormState, form: FormData): Promise<FormState> {
   await requireUser("/chronicles");
-  const name = field(form, "name").trim();
+  const name = cleanName(field(form, "name"));
   const result = await attempt(async () => renameTable(field(form, "table"), checkTableName(name)));
   if (!result.ok) return { error: result.error, values: { name } };
   revalidatePath(`/chronicles/${field(form, "chronicle")}`);

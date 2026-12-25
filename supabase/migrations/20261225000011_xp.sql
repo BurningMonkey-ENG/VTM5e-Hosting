@@ -410,6 +410,7 @@ begin
   if p_amount is null or p_amount not between 1 and 500 or char_length(v_reason) not between 1 and 200 then
     raise exception 'xp_bad_award';
   end if;
+  if not private.is_plain(v_reason) then raise exception 'text_not_plain'; end if;
   if coalesce(cardinality(p_characters), 0) = 0 or exists (
     select 1 from unnest(p_characters) as wanted
     where not exists (
@@ -442,6 +443,8 @@ begin
     raise exception 'not_allowed';
   end if;
   select * into v_buy from private.xp_buy(v_character.traits, v_character.story, p_item);
+  -- Also for a spend that waits, which does not reach the sheet yet.
+  if not private.is_plain(concat_ws(' ', v_buy.item ->> 'key', v_buy.item ->> 'text')) then raise exception 'text_not_plain'; end if;
   if v_buy.cost is distinct from p_cost then raise exception 'xp_outdated'; end if;
   if v_buy.cost > private.xp_left(p_character) then raise exception 'xp_not_enough'; end if;
   if v_buy.item ->> 'kind' not in ('specialty', 'ritual') and exists (
@@ -535,7 +538,7 @@ grant execute on function public.xp_balance(uuid), public.award_xp(uuid[], integ
 
 -- Downloading account data -------------------------------------------------------------
 
--- As in the migration before this one, with the XP of each character and the setting for spends.
+-- As in 20261225000008_export_my_data.sql, with the XP of each character and the setting for spends.
 -- The player sees the reasons of awards on the sheet too, so nothing in the log is private to the Storyteller.
 create or replace function public.export_my_data() returns jsonb
 language sql stable security definer set search_path = '' as $$

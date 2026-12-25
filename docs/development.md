@@ -52,6 +52,14 @@ The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx
 
 What stays after a deletion is the sheet and the rolls of a character in someone else's chronicle, without the player. Notes, once they exist, are not character data and have to go with the account.
 
+## Typed text
+
+People may type in any language. [`plain-text.ts`](../src/text/plain-text.ts) turns letters that imitate a font into plain ones, and takes out piled-up accents and hidden characters. A new field for text needs three things:
+
+1. The server action passes it through `cleanText`, or `cleanName` for a name. The sheet's parsers already do this for everything on a sheet. Never do it to a password.
+2. A migration checks it with `private.is_plain`, for people who write to the database without the app. A change to the characters goes in both places, and a test in `src/db/schema.test.ts` compares them.
+3. The input has `dir="auto"`. Where the text shows, use `dir="auto"` on its own block, `<bdi>` inside a sentence, or `isolate` in a plain string. Then Arabic and Hebrew read the right way and leave the words around them alone.
+
 ## Devlog entries
 
 Every pull request adds an entry at the top of the [devlog](devlog.md), in the same pull request as the work. Keep it short, and write only what happened.
@@ -82,6 +90,7 @@ The repository is public. Leave out names, email addresses, locations, links to 
 | [`src/dice`](../src/dice) | The dice engine: rules only, no UI or database code |
 | [`src/contact`](../src/contact) | Checks and sends the messages of the contact form |
 | [`src/roller`](../src/roller) | Checks on roll requests, dice symbols and the roll log |
+| [`src/text`](../src/text) | What typed text may contain |
 | [`src/db`](../src/db) | The code that talks to Supabase, apart from the login refresh in `src/proxy.ts` |
 | [`supabase`](../supabase) | Database migrations (tables, and the rules for who may read or change what), email templates and local settings |
 | [`scripts`](../scripts) | Applies new migrations during a production build |

@@ -163,6 +163,7 @@ function AddSpecialty({ traits, left, onPick }: AddProps & { traits: Traits }) {
         </select>
         <input
           aria-label="Specialty"
+          dir="auto"
           placeholder="Specialty"
           className={inputClass}
           maxLength={60}
@@ -219,6 +220,7 @@ function AddRitual({ traits, left, onPick }: AddProps & { traits: Traits }) {
       )}
       <input
         aria-label={`Name of the ${word}`}
+        dir="auto"
         placeholder="Name"
         className={inputClass}
         maxLength={MAX_XP_TEXT}
@@ -285,6 +287,7 @@ function AddAdvantage({ traits, story, left, onPick }: AddProps & { traits: Trai
       {picked === OWN && (
         <input
           aria-label="Name"
+          dir="auto"
           placeholder="Name"
           className={inputClass}
           maxLength={MAX_XP_TEXT}

@@ -1,3 +1,4 @@
+import { cleanName, cleanText, isolate } from "@/text/plain-text";
 import { CLAN_DISCIPLINES, DISCIPLINES, readOrigin } from "./origins";
 import {
   ALL_ATTRIBUTES,
@@ -125,16 +126,17 @@ export const sameTrait = (a: XpItem, b: XpItem): boolean => a.kind === b.kind &&
 
 /** "Strength 2 → 3", for the log and before confirming. */
 export function xpItemName({ kind, key, from, to, text }: XpItem): string {
-  const name = isTrait(key) ? traitName(key) : key;
+  const name = isTrait(key) ? traitName(key) : isolate(key);
+  const typed = isolate(text);
   switch (kind) {
     case "specialty":
-      return `${name} specialty: ${text}`;
+      return `${name} specialty: ${typed}`;
     case "ritual":
-      return `${name} ${ritualName(key)}: ${text}, level ${to}`;
+      return `${name} ${ritualName(key)}: ${typed}, level ${to}`;
     case "bloodPotency":
       return `Blood Potency ${from} → ${to}`;
     default:
-      return `${name} ${from} → ${to}${text ? `: ${text}` : ""}`;
+      return `${name} ${from} → ${to}${text ? `: ${typed}` : ""}`;
   }
 }
 
@@ -150,7 +152,7 @@ export function parseXpItem(value: unknown): XpItem | null {
   const input = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
   const kind = KINDS.find((entry) => entry === input.kind);
   if (!kind) return null;
-  const text = (part: unknown) => (typeof part === "string" ? part.replaceAll("\0", "").trim().slice(0, MAX_XP_TEXT) : "");
+  const text = (part: unknown) => (typeof part === "string" ? cleanName(cleanText(part.trim(), MAX_XP_TEXT)) : "");
   const whole = (part: unknown) => (typeof part === "number" && Number.isInteger(part) ? part : 0);
   return { kind, key: text(input.key), from: whole(input.from), to: whole(input.to), text: text(input.text) };
 }

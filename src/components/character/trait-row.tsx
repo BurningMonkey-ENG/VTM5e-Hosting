@@ -22,8 +22,8 @@ export function TraitRow(props: {
   const { name, note, selected, disabled, onPick, below, children } = props;
   const label = (
     <span className="min-w-0 text-left">
-      <span className="block text-lg">{name}</span>
-      {note && <span className="block text-sm break-words opacity-75">{note}</span>}
+      <span className="block text-lg"><bdi>{name}</bdi></span>
+      {note && <span className="block text-sm break-words opacity-75"><bdi>{note}</bdi></span>}
     </span>
   );
   const row = "flex min-h-11 w-full items-center justify-between gap-2";

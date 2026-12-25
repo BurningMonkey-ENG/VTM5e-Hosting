@@ -91,7 +91,7 @@ function Extra({ item, traits, onItem }: { item: XpItem; traits: Traits; onItem:
     return (
       <label className="grid gap-1.5">
         <span>Free specialty in {traitName(item.key)}</span>
-        <input className={inputClass} maxLength={60} value={item.text} onChange={(event) => setText(event.target.value.replaceAll(",", ""))} />
+        <input dir="auto" className={inputClass} maxLength={60} value={item.text} onChange={(event) => setText(event.target.value.replaceAll(",", ""))} />
       </label>
     );
   }
@@ -101,7 +101,7 @@ function Extra({ item, traits, onItem }: { item: XpItem; traits: Traits; onItem:
     return (
       <label className="grid gap-1.5">
         <span>Power that comes with it</span>
-        <input className={inputClass} maxLength={MAX_XP_TEXT} value={item.text} onChange={(event) => setText(event.target.value)} />
+        <input dir="auto" className={inputClass} maxLength={MAX_XP_TEXT} value={item.text} onChange={(event) => setText(event.target.value)} />
       </label>
     );
   }
@@ -153,7 +153,7 @@ function LogEntry(props: {
     <li className="grid gap-2 border-b-2 border-line py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={`text-lg break-words ${off ? "text-ash line-through" : ""}`}>{name}</p>
+          <p dir="auto" className={`text-lg break-words ${off ? "text-ash line-through" : ""}`}>{name}</p>
           <p className="text-sm text-ash">
             {STATUS[status] && <strong className="text-bone">{STATUS[status]}. </strong>}
             <LocalTime iso={createdAt} />

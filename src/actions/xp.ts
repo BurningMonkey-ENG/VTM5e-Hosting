@@ -9,6 +9,7 @@ import { getCharacter } from "@/db/characters";
 import { setApproveSpends } from "@/db/chronicles";
 import { UserError } from "@/db/server";
 import { awardXp, settleXp, spendXp, undoXp } from "@/db/xp";
+import { cleanName } from "@/text/plain-text";
 import type { FormState } from "./auth";
 import { attempt, field, type Result } from "./result";
 
@@ -33,7 +34,7 @@ export async function undoXpAction(id: string, entry: number): Promise<Result<Sh
 /** Gives the same XP to every ticked character. */
 export async function awardXpAction(_: FormState, form: FormData): Promise<FormState> {
   await requireUser("/chronicles");
-  const values = { amount: field(form, "amount"), reason: field(form, "reason").trim() };
+  const values = { amount: field(form, "amount"), reason: cleanName(field(form, "reason")) };
   const ids = form.getAll("character").filter((id) => typeof id === "string");
   const result = await attempt(async () => {
     const amount = Number(values.amount);

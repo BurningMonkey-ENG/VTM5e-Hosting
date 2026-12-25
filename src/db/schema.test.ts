@@ -5,7 +5,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { checkCreation } from "@/character/creation";
 import { AGES, CLAN_DISCIPLINES, DISCIPLINES, GENERATIONS, PREDATOR_TYPES } from "@/character/origins";
 import { ALL_ATTRIBUTES, ALL_SKILLS, parseStory, parseTraits, SKILL_BUILDS } from "@/character/sheet";
-import { newDisciplines, nextDot, xpItemName, xpPrice, type XpItem } from "@/character/xp";
+import { newDisciplines, nextDot, parseXpItem, xpItemName, xpPrice, type XpItem } from "@/character/xp";
+import { cleanText } from "@/text/plain-text";
 
 /** Runs the real migrations in an in-memory Postgres, with stand-ins for what Supabase provides. */
 const SUPABASE = `
@@ -399,6 +400,74 @@ function sheet(dots: {
 }
 const repeat = (count: number, dots: number) => Array<number>(count).fill(dots);
 const MAXED = sheet({ attributes: repeat(9, 5), skills: repeat(27, 5), disciplines: [["Auspex", 5]], bloodPotency: 10 });
+
+describe("typed text", () => {
+  const FANCY = "𝕸𝖆𝖗𝖆";
+  const save = (user: string, id: string, column: "name" | "traits" | "story", value: unknown) =>
+    as(user, `update characters set ${column} = $2 where id = $1`, [id, value]);
+
+  it("is refused for the same characters that the app changes", async () => {
+    const ranges = [[1, 0xd7ff], [0xe000, 0x1ffff], [0xe0000, 0xe0200], [0xf0000, 0xf0010]] as const;
+    const changed = ranges.flatMap(([first, last]) =>
+      Array.from({ length: last - first + 1 }, (_, index) => first + index).filter((code) => {
+        const text = `夜${String.fromCodePoint(code)}`;
+        return cleanText(text) !== text;
+      }),
+    );
+    const { rows } = await db.query<{ code: number }>(
+      `select code from unnest($1::int[], $2::int[]) as ranges (first, last), generate_series(first, last) as code
+       where not private.is_plain('夜' || chr(code)) order by code`,
+      [ranges.map(([first]) => first), ranges.map(([, last]) => last)],
+    );
+    expect(rows.map((row) => row.code)).toEqual(changed);
+  });
+
+  it.each([
+    "می\u200cخواهم", "בְּרֵאשִׁ֖ית\u200f", "र्\u200dय", "ကြွေးမြို့", "ᾧ".normalize("NFD"), "👨‍👩‍👧 ❤️‍🔥 1️⃣",
+    "🏴\u{e0067}\u{e0062}\u{e0073}\u{e0063}\u{e0074}\u{e007f}", "one\n\ttwo", "",
+  ])("can be %j", async (text) => {
+    expect(cleanText(text)).toBe(text);
+    expect((await db.query("select private.is_plain($1) as plain", [text])).rows).toEqual([{ plain: true }]);
+  });
+
+  it.each(["a\u200db", "\u200dب", "ب\u200c\u200c", "ب\u200f\u200e", "ب\u200f\u0301", "a\u0300\u0301\u0302\u0303", "x\u{e0067}", "🏴\u{e0067}"])(
+    "cannot be %j, and is fine once cleaned",
+    async (text) => {
+      const { rows } = await db.query("select private.is_plain($1) as typed, private.is_plain($2) as cleaned", [text, cleanText(text)]);
+      expect(rows).toEqual([{ typed: false, cleaned: true }]);
+    },
+  );
+
+  it("is checked in names, sheets and notes", async () => {
+    await expect(createCharacter(ANA, FANCY)).rejects.toThrow("text_not_plain");
+    const id = await createCharacter(ANA, "مارا");
+    await expect(save(ANA, id, "name", FANCY)).rejects.toThrow("text_not_plain");
+    await expect(save(ANA, id, "story", { convictions: [{ touchstone: FANCY }] })).rejects.toThrow("text_not_plain");
+    await expect(save(ANA, id, "traits", { ...TRAITS, advantages: [{ name: "a\u0001" }] })).rejects.toThrow("text_not_plain");
+    await save(ANA, id, "story", { sire: "לילה", concept: 'a "quoted" \\ word' });
+
+    await expect(as(ST, "insert into chronicles (name) values ($1)", [FANCY])).rejects.toThrow("text_not_plain");
+    await expect(as(ST, "update chronicles set name = $1", [FANCY])).rejects.toThrow("text_not_plain");
+    await expect(as(ST, "insert into chronicle_tables (chronicle_id, name) values ($1, $2)", [chronicle, FANCY])).rejects.toThrow("text_not_plain");
+    await expect(as(ST, "update chronicle_tables set name = $1", [FANCY])).rejects.toThrow("text_not_plain");
+
+    const played = await approvedCharacter();
+    await expect(as(ST, "select save_storyteller_note($1, $2)", [played, FANCY])).rejects.toThrow("text_not_plain");
+    await as(ST, "select save_storyteller_note($1, $2)", [played, "ملاحظة"]);
+  });
+
+  it("from before this rule does not get in the way of play", async () => {
+    const id = await approvedCharacter();
+    const old = { ...TRAITS, advantages: [{ name: FANCY }] };
+    await db.exec("alter table characters disable trigger plain_text");
+    await db.query("update characters set name = $2, traits = $3 where id = $1", [id, FANCY, old]);
+    await db.exec("alter table characters enable trigger plain_text");
+    await as(ANA, "update characters set trackers = $2 where id = $1", [id, { ...TRACKERS, hunger: 2 }]);
+    await save(ST, id, "traits", { ...old, bloodPotency: 2 });
+    await as(ANA, "select release_character($1)", [id]); // Leaves a copy with the Storyteller.
+    expect(await as(ST, "select name from characters")).toEqual([{ name: FANCY }]);
+  });
+});
 
 describe("a character that its player takes out of a chronicle", () => {
   const PLAYED = { ...TRACKERS, hunger: 4 };
@@ -1046,6 +1115,17 @@ describe("XP", () => {
   const traits = async (id: string) =>
     parseTraits((await as<{ traits: unknown }>(ST, "select traits from characters where id = $1", [id]))[0]!.traits);
   const undo = (user: string, entry: number) => as(user, "select undo_xp($1)", [entry]);
+
+  it("takes any language, but no letters that imitate a font", async () => {
+    const id = await character();
+    await expect(award(ST, id, 5, "𝕸𝖆𝖗𝖆")).rejects.toThrow("text_not_plain");
+    await award(ST, id, 5, "ערב ראשון");
+    await as(ST, "update chronicles set approve_spends = true where id = $1", [chronicle]);
+    await expect(spend(ANA, id, item("merit", "𝕸𝖆𝖗𝖆", 0, 1), 3)).rejects.toThrow("text_not_plain");
+    await spend(ANA, id, item("merit", "صديق", 0, 1), 3);
+    expect(await log(id)).toMatchObject([{ kind: "award" }, { kind: "spend", status: "pending" }]);
+    expect(parseXpItem(item("merit", " 𝕸𝖆𝖗𝖆\u200b ", 0, 1))).toEqual(item("merit", "Mara", 0, 1));
+  });
 
   it("is in the player's own data download, without what happens to a copy that the Storyteller kept", async () => {
     const id = await character();
