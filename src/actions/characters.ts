@@ -21,7 +21,7 @@ import { attempt, field, type Result } from "./result";
 const NAME_LENGTH = 60;
 
 export async function createCharacterAction(_: FormState, form: FormData): Promise<FormState> {
-  await requireUser("/dashboard");
+  await requireUser("/characters");
   const name = field(form, "name").trim();
   const result = await attempt(async () => createCharacter(checkName(name)));
   if (!result.ok) return { error: result.error, values: { name } };
@@ -33,7 +33,7 @@ export async function createCharacterAction(_: FormState, form: FormData): Promi
  * Returns the sheet as it is now, with what others changed in the meantime.
  */
 export async function saveSheetAction(id: string, base: unknown, edited: unknown): Promise<Result<Sheet>> {
-  await requireUser("/dashboard");
+  await requireUser("/characters");
   const result = await attempt(() => saveSheet(String(id), base, edited));
   revalidatePath(`/characters/${id}`);
   return result;
@@ -68,25 +68,25 @@ export async function approveAction(_: FormState, form: FormData): Promise<FormS
 
 export async function releaseAction(_: FormState, form: FormData): Promise<FormState> {
   const id = field(form, "character");
-  await requireUser("/dashboard");
+  await requireUser("/characters");
   const result = await attempt(() => releaseCharacter(id));
   if (!result.ok) return { error: result.error };
   // The Storyteller loses sight of a character they send back.
-  if (!(await getCharacter(id))) redirect("/dashboard");
+  if (!(await getCharacter(id))) redirect("/chronicles");
   revalidatePath(`/characters/${id}`);
   return { done: true };
 }
 
 export async function deleteAction(_: FormState, form: FormData): Promise<FormState> {
-  await requireUser("/dashboard");
+  await requireUser("/characters");
   const result = await attempt(() => deleteDraft(field(form, "character")));
   if (!result.ok) return { error: result.error };
-  redirect("/dashboard");
+  redirect("/characters");
 }
 
 async function change(form: FormData, work: (id: string) => Promise<void>): Promise<FormState> {
   const id = field(form, "character");
-  await requireUser("/dashboard");
+  await requireUser("/characters");
   const result = await attempt(() => work(id));
   if (!result.ok) return { error: result.error };
   revalidatePath(`/characters/${id}`);

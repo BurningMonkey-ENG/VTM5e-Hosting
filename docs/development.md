@@ -59,7 +59,7 @@ Components go in the folder of the feature they belong to:
 | `character` | The character sheet, its creation steps and its dice panel |
 | `chronicle` | Invite link, roll log and the Storyteller's difficulty form |
 | `dice` | Dice, roll results and the free roller |
-| `ui` | Small parts that several features share: buttons, form fields, badges |
+| `ui` | Parts that several features share: the site menu, buttons, form fields, badges |
 
 A test sits next to the file it tests. Imports from another folder start with `@/`, which stands for `src/`. Imports from the same folder start with `./`.
 

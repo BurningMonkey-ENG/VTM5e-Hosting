@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A menu with Characters, Chronicles and Free roller: a bar at the top on wide screens, and a side menu behind a button on phones. The free roller shows it too when you are logged in.
 - Players create a character in steps: origin, attributes, skills, Disciplines, merits and story. Each step saves the sheet, and the last one shows all of it.
 - Players pick a skill build: Jack of all trades, Balanced or Specialist. While a player edits a new character, the dots stop at what the build, the free dots and the starting XP allow. The Storyteller has no limit.
 - Creation limits: players can only send a character for approval within the V5 starting dots, or with 1 dot in each of three Disciplines. A small window next to each part of the sheet counts what is left there. The rules are in `docs/character-rules.md`.
@@ -29,6 +30,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.
 - Components are grouped in folders by feature, and imports from other folders start with `@/`. The development guide has a map of the code. The app itself works as before.
 - Deleting an account no longer has to read every saved roll.
 - Clan, generation and predator type lock after approval, because they decide the free dots.

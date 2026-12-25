@@ -14,6 +14,14 @@
   --font-display: var(--font-grenze), serif;
   --animate-land: land 320ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
 
+  --animate-slide-in: slide-in 180ms ease-out;
+
+  @keyframes slide-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
   @keyframes land {
     from {
       opacity: 0;
@@ -31,6 +39,11 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-bone);
   outline-offset: 3px;
+}
+
+/* The page behind an open menu stays still. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 /*

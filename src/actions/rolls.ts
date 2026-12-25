@@ -10,7 +10,7 @@ import { attempt, type Result } from "./result";
 
 /** Browsers can send anything to these, so nothing about the arguments is trusted. */
 export async function rollAction(characterId: string, choice: unknown, difficulty: number): Promise<Result<SavedRoll>> {
-  const user = await requireUser("/dashboard");
+  const user = await requireUser("/characters");
   return attempt(async () => {
     return rollForCharacter(
       {
@@ -25,7 +25,7 @@ export async function rollAction(characterId: string, choice: unknown, difficult
 }
 
 export async function rollStepAction(rollId: string, version: number, step: RollStep): Promise<Result<StepResult>> {
-  const user = await requireUser("/dashboard");
+  const user = await requireUser("/characters");
   return attempt(async () => {
     if (!Number.isInteger(version)) throw new DiceRuleError("Unknown roll version");
     return addToRoll({ userId: user.id, rollId: String(rollId), version, step: parseStep(step) }, secureD10);
@@ -34,7 +34,7 @@ export async function rollStepAction(rollId: string, version: number, step: Roll
 
 /** For the Storyteller. Difficulty 0 means none. */
 export async function setDifficultyAction(rollId: string, difficulty: number, hidden: boolean): Promise<Result<SavedRoll>> {
-  await requireUser("/dashboard");
+  await requireUser("/characters");
   return attempt(async () => setDifficulty(String(rollId), parseDifficulty(difficulty), hidden === true));
 }
 

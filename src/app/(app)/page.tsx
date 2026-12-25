@@ -5,7 +5,7 @@ import { Welcome } from "@/components/auth/welcome";
 import { currentUser } from "@/db/auth";
 
 export default async function Page() {
-  if (await currentUser()) redirect("/dashboard");
+  if (await currentUser()) redirect("/characters");
   return (
     <Welcome current="/login" next="">
       <LogInForm next="" />
