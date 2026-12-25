@@ -11,7 +11,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Instructions that mattered:** notify registered users of updates to policies.
 - **What went wrong:** nothing.
 - **Decisions:** the agent chose a notice in the app over email, because the app has no service for sending email to everyone. People who had an account before the policy existed get a first notice about it.
-- **Pull requests:** the one that adds this entry.
+- **Pull requests:** [#31](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/31)
 
 ## 2026-12-25: Several tables in one chronicle
 
