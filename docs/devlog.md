@@ -11,7 +11,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Instructions that mattered:** the spreadsheet has to import back cleanly. Do not hand out what others keep private without asking the owner first.
 - **What went wrong:** nothing recorded.
 - **Decisions:** the agent left out Storyteller notes, hidden difficulties and the sheets in copies that a Storyteller kept, and asked the owner about the notes. It also chose that only a character's player can download it, not the Storyteller.
-- **Pull requests:** [#PRNUM](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/PRNUM)
+- **Pull requests:** [#32](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/32)
 
 ## 2026-12-25: Importing the PDF sheet that tables really use
 
