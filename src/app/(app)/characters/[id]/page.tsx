@@ -85,7 +85,7 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
       </div>
       {character.status !== "approved" && (
         <p className="text-ash">
-          You can already roll from this sheet for practice. Once a Storyteller approves the character, its rolls show in the
+          Once the sheet is saved, you can roll from it for practice. Once a Storyteller approves the character, its rolls show in the
           chronicle’s log.
         </p>
       )}

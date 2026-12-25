@@ -56,7 +56,7 @@ export function CharacterSheet(props: {
   const [{ saved, draft }, setSheet] = useState<{ saved: Draft; draft: Draft }>({ saved: character, draft: character });
   const setDraft = (next: Draft) => setSheet((sheet) => ({ ...sheet, draft: next }));
   const [trackers, setTrackers] = useState(character.trackers);
-  const [editing, setEditing] = useState(character.status === "draft");
+  const [editing, setEditing] = useState(character.status === "draft" && character.version === 1); // Never saved.
   const [freeSkill, setFreeSkill] = useState<Skill | null>(null);
   const [step, setStep] = useState<CreationStep>("origin");
   const stepList = useRef<HTMLElement>(null);
@@ -184,11 +184,13 @@ export function CharacterSheet(props: {
     limited && checkCreation({ ...traits, ...change(1) }, story).over ? 0 : 1;
   const approved = character.status === "approved";
   const picking = !editing;
+  // A sheet that is still being made has no rolls. An approved one keeps its last roll in view.
+  const canRoll = approved || !editing;
   const unspent = savedXp(saved.traits, saved.story);
   const blood = bloodValues(traits.bloodPotency);
 
   return (
-    <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_42rem]">
+    <div className={`grid gap-10 ${canRoll ? "xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_42rem]" : ""}`}>
       <div className="grid min-w-0 content-start gap-10">
         <header className="grid gap-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -607,25 +609,26 @@ export function CharacterSheet(props: {
         )}
       </div>
 
-      <SheetRoller
-        characterId={character.id}
-        chronicleId={character.chronicleId}
-        traits={approved ? saved.traits : traits}
-        trackers={trackers}
-        choice={choice}
-        onChoice={setChoice}
-        initialRoll={initialRoll}
-        userId={userId}
-        disabled={approved && editing}
-        practice={!approved}
-        lists={!approved && editing}
-        // Hunger must be saved before the server reads it for the roll.
-        settled={async () => !approved || waiting.current === 0 || queue.current}
-        onStep={(result) => {
-          savedTrackers.current = result.trackers;
-          setTrackers(result.trackers);
-        }}
-      />
+      {canRoll && (
+        <SheetRoller
+          characterId={character.id}
+          chronicleId={character.chronicleId}
+          traits={saved.traits}
+          trackers={trackers}
+          choice={choice}
+          onChoice={setChoice}
+          initialRoll={initialRoll}
+          userId={userId}
+          disabled={editing}
+          practice={!approved}
+          // Hunger must be saved before the server reads it for the roll.
+          settled={async () => !approved || waiting.current === 0 || queue.current}
+          onStep={(result) => {
+            savedTrackers.current = result.trackers;
+            setTrackers(result.trackers);
+          }}
+        />
+      )}
     </div>
   );
 }

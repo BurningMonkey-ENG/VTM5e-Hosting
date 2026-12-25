@@ -5,19 +5,19 @@ import { useEffect, useRef, useState } from "react";
 import { rollAction, rollStepAction } from "@/actions/rolls";
 import type { Result } from "@/actions/result";
 import { buildPool, MAX_MODIFIER, type PoolChoice } from "@/character/pool";
-import { ALL_ATTRIBUTES, ALL_SKILLS, diceText, traitName, undamaged, willpowerMax, type Trackers, type Traits } from "@/character/sheet";
+import { diceText, traitName, undamaged, willpowerMax, type Trackers, type Traits } from "@/character/sheet";
 import type { RollStep, StepResult } from "@/db/rolls";
 import { watchRolls } from "@/db/live-rolls";
 import { newestRoll, scoreSaved, type SavedRoll } from "@/roller/saved-roll";
 import { PoolBreakdown } from "@/components/dice/pool-breakdown";
 import { Actions, Counts, Dice, Outcome, toggleDie } from "@/components/dice/roll-view";
 import { Stepper } from "@/components/ui/stepper";
-import { ErrorNote, inputClass, primaryClass } from "@/components/ui/forms";
+import { ErrorNote, primaryClass } from "@/components/ui/forms";
 import { practiceRoll, practiceStep } from "./practice-roll";
 
 /**
  * Rolls the pool picked on the sheet. For an approved character the server reads the dots and Hunger
- * from the saved sheet. A practice roll uses the sheet as it is on screen, and nothing is saved.
+ * from the saved sheet. A practice roll is for a sheet that is not approved, and nothing is saved.
  */
 export function SheetRoller(props: {
   characterId: string;
@@ -30,12 +30,10 @@ export function SheetRoller(props: {
   userId: string;
   disabled: boolean;
   practice: boolean;
-  /** Shows lists to pick the pool from, for when the sheet's own rows edit dots. */
-  lists: boolean;
   settled: () => Promise<boolean>;
   onStep: (result: StepResult) => void;
 }) {
-  const { characterId, chronicleId, traits, trackers, choice, onChoice, userId, disabled, practice, lists, settled, onStep } = props;
+  const { characterId, chronicleId, traits, trackers, choice, onChoice, userId, disabled, practice, settled, onStep } = props;
   const [saved, setSaved] = useState(props.initialRoll);
   const [difficulty, setDifficulty] = useState(0);
   const [chosen, setChosen] = useState<readonly number[] | null>(null);
@@ -143,23 +141,6 @@ export function SheetRoller(props: {
               </>
             )}
             {practice && <p className="text-ash">Practice rolls are not saved, and nobody else sees them.</p>}
-            {lists && (
-              <div className="grid grid-cols-2 gap-3">
-                <TraitList
-                  label="Attribute"
-                  options={ALL_ATTRIBUTES.map((key) => ({ key, dots: traits.attributes[key] }))}
-                  value={choice.attribute}
-                  onChange={(attribute) => attribute && onChoice({ ...choice, attribute })}
-                />
-                <TraitList
-                  label="Skill"
-                  options={ALL_SKILLS.map((key) => ({ key, dots: traits.skills[key].dots }))}
-                  value={choice.skill}
-                  none="No skill"
-                  onChange={(skill) => onChoice({ ...choice, skill })}
-                />
-              </div>
-            )}
             <div className="grid grid-cols-2 gap-3 border-t-2 border-line pt-4 xl:grid-cols-1 xl:gap-0 xl:pt-0 2xl:grid-cols-2 2xl:gap-x-8">
               <Stepper
                 label="Modifier"
@@ -203,9 +184,7 @@ export function SheetRoller(props: {
         </div>
       </aside>
       {/* Stays in reach, so a pool can be picked and rolled from anywhere on the sheet. */}
-      <div
-        className={`${lists ? "" : "sticky bottom-0 z-10"} -mx-4 flex items-center justify-between gap-3 border-t-2 border-line bg-night px-4 py-3 md:-mx-8 md:px-8 xl:mx-0 xl:border-2 xl:border-t-0 xl:px-4`}
-      >
+      <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t-2 border-line bg-night px-4 py-3 md:-mx-8 md:px-8 xl:mx-0 xl:border-2 xl:border-t-0 xl:px-4">
         <p className="min-w-0">
           <span className="block font-bold">{text}</span>
           <span className="text-ash">
@@ -222,34 +201,5 @@ export function SheetRoller(props: {
         </button>
       </div>
     </div>
-  );
-}
-
-function TraitList<T extends string>(props: {
-  label: string;
-  options: readonly { key: T; dots: number }[];
-  value: T | null;
-  /** The text for picking nothing. Without it, one has to be picked. */
-  none?: string;
-  onChange: (value: T | null) => void;
-}) {
-  const { label, options, value, none, onChange } = props;
-  return (
-    <label className="grid min-w-0 content-start gap-1.5">
-      <span className="font-bold">{label}</span>
-      <select
-        aria-label={label}
-        className={inputClass}
-        value={value ?? ""}
-        onChange={(event) => onChange(options.find((option) => option.key === event.target.value)?.key ?? null)}
-      >
-        {none && <option value="">{none}</option>}
-        {options.map(({ key, dots }) => (
-          <option key={key} value={key}>
-            {traitName(key)} {dots}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }

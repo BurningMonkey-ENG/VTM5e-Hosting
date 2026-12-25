@@ -31,7 +31,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The free roller is now called the dice tray. Its address stays the same.
-- Any sheet can roll, also while it is being made and without a chronicle. Rolls before approval are practice: nothing is saved or marked on the sheet.
+- Any saved sheet can roll, also without a chronicle or approval. A saved draft opens for reading and rolling, with Edit sheet to go on. Rolls before approval are practice: nothing is saved or marked on the sheet.
 - Merits, backgrounds, flaws and Discipline powers are picked by name from a list, which shows no rules text. Homebrew ones can still be typed.
 - Health and Willpower boxes can be clicked: once for superficial damage, twice for aggravated, three times to clear.
 - A Heal button on the sheet rolls a Rouse check and clears superficial Health damage by Blood Potency.
