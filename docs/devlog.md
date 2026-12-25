@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Notice when the policies change
+
+- **Goal:** tell everyone with an account when the privacy policy or terms change.
+- **What the agent did:** added a list of policy changes. A new line in it sets the date on the page and shows a notice in the app to every account, until that person closes it. The database remembers who saw which version. People who sign up start with the current one.
+- **Instructions that mattered:** notify registered users of updates to policies.
+- **What went wrong:** nothing.
+- **Decisions:** the agent chose a notice in the app over email, because the app has no service for sending email to everyone. People who had an account before the policy existed get a first notice about it.
+- **Pull requests:** [#31](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/31)
+
 ## 2026-12-25: Jumping to any Health damage or Hunger
 
 - **Goal:** set damage and Hunger in one press during play, not one step at a time.

@@ -57,7 +57,7 @@ The app aims for WCAG 2.2 level AA. The [accessibility page](<../src/app/(app)/a
 
 ## Personal data
 
-The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx>)) lists what the app stores, who can see it and how long it stays. Update it in the same pull request as a new kind of data, cookie, host or email service. The cookie notice only informs. A cookie that the app can work without, such as one for statistics, needs a real choice in that notice before it is set. A new table with personal data also has to be emptied by account deletion. The tests are under "deleting an account" in `src/db/schema.test.ts`.
+The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx>)) lists what the app stores, who can see it and how long it stays. Update it in the same pull request as a new kind of data, cookie, host or email service. The cookie notice only informs. A cookie that the app can work without, such as one for statistics, needs a real choice in that notice before it is set. Add a line to [`policy-changes.ts`](../src/components/legal/policy-changes.ts) for every change that matters to people. That sets the date on the page, and shows a notice to everyone with an account until they close it. A new table with personal data also has to be emptied by account deletion. The tests are under "deleting an account" in `src/db/schema.test.ts`.
 
 What stays after a deletion is the sheet and the rolls of a character in someone else's chronicle, without the player. Notes, once they exist, are not character data and have to go with the account.
 
@@ -103,7 +103,7 @@ Components go in the folder of the feature they belong to:
 | `character` | The character sheet, its creation steps and its dice panel |
 | `chronicle` | Tables, invite link, roll log and the Storyteller's difficulty form |
 | `dice` | Dice, roll results and the dice tray |
-| `legal` | The layout of the privacy policy and terms, the contact form and the cookie notice |
+| `legal` | The layout of the privacy policy and terms, the contact form, and the notices about cookies and policy changes |
 | `ui` | Parts that several features share: the site menu, buttons, form fields, badges |
 
 A test sits next to the file it tests. Imports from another folder start with `@/`, which stands for `src/`. Imports from the same folder start with `./`.
