@@ -13,6 +13,15 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Decisions:** the agent made its own design instead of copying the other app. It also chose that only the Storyteller undoes spends, that dots they change by hand cost no XP, that generation limits how much Blood Potency XP can buy, and that a character that comes back with other dots starts a new log. The specification also wants house prices for each chronicle. Those are not built yet.
 - **Pull requests:** [#33](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/33)
 
+## 2026-12-25: Jumping to any Health damage or Hunger
+
+- **Goal:** set damage and Hunger in one press during play, not one step at a time.
+- **What the agent did:** a press on an empty Health box now fills every empty box up to it with superficial damage. The Hunger boxes can be pressed too, and set Hunger to that number.
+- **Instructions that mattered:** jump straight to any number of superficial damage, and to any Hunger up to 5. A second press must only make that one box aggravated, never the whole run.
+- **What went wrong:** nothing recorded.
+- **Decisions:** the agent gave Willpower the same jump, because it uses the same boxes. A press on the current Hunger takes 1 off, as the dots on the sheet do.
+- **Pull requests:** [#30](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/30)
+
 ## 2026-12-25: Importing the PDF sheet that tables really use
 
 - **Goal:** make PDF import work with a real sheet, not only with test files.

@@ -159,7 +159,8 @@ An approved character opens in play mode, with the trackers and rolls. The "Spen
 
 ## Trackers
 
-- Clicking a Health or Willpower box marks superficial damage. A second click makes it aggravated, and a third clears it.
+- Clicking a Health or Willpower box marks superficial damage in it and in every empty box before it. A second click makes that one box aggravated, and a third clears it.
+- Clicking a Hunger box sets Hunger to that number, up to 5. Clicking the current number takes 1 off.
 - After a day's sleep, the player or the Storyteller resets Willpower. This clears all superficial damage and leaves aggravated damage (homebrew).
 - Heal rolls a Rouse check, which can raise Hunger by 1. Either way it clears superficial Health damage: 1, 1, 2, 2, 3, 3, 3, 3, 4, 4 or 5 at Blood Potency 0 to 10. At Hunger 5 a vampire cannot heal this way. Aggravated damage is changed by hand.
 - Stains fill the empty Humanity boxes from the right.
