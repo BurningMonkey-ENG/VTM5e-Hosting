@@ -21,6 +21,7 @@ import {
 import { UserError } from "@/db/server";
 import { remorseRoll, rouseCheck } from "@/dice/engine";
 import { secureD10 } from "@/dice/secure-d10";
+import { cleanName, cleanText } from "@/text/plain-text";
 import type { FormState } from "./auth";
 import { attempt, field, type Result } from "./result";
 
@@ -28,7 +29,7 @@ const NAME_LENGTH = 60;
 
 export async function createCharacterAction(_: FormState, form: FormData): Promise<FormState> {
   await requireUser("/characters");
-  const name = field(form, "name").trim();
+  const name = cleanName(field(form, "name"));
   const result = await attempt(async () => createCharacter(checkName(name)));
   if (!result.ok) return { error: result.error, values: { name } };
   redirect(`/characters/${result.value}`);
@@ -40,7 +41,7 @@ export async function importCharacterAction(name: string, sheet: unknown): Promi
   const { traits: dots, trackers, story } = (typeof sheet === "object" && sheet !== null ? sheet : {}) as Partial<Record<keyof Sheet, unknown>>;
   const traits = parseTraits(dots);
   return attempt(async () =>
-    createCharacter(checkName(String(name).trim()), { traits, trackers: parseTrackers(trackers, traits), story: parseStory(story) }),
+    createCharacter(checkName(cleanName(String(name))), { traits, trackers: parseTrackers(trackers, traits), story: parseStory(story) }),
   );
 }
 
@@ -124,7 +125,7 @@ async function saveSheet(id: string, base: unknown, edited: unknown): Promise<Sh
     if (!changes) {
       throw new UserError("Someone else changed this part of the sheet. Reload the page to get the latest version.");
     }
-    if (changes.name !== undefined) changes.name = checkName(changes.name.trim());
+    if (changes.name !== undefined) changes.name = checkName(cleanName(changes.name));
     if (Object.keys(changes).length === 0 || (await saveCharacter(id, version, changes))) {
       return { ...current, ...changes };
     }
@@ -161,8 +162,7 @@ export async function dismissNoticeAction(_: FormState, form: FormData): Promise
 
 export async function saveNoteAction(_: FormState, form: FormData): Promise<FormState> {
   const id = field(form, "character");
-  // Browsers send line breaks as two characters, which would count double.
-  const note = field(form, "note").replaceAll("\r\n", "\n").replaceAll("\0", "");
+  const note = cleanText(field(form, "note"));
   await requireUser("/characters");
   const result = await attempt(async () => {
     if (note.length > MAX_NOTE) throw new UserError(`Use at most ${MAX_NOTE} characters for the notes.`);

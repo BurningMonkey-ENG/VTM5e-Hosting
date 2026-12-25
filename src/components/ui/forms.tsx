@@ -70,7 +70,7 @@ export function Field(props: {
       <label htmlFor={id} className="font-bold">
         {label}
       </label>
-      <input {...input} id={id} aria-describedby={hint && `${id}-hint`} required className={inputClass} />
+      <input dir="auto" {...input} id={id} aria-describedby={hint && `${id}-hint`} required className={inputClass} />
       {hint && (
         <p id={`${id}-hint`} className="text-ash">
           {hint}

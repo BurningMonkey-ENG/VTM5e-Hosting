@@ -26,6 +26,7 @@ import { specialtyPlaces } from "@/character/specialties";
 import type { Result } from "@/actions/result";
 import type { Character } from "@/db/characters";
 import type { SavedRoll } from "@/roller/saved-roll";
+import { isolate } from "@/text/plain-text";
 import { buttonClass, ErrorNote, inputClass, primaryClass } from "@/components/ui/forms";
 import { AdvantageFields } from "./advantage-fields";
 import { LimitNote, LimitSummary } from "./creation-limits";
@@ -202,6 +203,7 @@ export function CharacterSheet(props: {
               <label className="grid min-w-0 flex-1 gap-1.5">
                 <span className="font-bold">Name</span>
                 <input
+                  dir="auto"
                   className={`${inputClass} text-2xl font-bold`}
                   value={draft.name}
                   maxLength={60}
@@ -209,7 +211,7 @@ export function CharacterSheet(props: {
                 />
               </label>
             ) : (
-              <h1 className="font-display text-5xl leading-none font-bold break-words md:text-6xl">{draft.name}</h1>
+              <h1 dir="auto" className="font-display text-5xl leading-none font-bold break-words md:text-6xl">{draft.name}</h1>
             )}
             <div className="flex gap-2">
               {editing ? (
@@ -389,6 +391,7 @@ export function CharacterSheet(props: {
                           skill.dots > 0 &&
                           (!limited || story.extraXp > 0 || specialties.shown.includes(key)) && (
                             <input
+                              dir="auto"
                               className={inputClass}
                               aria-label={`${traitName(key)} specialties`}
                               placeholder="Specialties"
@@ -457,7 +460,7 @@ export function CharacterSheet(props: {
                       name={discipline.name || "Unnamed"}
                       selected={picking && isRolled(choice, "disciplines", index)}
                       onPick={picking ? () => pickOther("disciplines", index) : undefined}
-                      below={discipline.powers && <p className="px-2 whitespace-pre-line text-ash">{discipline.powers}</p>}
+                      below={discipline.powers && <p dir="auto" className="px-2 whitespace-pre-line text-ash">{discipline.powers}</p>}
                     >
                       <Dots label={discipline.name || "Discipline"} value={discipline.dots} />
                     </TraitRow>
@@ -528,7 +531,7 @@ export function CharacterSheet(props: {
                       note={[
                         traitName(advantage.kind),
                         advantage.dice !== 0 && `${diceText(advantage.dice)} ${Math.abs(advantage.dice) === 1 ? "die" : "dice"}`,
-                        advantage.dice !== 0 && advantage.when,
+                        advantage.dice !== 0 && advantage.when && isolate(advantage.when),
                       ]
                         .filter(Boolean)
                         .join(", ")}
@@ -582,7 +585,7 @@ export function CharacterSheet(props: {
                 ) : (
                   <div key={key}>
                     <h3 className="font-bold text-ash">{label}</h3>
-                    <p className="text-lg break-words whitespace-pre-line">{(key === "age" && story.age ? AGES[story.age].label : story[key]) || "–"}</p>
+                    <p dir="auto" className="text-lg break-words whitespace-pre-line">{(key === "age" && story.age ? AGES[story.age].label : story[key]) || "–"}</p>
                   </div>
                 ),
               )}
@@ -603,7 +606,7 @@ export function CharacterSheet(props: {
                 </div>
               ) : (
                 <p key={index} className="text-lg">
-                  {pair.conviction || "–"} <span className="text-ash">Touchstone: {pair.touchstone || "–"}</span>
+                  <bdi>{pair.conviction || "–"}</bdi> <span className="text-ash">Touchstone: <bdi>{pair.touchstone || "–"}</bdi></span>
                 </p>
               );
             })}
@@ -700,8 +703,8 @@ function TraitRow(props: {
   const { name, note, selected, onPick, below, children } = props;
   const label = (
     <span className="min-w-0 text-left">
-      <span className="block text-lg">{name}</span>
-      {note && <span className="block text-sm break-words opacity-75">{note}</span>}
+      <span className="block text-lg"><bdi>{name}</bdi></span>
+      {note && <span className="block text-sm break-words opacity-75"><bdi>{note}</bdi></span>}
     </span>
   );
   const row = "flex min-h-11 w-full items-center justify-between gap-2";
@@ -742,13 +745,14 @@ function TextInput(props: {
       <span className="font-bold">{label}</span>
       {long ? (
         <textarea
+          dir="auto"
           className={`${inputClass} min-h-24 py-2`}
           maxLength={600}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
       ) : (
-        <input className={inputClass} list={options} maxLength={120} value={value} onChange={(event) => onChange(event.target.value)} />
+        <input dir="auto" className={inputClass} list={options} maxLength={120} value={value} onChange={(event) => onChange(event.target.value)} />
       )}
     </label>
   );

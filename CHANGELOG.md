@@ -47,6 +47,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Names, sheets, notes and messages take every language, also ones written from right to left, such as Arabic and Hebrew. Letters that imitate a font, such as 𝕸𝖆𝖗𝖆 or Ｍａｒａ, become plain letters on saving and importing. Piled-up accents and hidden characters are taken out. The database refuses them too.
 - One press on a Health or Willpower box marks superficial damage up to that box, and one press on a Hunger box sets Hunger to that number.
 - A sheet starts with nothing picked for a roll. Pick an attribute to roll, or pick it again to leave it out.
 - Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.

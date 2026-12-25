@@ -14,6 +14,7 @@ import { requireUser } from "@/db/auth";
 import { getCharacter, getStorytellerNote } from "@/db/characters";
 import { listChronicles } from "@/db/chronicles";
 import { latestRoll } from "@/db/rolls";
+import { isolate } from "@/text/plain-text";
 
 export const metadata: Metadata = { title: "Character" };
 
@@ -39,8 +40,8 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
         <StatusBadge status={character.status} />
         {chronicle && table && (
           <Link href={tablePath(chronicle.id, table.id)} className="text-lg font-bold underline">
-            {chronicle.name}
-            {chronicle.tables.length > 1 && `, ${table.name}`}
+            <bdi>{chronicle.name}</bdi>
+            {chronicle.tables.length > 1 && `, ${isolate(table.name)}`}
           </Link>
         )}
         {owner && character.status === "draft" && (
@@ -56,7 +57,7 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
                   {chronicles.flatMap((entry) =>
                     entry.tables.map((option) => (
                       <option key={option.id} value={option.id}>
-                        {entry.tables.length > 1 ? `${entry.name}, ${option.name}` : entry.name}
+                        {entry.tables.length > 1 ? `${isolate(entry.name)}, ${isolate(option.name)}` : entry.name}
                       </option>
                     )),
                   )}
@@ -71,8 +72,8 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
               secondary
               confirm={
                 character.approvedBefore
-                  ? `Delete ${character.name} for good? A Storyteller you took it back from keeps their copy.`
-                  : `Delete ${character.name} for good?`
+                  ? `Delete ${isolate(character.name)} for good? A Storyteller you took it back from keeps their copy.`
+                  : `Delete ${isolate(character.name)} for good?`
               }
               hidden={{ character: id }}
             />
@@ -93,7 +94,7 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
             secondary
             confirm={
               playerLeft
-                ? `Delete ${character.name} for good? Its rolls stay in the log.`
+                ? `Delete ${isolate(character.name)} for good? Its rolls stay in the log.`
                 : owner && !storyteller && character.status === "approved"
                   ? "This character becomes a draft and has to be approved again before its rolls show in the log. Your Storyteller keeps a copy of the sheet as it is now."
                   : "This character becomes a draft and has to be approved again before its rolls show in the log."

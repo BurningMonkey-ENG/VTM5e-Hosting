@@ -28,7 +28,7 @@ export function PoolBreakdown({ pool, roll }: { pool: Pool; roll: Roll }) {
           return (
             <li key={index} className="flex items-baseline justify-between gap-3 border-b-2 border-line py-1">
               <span className="min-w-0 break-words">
-                {part.label} {kind && <span className="text-sm text-ash">{kind}</span>}
+                <bdi>{part.label}</bdi> {kind && <span className="text-sm text-ash">{kind}</span>}
               </span>
               <span className="shrink-0 text-lg font-bold tabular-nums">
                 {base ? part.dots : diceText(part.dots)}

@@ -1,3 +1,4 @@
+import { cleanName, cleanText } from "@/text/plain-text";
 import type { Sheet } from "../changes";
 import { SKILL_SPREADS } from "../creation";
 import type { ImportedSheet } from "../import/match-sheet";
@@ -138,7 +139,7 @@ export function readOwnRows(rows: readonly (readonly string[])[]): ImportedSheet
     { humanity: tracker("Humanity"), stains: tracker("Stains"), hunger: tracker("Hunger"), health: damage("Health"), willpower: damage("Willpower") },
     traits,
   );
-  return { sheet: { name: (row("about", "Name")[1] ?? "").trim().slice(0, 60), traits, trackers, story }, missing };
+  return { sheet: { name: cleanName(cleanText(row("about", "Name")[1] ?? "", 60)), traits, trackers, story }, missing };
 }
 
 /** The part that starts at this row. A trait never looks like one, because it has a number in its second cell. */

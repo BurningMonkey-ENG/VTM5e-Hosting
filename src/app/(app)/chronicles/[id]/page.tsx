@@ -14,6 +14,7 @@ import { ActionForm } from "@/components/ui/forms";
 import { requireUser } from "@/db/auth";
 import { getChronicle, listChronicleCharacters } from "@/db/chronicles";
 import { listRolls } from "@/db/rolls";
+import { isolate } from "@/text/plain-text";
 
 export const metadata: Metadata = { title: "Chronicle" };
 
@@ -38,12 +39,12 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
     <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
       <div className="grid content-start gap-8">
         <header>
-          <h1 className="font-display text-5xl leading-none font-bold break-words">{chronicle.name}</h1>
+          <h1 dir="auto" className="font-display text-5xl leading-none font-bold break-words">{chronicle.name}</h1>
           <p className="mt-2 text-lg text-ash">
             {storyteller ? "You are the Storyteller" : `Storyteller: ${chronicle.storyteller}`}
             {" · "}
             {chronicle.ruleset === "homebrew" ? "Homebrew dice" : "Default V5 dice"}
-            {tables.length === 1 && ` · ${table.name}`}
+            {tables.length === 1 && ` · ${isolate(table.name)}`}
           </p>
         </header>
 
@@ -55,7 +56,7 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
           .map((character) => (
             <section key={character.id} aria-label="Notice" className="grid gap-3 border-2 border-bone p-4">
               <p className="break-words">
-                <strong>{character.name}:</strong> {character.playerLeft && PLAYER_LEFT[character.playerLeft]} You keep
+                <strong><bdi>{character.name}</bdi>:</strong> {character.playerLeft && PLAYER_LEFT[character.playerLeft]} You keep
                 the sheet as it last was. Open it to use or remove it.
               </p>
               <ActionForm action={dismissNoticeAction} submit="Got it" secondary hidden={{ character: character.id }} />
@@ -93,7 +94,7 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
                   className="flex min-h-14 items-center justify-between gap-3 border-b-2 border-line py-2 hover:bg-panel"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate text-xl font-bold">{character.name}</span>
+                    <span className="block truncate text-xl font-bold"><bdi>{character.name}</bdi></span>
                     {storyteller && (
                       <span className="text-ash">
                         {people.find((person) => person.id === character.ownerId)?.username ??

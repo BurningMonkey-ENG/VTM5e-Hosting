@@ -4,6 +4,8 @@
  * the parsers here, which clamp numbers and drop anything they do not know.
  */
 
+import { cleanText } from "@/text/plain-text";
+
 export const ATTRIBUTES = {
   physical: ["strength", "dexterity", "stamina"],
   social: ["charisma", "manipulation", "composure"],
@@ -220,8 +222,7 @@ function whole(value: unknown, min: number, max: number, fallback = min): number
 }
 
 function text(value: unknown, max: number): string {
-  // Postgres refuses NUL characters in JSON.
-  return typeof value === "string" ? value.replaceAll("\0", "").slice(0, max) : "";
+  return typeof value === "string" ? cleanText(value, max) : "";
 }
 
 function record(value: unknown): Record<string, unknown> {
