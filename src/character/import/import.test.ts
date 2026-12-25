@@ -60,6 +60,39 @@ describe("spreadsheets", () => {
     expect(sheet.traits.skills.craft).toEqual({ dots: 1, specialties: "" });
   });
 
+  it("read other ways to write dots, and other places for them", async () => {
+    const all = [...ALL_ATTRIBUTES, ...ALL_SKILLS].map(traitName);
+    const three = async (rows: Cell[][]) => {
+      const { traits } = (await read("a.csv", csv(rows))).sheet;
+      expect([traits.attributes.strength, traits.attributes.resolve, traits.skills.brawl.dots, traits.skills.technology.dots]).toEqual([3, 3, 3, 3]);
+      return traits;
+    };
+    for (const dots of ["3/5", "3.0", "⚫⚫⚫⚪⚪", "★★★☆☆", "◆◆◆◇◇", "***", "● ● ● ○ ○", "✔️✔️✔️"]) await three(all.map((name) => [name, dots]));
+    await three(all.map((name) => [`${name}: 3`]));
+    await three(all.map((name) => [`${name} ●●●○○`]));
+    await three(all.map((name) => [3, name]));
+    const below: Cell[][] = [];
+    for (let at = 0; at < all.length; at += 6) below.push(all.slice(at, at + 6), all.slice(at, at + 6).map(() => 3));
+    await three(below);
+    const traits = await three(all.map((name) => (name === "Brawl" ? ["Brawl (Knives)", 3] : name === "Stealth" ? ["Stealth (Crowds) ●●"] : [name, 3])));
+    expect(traits.skills.brawl.specialties).toBe("Knives");
+    expect(traits.skills.stealth).toEqual({ dots: 2, specialties: "Crowds" });
+  });
+
+  it("say which ratings could not be read", async () => {
+    const { missing } = await read("a.csv", csv(BASIC.map(([name, dots]) => [name, name === "Brawl" ? "good" : dots])));
+    expect(missing).toContain("Brawl (“good”)");
+  });
+
+  it("read what Excel saves as Unicode text, and workbooks with tick boxes", async () => {
+    const text = `\ufeff${BASIC.map((row) => row.join("\t")).join("\n")}`;
+    const bytes = new Uint8Array(new Uint16Array([...text].map((letter) => letter.charCodeAt(0))).buffer);
+    expect((await read("a.csv", bytes)).sheet.traits.attributes.wits).toBe(2);
+    await read("a.xlsx", workbook(BASIC, { "xl/ctrlProps/ctrlProp1.xml": "<formControlPr/>" }));
+    await expect(read("a.xlsx", new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]))).rejects.toThrow("has a password");
+    await expect(read("a.ods", "PK")).rejects.toThrow("save a copy as .xlsx");
+  });
+
   it("read the rest of the sheet, and say what is missing or unknown", async () => {
     const { sheet, missing } = await read("full.xlsx", workbook([
       ...BASIC,
@@ -154,6 +187,15 @@ describe("PDFs", () => {
     expect(sheet.traits.skills.animalKen.dots).toBe(1);
   });
 
+  it("read field names with something in front, but not the player's name", async () => {
+    const { sheet } = await read("sheet.pdf", pdf([
+      ...fields.filter(([name]) => name !== "Name").map(([name, value]): [string, string | boolean] => [`Page1_${name}`, value]),
+      ["Player Name", "Dana"],
+    ]));
+    expect(sheet.traits.attributes.wits).toBe(3);
+    expect(sheet.name).toBe("");
+  });
+
   it("read a sheet with short field names", async () => {
     const short = "Str Dex Sta Cha Man Com Int Wit Res Ath Bra Cra Dri Fri Lar Mel Ste Sur AniKen Etiq Insi Inti Lead Perf Pers Stre Subt Acad Awar Fina Inve Medi Occu Poli Scie Tech";
     const dashed = (name: string, dots: number) => boxes(`${name}-`, dots);
@@ -201,7 +243,8 @@ describe("PDFs", () => {
 
   it("refuse a PDF without fields, or one of something else", async () => {
     await expect(read("scan.pdf", pdf([]))).rejects.toThrow("has no form fields");
-    await expect(read("tax.pdf", pdf([["Income", "100"]]))).rejects.toThrow("0 of 9 attributes");
+    await expect(read("tax.pdf", pdf([["Income", "100"]]))).rejects.toThrow("does not know the form fields");
+    await expect(read("blank.pdf", pdf(fields.map(([name, value]) => [name, typeof value === "string" ? "" : false])))).rejects.toThrow("no dots are filled in");
     await expect(read("broken.pdf", "%PDF- nothing")).rejects.toThrow("damaged");
   });
 });

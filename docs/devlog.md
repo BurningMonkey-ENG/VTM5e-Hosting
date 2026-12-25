@@ -7,9 +7,9 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 ## 2026-12-25: Importing the PDF sheet that tables really use
 
 - **Goal:** make PDF import work with a real sheet, not only with test files.
-- **What the agent did:** the owner sent the sheet that their table uses. The import now reads all of its dots, specialties, Disciplines, powers, merits, flaws, Humanity and convictions. The result was compared with the PDF by eye, and its dots cost exactly the XP that the sheet names.
+- **What the agent did:** the owner sent the sheet that their table uses. The import now reads all of its dots, specialties, Disciplines, powers, merits, flaws, Humanity and convictions. The result was compared with the PDF by eye, and its dots cost exactly the XP that the sheet names. Then the agent tried made-up files with the layouts that other sheets use, and fixed the ones that failed.
 - **Instructions that mattered:** the owner's sheet itself, and to leave out the names of other tools.
-- **What went wrong:** the first version would have refused this sheet, because its fields have short names such as "AniKen-3". Humanity is not stored in the form at all: the ticks are drawn on the page, so the import looks at where those pictures are.
+- **What went wrong:** the first version would have refused this sheet, because its fields have short names such as "AniKen-3". Humanity is not stored in the form at all: the ticks are drawn on the page, so the import looks at where those pictures are. The test with other layouts showed that spreadsheets were read too strictly: dots written as `3/5`, ⚫⚪ or `Strength: 3`, dots below their label, and any workbook with tick boxes were all refused. A specialty in brackets after a skill lost that skill's dots.
 - **Decisions:** the agent chose to leave out the summaries after merit and power names, and to let the player fill in earlier XP, because the sheet only has a total. The owner's sheet is not in this repository. The tests use a made-up one with the same fields.
 - **Pull requests:** [#29](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/29)
 

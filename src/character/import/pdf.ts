@@ -103,14 +103,31 @@ export function readFields(found: readonly PdfField[]): Findings {
     groups.set(base, [...(groups.get(base) ?? []), field]);
   }
   for (const [base, group] of groups) {
-    const label = findLabel(base);
+    const label = fieldLabel(base);
     if (!label) continue;
     const max = maxDots(label);
     if (max === undefined) addText(findings, label, group.map(fieldText).find((value) => value !== "") ?? "");
     else addRating(findings, label, rating(group, max));
   }
   if (known) readLines(found, findings);
+  if (findings.seen.size === 0) {
+    throw new ImportError(
+      "The app does not know the form fields of this PDF, so nothing was imported. If it is a V5 sheet, fill in the empty spreadsheet instead.",
+    );
+  }
   return findings;
+}
+
+/** "Page1.Strength" and "dots_Strength" are Strength. Only for dots, because "Player Name" is not the character's name. */
+function fieldLabel(base: string) {
+  const whole = findLabel(base);
+  if (whole) return whole;
+  const parts = base.split(/[^\p{L}]+/u).filter(Boolean);
+  for (let start = 1; start < parts.length; start++) {
+    const label = findLabel(parts.slice(start).join(" "));
+    if (label && maxDots(label) !== undefined) return label;
+  }
+  return undefined;
 }
 
 function rating(group: readonly PdfField[], max: number): number | null {
