@@ -21,7 +21,7 @@ export default async function Page() {
           <li key={chronicle.id}>
             <Link href={`/chronicles/${chronicle.id}`} className={rowClass}>
               <span className="min-w-0">
-                <span className="block truncate text-xl font-bold">{chronicle.name}</span>
+                <span className="block truncate text-xl font-bold"><bdi>{chronicle.name}</bdi></span>
                 {notices.includes(chronicle.id) && <span className="font-bold">A player left a character</span>}
               </span>
               <span className="text-ash">{chronicle.storytellerId === user.id ? "Storyteller" : "Player"}</span>

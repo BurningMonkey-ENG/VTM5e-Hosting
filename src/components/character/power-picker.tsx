@@ -67,6 +67,7 @@ export function PowerPicker(props: {
         );
       })}
       <textarea
+        dir="auto"
         className={`${inputClass} py-2`}
         rows={2}
         aria-label={`${label}, other powers and rituals`}

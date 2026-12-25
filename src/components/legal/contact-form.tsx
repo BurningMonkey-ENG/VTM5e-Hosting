@@ -32,6 +32,7 @@ export function ContactForm() {
             <textarea
               id={id}
               name="message"
+              dir="auto"
               required
               rows={8}
               maxLength={MAX_MESSAGE}

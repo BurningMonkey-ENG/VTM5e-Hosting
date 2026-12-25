@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { watchRolls } from "@/db/live-rolls";
 import { mergeRoll, scoreSaved, type SavedRoll } from "@/roller/saved-roll";
+import { isolate } from "@/text/plain-text";
 import { DieIcon, dieName } from "@/components/dice/die-icon";
 import { outcomeText } from "@/components/dice/roll-view";
 import { DifficultyForm } from "./difficulty-form";
@@ -53,9 +54,9 @@ function LogEntry(props: {
     <li className="grid gap-2 border-b-2 border-line py-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xl font-bold break-words">{entry.characterName}</p>
+          <p className="text-xl font-bold break-words"><bdi>{entry.characterName}</bdi></p>
           <p className="text-ash">
-            {pool.parts.map((part) => `${part.label} ${String(part.dots).replace("-", "−")}`).join(" + ")}
+            {pool.parts.map((part) => `${isolate(part.label)} ${String(part.dots).replace("-", "−")}`).join(" + ")}
             {difficulty !== null && `, difficulty ${difficulty}${difficultyHidden ? " (hidden from players)" : ""}`}
           </p>
         </div>

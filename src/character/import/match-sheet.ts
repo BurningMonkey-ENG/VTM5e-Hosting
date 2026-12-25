@@ -12,6 +12,7 @@ import {
   type Story,
 } from "../sheet";
 import type { Sheet } from "../changes";
+import { cleanName, cleanText } from "@/text/plain-text";
 import { ImportError, NOT_A_SHEET } from "./file-error";
 
 /** Traits and story fields that a file can name. Keys are what `plain` makes of the label. */
@@ -92,7 +93,8 @@ export function addRating(findings: Findings, label: Label, dots: number | null)
 export function addText(findings: Findings, label: Label, text: string) {
   const key = labelKey(label);
   findings.seen.add(key);
-  if (text.trim() !== "" && !findings.texts.has(key)) findings.texts.set(key, text.trim());
+  const clean = cleanText(text).trim();
+  if (clean !== "" && !findings.texts.has(key)) findings.texts.set(key, clean);
 }
 
 /** Skills a file has to name before it counts as a V5 sheet. A few can be missing or have another name. */
@@ -146,7 +148,7 @@ export function buildSheet(findings: Findings): ImportedSheet {
     { humanity: ratings.get("tracker humanity"), hunger: ratings.get("tracker hunger") || undefined },
     traits,
   );
-  return { sheet: { name: (texts.get("name") ?? "").slice(0, 60).trim(), traits, trackers, story }, missing };
+  return { sheet: { name: cleanName(cleanText(texts.get("name") ?? "", 60)), traits, trackers, story }, missing };
 }
 
 function readStory(texts: ReadonlyMap<string, string>, missing: string[]): Story {

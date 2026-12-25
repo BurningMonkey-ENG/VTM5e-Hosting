@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Every language, but no fancy fonts
+
+- **Goal:** keep strange letters out of names and sheets, without limiting anyone to English.
+- **What the agent did:** typed and imported text now goes through one rule. Letters that imitate a font become plain letters, piled-up accents are cut to three, and hidden characters are taken out. The database refuses the same characters from anyone who writes to it without the app. Arabic and Hebrew now read from right to left, also inside an English sentence.
+- **Instructions that mattered:** do not limit text to English, avoid oddly fonted English, and accept scripts that are written backwards.
+- **What went wrong:** nothing recorded.
+- **Decisions:** the agent chose to change fancy letters into plain ones instead of showing an error, and to leave text from before this rule alone until someone edits it. Letters that only look alike in another alphabet, such as a Cyrillic "а", stay, because real languages use them. Usernames keep their own, stricter rule.
+- **Pull requests:** [#35](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/35)
+
 ## 2026-12-25: Downloading characters and account data
 
 - **Goal:** let players take their characters and their data out of the app.

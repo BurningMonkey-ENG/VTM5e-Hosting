@@ -79,6 +79,13 @@ describe("spreadsheets", () => {
     expect(traits.skills.stealth).toEqual({ dots: 2, specialties: "Crowds" });
   });
 
+  it("turn letters that imitate a font into plain ones, and keep other languages", async () => {
+    const rows = [["𝕹𝖆𝖒𝖊", "Ｍａｒａ"], ["Clan", "𝓑𝓻𝓾𝓳𝓪𝓱"], ["Sire", "ليلى"], ["Ambition", "𝐑𝐮𝐥𝐞"], ["𝐒𝐭𝐫𝐞𝐧𝐠𝐭𝐡", "３"], ...BASIC.slice(1)];
+    const { sheet } = await read("a.csv", csv(rows));
+    expect(sheet).toMatchObject({ name: "Mara", story: { clan: "Brujah", sire: "ليلى", ambition: "Rule" } });
+    expect(sheet.traits.attributes.strength).toBe(3);
+  });
+
   it("say which ratings could not be read", async () => {
     const { missing } = await read("a.csv", csv(BASIC.map(([name, dots]) => [name, name === "Brawl" ? "good" : dots])));
     expect(missing).toContain("Brawl (“good”)");
