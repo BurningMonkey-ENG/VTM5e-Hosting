@@ -4,8 +4,10 @@ import {
   bonusOffers,
   canSpendWillpower,
   DiceRuleError,
+  remorseRoll,
   rollBonusDie,
   rollPool,
+  rouseCheck,
   scoreForPlayer,
   scoreRoll,
   spendWillpower,
@@ -353,6 +355,28 @@ describe("edge cases", () => {
     expect(
       scoreForPlayer(roll, { ...difficulty, hidden: false }).bestial,
     ).toBe(true);
+  });
+});
+
+describe("Rouse checks", () => {
+  test.each([
+    { id: "R1", face: 1, hungrier: true },
+    { id: "R2", face: 5, hungrier: true },
+    { id: "R3", face: 6, hungrier: false },
+    { id: "R4", face: 10, hungrier: false },
+  ])("$id: $face", ({ face, hungrier }) => {
+    expect(rouseCheck(scripted(face))).toEqual({ face, hungrier });
+  });
+});
+
+describe("Remorse rolls", () => {
+  test.each([
+    { id: "M1", empty: 2, faces: [2, 6], keeps: true },
+    { id: "M2", empty: 2, faces: [5, 5], keeps: false },
+    { id: "M3", empty: 0, faces: [7], keeps: true },
+    { id: "M4", empty: 3, faces: [1, 1, 8], keeps: true },
+  ])("$id: $faces", ({ empty, faces, keeps }) => {
+    expect(remorseRoll(empty, scripted(...faces))).toEqual({ faces, keeps });
   });
 });
 

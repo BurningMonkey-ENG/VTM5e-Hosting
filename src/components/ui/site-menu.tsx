@@ -10,7 +10,7 @@ import { buttonClass } from "./forms";
 const SECTIONS = [
   { href: "/characters", label: "Characters" },
   { href: "/chronicles", label: "Chronicles" },
-  { href: "/roller", label: "Free roller" },
+  { href: "/roller", label: "Dice tray" },
 ] as const;
 
 /** Links to each section. The one on screen, or the one its page belongs to, is marked. */

@@ -85,7 +85,7 @@ Each 10 offers one bonus die of the same type as the die that rolled it. The pla
 
 After the bonus dice, the player may spend Willpower to reroll 1 to 3 normal dice. In homebrew they can spend it as many times as they like on the same roll. Bonus dice can be chosen if they are normal. Hunger dice never can. The new face replaces the old one, even if it is worse. A rerolled skull keeps its −1, and the new face counts as well.
 
-Each Willpower spent on a reroll marks 1 superficial Willpower damage on the character's sheet. With no undamaged Willpower left, the player cannot reroll. This applies to rolls from a character sheet, not to the free roller. `Roll.willpower` holds one entry per Willpower spent.
+Each Willpower spent on a reroll marks 1 superficial Willpower damage on the character's sheet. With no undamaged Willpower left, the player cannot reroll. This applies to rolls from an approved character’s sheet. Practice rolls, from a sheet that is not approved, stop at the same limit but mark nothing. The dice tray has no limit. `Roll.willpower` holds one entry per Willpower spent.
 
 When a skull is rerolled, the count above the dice also shows, in square brackets, every skull the roll has had: the ones on the dice now plus each one rerolled away. A die that was a skull twice counts twice, so the bracket is always what skulls cost the roll.
 
@@ -100,6 +100,30 @@ When a skull is rerolled, the count above the dice also shows, in square bracket
 | W7 | N2 N3 N4 N5 | All four chosen | Stays 0 | Refused: more than 3 dice |
 | W8 | N7 N1 | N1 becomes N8 | 0, then 1 | The new face of a rerolled skull also counts |
 | W9 | N7 N1 | N1 becomes N1 | 0, then −1 | A second skull subtracts again |
+
+## Rouse checks
+
+A Rouse check is one die, rolled when a vampire uses the Blood. It is not part of a pool, so skulls, crits and rerolls do not apply.
+
+| Case | Die | Hunger | What it checks |
+| --- | --- | --- | --- |
+| R1 | 1 | +1 | A skull does nothing more than any other low face |
+| R2 | 5 | +1 | 5 is the highest face that raises Hunger |
+| R3 | 6 | Same | 6 is a success |
+| R4 | 10 | Same | A 10 does nothing more than any other high face |
+
+The Heal button on a sheet rolls one: see [character-rules.md](character-rules.md#trackers).
+
+## Remorse rolls
+
+A character with stains rolls Remorse at the end of the session, as in official V5. The pool is one die for each empty Humanity box without a stain, and at least one. Any 6 or higher keeps the Humanity. Otherwise it drops by 1. Either way the stains go. Skulls, crits, Hunger dice and rerolls do not apply.
+
+| Case | Empty boxes left | Dice | Humanity | What it checks |
+| --- | --- | --- | --- | --- |
+| M1 | 2 | 2, 6 | Same | One success is enough |
+| M2 | 2 | 5, 5 | −1 | 5 is not a success |
+| M3 | 0 | 7 | Same | There is always one die |
+| M4 | 3 | 1, 1, 8 | Same | Skulls do not cancel the success |
 
 ## Difficulty and flags
 

@@ -2,9 +2,10 @@
 
 import { useRef, useState, type ReactNode } from "react";
 
-import { saveSheetAction } from "@/actions/characters";
+import { healAction, remorseAction, saveSheetAction } from "@/actions/characters";
 import type { Sheet } from "@/character/changes";
 import { checkCreation, highestDots, ratingsLeft, savedXp, type CreationArea } from "@/character/creation";
+import { disciplineChoices } from "@/character/discipline-choices";
 import { AGES, DISCIPLINES, readOrigin } from "@/character/origins";
 import type { PoolChoice } from "@/character/pool";
 import {
@@ -12,27 +13,32 @@ import {
   bloodValues,
   diceText,
   GROUPS,
-  MAX_ADVANTAGE_DICE,
   MAX_LIST,
   parseTraits,
   SKILLS,
   traitName,
   type Advantage,
-  type AdvantageKind,
+  type Skill,
   type Trackers,
   type Traits,
 } from "@/character/sheet";
+import { specialtyPlaces } from "@/character/specialties";
+import type { Result } from "@/actions/result";
 import type { Character } from "@/db/characters";
 import type { SavedRoll } from "@/roller/saved-roll";
 import { buttonClass, ErrorNote, inputClass, primaryClass } from "@/components/ui/forms";
+import { AdvantageFields } from "./advantage-fields";
 import { LimitNote, LimitSummary } from "./creation-limits";
 import { StepButtons, StepList, type CreationStep } from "./creation-steps";
+import { DisciplinePicker } from "./discipline-picker";
 import { Dots } from "./dots";
 import { OriginFields } from "./origin-fields";
 import { SheetRoller } from "./sheet-roller";
+import { PowerPicker } from "./power-picker";
 import { RatingsLeft } from "./ratings-left";
 import { SkillBuildPicker } from "./skill-build-picker";
-import { TrackerPanel } from "./trackers";
+import { SpecialtyPicker } from "./specialty-picker";
+import { TrackerPanel, type TrackerRollKind } from "./trackers";
 import { useUnsavedWarning } from "./use-unsaved-warning";
 
 type Draft = Pick<Character, "name" | "traits" | "story">;
@@ -50,10 +56,13 @@ export function CharacterSheet(props: {
   const [{ saved, draft }, setSheet] = useState<{ saved: Draft; draft: Draft }>({ saved: character, draft: character });
   const setDraft = (next: Draft) => setSheet((sheet) => ({ ...sheet, draft: next }));
   const [trackers, setTrackers] = useState(character.trackers);
-  const [editing, setEditing] = useState(character.status === "draft");
+  const [editing, setEditing] = useState(character.status === "draft" && character.version === 1); // Never saved.
+  const [freeSkill, setFreeSkill] = useState<Skill | null>(null);
   const [step, setStep] = useState<CreationStep>("origin");
   const stepList = useRef<HTMLElement>(null);
   const [saving, setSaving] = useState(false);
+  const [rolling, setRolling] = useState(false);
+  const [rollNote, setRollNote] = useState<{ kind: TrackerRollKind; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [choice, setChoice] = useState<PoolChoice>({
     attribute: "strength",
@@ -70,11 +79,14 @@ export function CharacterSheet(props: {
   const waiting = useRef(0);
   const savedTrackers = useRef(character.trackers);
   function save(base: Partial<Sheet>, edited: Partial<Sheet>, onSaved: (sheet: Sheet) => void): Promise<boolean> {
+    return change(() => saveSheetAction(character.id, base, edited), onSaved);
+  }
+  function change(work: () => Promise<Result<Sheet>>, onSaved: (sheet: Sheet) => void): Promise<boolean> {
     waiting.current += 1;
     queue.current = queue.current.then(async () => {
       let ok = false;
       try {
-        const result = await saveSheetAction(character.id, base, edited);
+        const result = await work();
         ok = result.ok;
         setError(result.ok ? null : result.error);
         if (result.ok) {
@@ -106,7 +118,28 @@ export function CharacterSheet(props: {
 
   function saveTrackers(next: Trackers) {
     setTrackers(next);
+    setRollNote(null); // It described the roll before this change.
     void save({ trackers }, { trackers: next }, (sheet) => showSaved(sheet));
+  }
+
+  /** Rolls on the server for a tracker, and shows what the dice did. */
+  async function rollTracker(kind: TrackerRollKind) {
+    setRolling(true);
+    const before = trackers;
+    let faces: number[] = [];
+    await change(
+      async () => {
+        const result = await (kind === "heal" ? healAction : remorseAction)(character.id);
+        if (!result.ok) return result;
+        faces = result.value.faces;
+        return { ok: true, value: result.value.sheet };
+      },
+      (sheet) => {
+        showSaved(sheet);
+        setRollNote({ kind, text: rollText(kind, faces, before, sheet.trackers) });
+      },
+    );
+    setRolling(false);
   }
 
   async function saveDraft(): Promise<boolean> {
@@ -137,6 +170,7 @@ export function CharacterSheet(props: {
   const stepping = editDots && limited;
   const shows = (part: CreationStep) => !stepping || step === part;
   const creation = checkCreation(traits, story);
+  const specialties = specialtyPlaces(traits, story, freeSkill);
   /** While reading, only what has to be fixed shows. */
   const limitNote = (area: CreationArea) => {
     const check = creation.checks.find((entry) => entry.area === area);
@@ -148,8 +182,10 @@ export function CharacterSheet(props: {
   /** A new entry starts with 1 dot, or with none when the player has no dots left for it. */
   const firstDot = (change: (dots: number) => Partial<Traits>) =>
     limited && checkCreation({ ...traits, ...change(1) }, story).over ? 0 : 1;
-  const canRoll = character.status === "approved";
-  const picking = canRoll && !editing;
+  const approved = character.status === "approved";
+  const picking = !editing;
+  // A sheet that is still being made has no rolls. An approved one keeps its last roll in view.
+  const canRoll = approved || !editing;
   const unspent = savedXp(saved.traits, saved.story);
   const blood = bloodValues(traits.bloodPotency);
 
@@ -236,6 +272,9 @@ export function CharacterSheet(props: {
               traits={saved.traits}
               trackers={trackers}
               onChange={saveTrackers}
+              rolling={rolling}
+              rollNote={rollNote}
+              onRoll={(kind) => void rollTracker(kind)}
             />
             {limitNote("Humanity")}
           </div>
@@ -298,6 +337,19 @@ export function CharacterSheet(props: {
                 onClear={() => setTraits({ skills: parseTraits({}).skills })}
               />
             )}
+            {stepping && (
+              <SpecialtyPicker
+                traits={traits}
+                story={story}
+                offered={specialties.offered}
+                free={specialties.free}
+                onPick={(next) => {
+                  const old = specialties.free;
+                  if (old) setTraits({ skills: { ...traits.skills, [old]: { ...traits.skills[old], specialties: "" } } });
+                  setFreeSkill(next);
+                }}
+              />
+            )}
             <div className="grid gap-x-8 gap-y-4 md:grid-cols-3">
               {GROUPS.map((group) => (
                 <div key={group}>
@@ -320,7 +372,8 @@ export function CharacterSheet(props: {
                         }
                         below={
                           editDots &&
-                          skill.dots > 0 && (
+                          skill.dots > 0 &&
+                          (!limited || specialties.shown.includes(key)) && (
                             <input
                               className={inputClass}
                               aria-label={`${traitName(key)} specialties`}
@@ -336,7 +389,7 @@ export function CharacterSheet(props: {
                           label={traitName(key)}
                           value={skill.dots}
                           limit={needsBuild ? 0 : limit(skill.dots, (dots) => withSkill({ dots }))}
-                          onChange={editDots ? (dots) => setSkill({ dots }) : undefined}
+                          onChange={editDots ? (dots) => setSkill(dots === 0 ? { dots, specialties: "" } : { dots }) : undefined}
                         />
                       </TraitRow>
                     );
@@ -354,7 +407,15 @@ export function CharacterSheet(props: {
                 <SectionTitle>Disciplines</SectionTitle>
                 {limitNote("Disciplines")}
                 {traits.disciplines.length === 0 && !editDots && <p className="text-ash">None yet</p>}
-                {traits.disciplines.map((discipline, index) => {
+                {stepping && (
+                  <DisciplinePicker
+                    disciplines={traits.disciplines}
+                    {...disciplineChoices(traits, story)}
+                    limit={(current, change) => limit(current, (dots) => ({ disciplines: change(dots) }))}
+                    onChange={(disciplines) => setTraits({ disciplines })}
+                  />
+                )}
+                {!stepping && traits.disciplines.map((discipline, index) => {
                   const changed = (change: Partial<typeof discipline>) => ({
                     disciplines: replaceAt(traits.disciplines, index, { ...discipline, ...change }),
                   });
@@ -374,7 +435,7 @@ export function CharacterSheet(props: {
                           onClick={() => setTraits({ disciplines: removeAt(traits.disciplines, index) })}
                         />
                       </div>
-                      <TextInput label="Powers" long value={discipline.powers} onChange={(powers) => set({ powers })} />
+                      <PowerPicker discipline={discipline} all={traits.disciplines} onChange={(powers) => set({ powers })} />
                     </div>
                   ) : (
                     <div key={index}>
@@ -391,7 +452,7 @@ export function CharacterSheet(props: {
                     <option key={name} value={name} />
                   ))}
                 </datalist>
-                {editDots && (
+                {editDots && !stepping && (
                   <button
                     type="button"
                     className={buttonClass}
@@ -432,50 +493,16 @@ export function CharacterSheet(props: {
                   const changed = (change: Partial<Advantage>) => ({
                     advantages: replaceAt(traits.advantages, index, { ...advantage, ...change }),
                   });
-                  const set = (change: Partial<Advantage>) => setTraits(changed(change));
                   return editDots ? (
-                    <div key={index} className="grid gap-2 border-l-2 border-line pl-3">
-                      <TextInput label="Name" value={advantage.name} onChange={(name) => set({ name })} />
-                      <select
-                        aria-label="Type"
-                        className={inputClass}
-                        value={advantage.kind}
-                        onChange={(event) => set({ kind: event.target.value as AdvantageKind })}
-                      >
-                        <option value="merit">Merit</option>
-                        <option value="background">Background</option>
-                        <option value="flaw">Flaw</option>
-                      </select>
-                      <div className="flex items-center justify-between">
-                        <Dots
-                          label={advantage.name || "Advantage"}
-                          value={advantage.dots}
-                          limit={limit(advantage.dots, (dots) => changed({ dots }))}
-                          onChange={(dots) => set({ dots })}
-                        />
-                        <RemoveButton
-                          name={advantage.name || "entry"}
-                          onClick={() => setTraits({ advantages: removeAt(traits.advantages, index) })}
-                        />
-                      </div>
-                      <label className="grid gap-1.5">
-                        <span className="font-bold">Effect on rolls</span>
-                        <select
-                          className={inputClass}
-                          value={advantage.dice}
-                          onChange={(event) => set({ dice: Number(event.target.value) })}
-                        >
-                          {DICE_EFFECTS.map((dice) => (
-                            <option key={dice} value={dice}>
-                              {dice === 0 ? "None" : `${diceText(dice)} ${Math.abs(dice) === 1 ? "die" : "dice"}`}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      {advantage.dice !== 0 && (
-                        <TextInput label="Applies when" value={advantage.when} onChange={(when) => set({ when })} />
-                      )}
-                    </div>
+                    <AdvantageFields
+                      // Removing one starts the rest over, because they are told apart by position.
+                      key={`${traits.advantages.length} ${index}`}
+                      advantage={advantage}
+                      clan={story.clan}
+                      limit={limit(advantage.dots, (dots) => changed({ dots }))}
+                      onChange={(change) => setTraits(changed(change))}
+                      onRemove={() => setTraits({ advantages: removeAt(traits.advantages, index) })}
+                    />
                   ) : (
                     <div key={index} className="flex items-center justify-between gap-3">
                       <span className="min-w-0">
@@ -493,19 +520,24 @@ export function CharacterSheet(props: {
                   );
                 })}
                 {editDots && (
-                  <button
-                    type="button"
-                    className={buttonClass}
-                    disabled={traits.advantages.length >= MAX_LIST}
-                    onClick={() => {
-                      const added = (dots: number): Partial<Traits> => ({
-                        advantages: [...traits.advantages, { name: "", kind: "merit", dots, dice: 0, when: "" }],
-                      });
-                      setTraits(added(firstDot(added)));
-                    }}
-                  >
-                    Add merit, background or flaw
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    {(["merit", "background", "flaw"] as const).map((kind) => (
+                      <button
+                        key={kind}
+                        type="button"
+                        className={buttonClass}
+                        disabled={traits.advantages.length >= MAX_LIST}
+                        onClick={() => {
+                          const added = (dots: number): Partial<Traits> => ({
+                            advantages: [...traits.advantages, { name: "", kind, dots, dice: 0, when: "" }],
+                          });
+                          setTraits(added(firstDot(added)));
+                        }}
+                      >
+                        Add {kind}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </section>
             )}
@@ -588,8 +620,9 @@ export function CharacterSheet(props: {
           initialRoll={initialRoll}
           userId={userId}
           disabled={editing}
+          practice={!approved}
           // Hunger must be saved before the server reads it for the roll.
-          settled={async () => waiting.current === 0 || queue.current}
+          settled={async () => !approved || waiting.current === 0 || queue.current}
           onStep={(result) => {
             savedTrackers.current = result.trackers;
             setTrackers(result.trackers);
@@ -613,7 +646,16 @@ const STORY_FIELDS = [
   { key: "desire", label: "Desire", long: true },
 ] as const;
 
-const DICE_EFFECTS = Array.from({ length: 2 * MAX_ADVANTAGE_DICE + 1 }, (_, index) => MAX_ADVANTAGE_DICE - index);
+
+function rollText(kind: TrackerRollKind, faces: number[], before: Trackers, after: Trackers): string {
+  const dice = faces.join(", ");
+  if (kind === "heal") {
+    const hunger = faces.every((face) => face <= 5) ? `Hunger goes up to ${after.hunger}` : "Hunger stays the same";
+    return `Rouse check: ${dice}. ${hunger}. Healed ${before.health.superficial - after.health.superficial} superficial.`;
+  }
+  const humanity = faces.some((face) => face >= 6) ? "Humanity stays at" : "Humanity drops to";
+  return `Remorse: ${dice}. ${humanity} ${after.humanity}. The stains are gone.`;
+}
 
 const replaceAt = <T,>(items: readonly T[], index: number, item: T) => items.map((old, i) => (i === index ? item : old));
 const removeAt = <T,>(items: readonly T[], index: number) => items.filter((_, i) => i !== index);

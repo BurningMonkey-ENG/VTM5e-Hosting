@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- A menu with Characters, Chronicles and Free roller: a bar at the top on wide screens, and a side menu behind a button on phones. The free roller shows it too when you are logged in.
+- A menu with Characters, Chronicles and Dice tray: a bar at the top on wide screens, and a side menu behind a button on phones. The dice tray shows it too when you are logged in.
 - While placing attributes and skills, a bar shows how many dots of each level are left. It stays in view while scrolling, and a button clears the dots to start over.
 - Players create a character in steps: origin, attributes, skills, Disciplines, merits and story. Each step saves the sheet, and the last one shows all of it.
 - Players pick a skill build: Jack of all trades, Balanced or Specialist. While a player edits a new character, the dots stop at what the build, the free dots and the starting XP allow. The Storyteller has no limit.
@@ -32,10 +32,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.
+- The free roller is now called the dice tray. Its address stays the same.
+- Any saved sheet can roll, also without a chronicle or approval. A saved draft opens for reading and rolling, with Edit sheet to go on. Rolls before approval are practice: nothing is saved or marked on the sheet.
+- Merits, backgrounds, flaws and Discipline powers are picked by name from a list, which shows no rules text. Homebrew ones can still be typed.
+- Health and Willpower boxes can be clicked: once for superficial damage, twice for aggravated, three times to clear.
+- A Heal button on the sheet rolls a Rouse check and clears superficial Health damage by Blood Potency.
+- A button on the sheet clears superficial Willpower damage after a day's sleep.
+- A Remorse button rolls to keep Humanity and clears the stains. Accept the loss gives up 1 Humanity without a roll.
+- The Disciplines step lists the ones from the character's clan and predator type, instead of a name to type.
+- While creating a character, players write specialties only where the rules give one: Academics, Craft, Performance, Science, the predator type and one free pick.
 - Components are grouped in folders by feature, and imports from other folders start with `@/`. The development guide has a map of the code. The app itself works as before.
 - Deleting an account no longer has to read every saved roll.
 - Clan, generation and predator type lock after approval, because they decide the free dots.
-- The site opens on login and sign-up, with a tab to the free roller. The roller moved to `/roller`.
+- The site opens on login and sign-up, with a tab to the dice tray. The roller moved to `/roller`.
 - On wide screens the dice use the full width, up to 12 in a row, and the character sheet page is wider.
 - The credits say only once that the app is not official.
 - The README picture shows the current character sheet and roll panel.

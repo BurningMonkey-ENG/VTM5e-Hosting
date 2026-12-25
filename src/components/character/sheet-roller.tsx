@@ -13,8 +13,12 @@ import { PoolBreakdown } from "@/components/dice/pool-breakdown";
 import { Actions, Counts, Dice, Outcome, toggleDie } from "@/components/dice/roll-view";
 import { Stepper } from "@/components/ui/stepper";
 import { ErrorNote, primaryClass } from "@/components/ui/forms";
+import { practiceRoll, practiceStep } from "./practice-roll";
 
-/** Rolls the pool picked on the sheet. The server reads the dots and Hunger from the saved sheet. */
+/**
+ * Rolls the pool picked on the sheet. For an approved character the server reads the dots and Hunger
+ * from the saved sheet. A practice roll is for a sheet that is not approved, and nothing is saved.
+ */
 export function SheetRoller(props: {
   characterId: string;
   chronicleId: string | null;
@@ -25,10 +29,11 @@ export function SheetRoller(props: {
   initialRoll: SavedRoll | null;
   userId: string;
   disabled: boolean;
+  practice: boolean;
   settled: () => Promise<boolean>;
   onStep: (result: StepResult) => void;
 }) {
-  const { characterId, chronicleId, traits, trackers, choice, onChoice, userId, disabled, settled, onStep } = props;
+  const { characterId, chronicleId, traits, trackers, choice, onChoice, userId, disabled, practice, settled, onStep } = props;
   const [saved, setSaved] = useState(props.initialRoll);
   const [difficulty, setDifficulty] = useState(0);
   const [chosen, setChosen] = useState<readonly number[] | null>(null);
@@ -64,9 +69,21 @@ export function SheetRoller(props: {
     }
   }
 
-  const roll = () => run(() => rollAction(characterId, choice, difficulty), setSaved);
+  const pool = buildPool(traits, choice);
+  const roll = () =>
+    run(
+      () =>
+        practice
+          ? practiceRoll({ userId, characterId, pool, hunger: trackers.hunger, difficulty })
+          : rollAction(characterId, choice, difficulty),
+      setSaved,
+    );
   const step = (rollStep: RollStep) => {
     if (!saved) return;
+    if (practice) {
+      void run(() => practiceStep(saved, rollStep), setSaved);
+      return;
+    }
     void run(
       () => rollStepAction(saved.id, saved.version, rollStep),
       (result) => {
@@ -76,7 +93,6 @@ export function SheetRoller(props: {
     );
   };
 
-  const pool = buildPool(traits, choice);
   const text = pool.parts.map((part) => `${part.label} ${String(part.dots).replace("-", "−")}`).join(" + ");
   const advantages = traits.advantages
     .map((advantage, index) => ({ ...advantage, index }))
@@ -106,7 +122,11 @@ export function SheetRoller(props: {
                         roll={saved.roll}
                         chosen={chosen}
                         pending={pending || disabled}
-                        willpowerLeft={undamaged(willpowerMax(traits), trackers.willpower)}
+                        willpowerLeft={Math.max(
+                          0,
+                          // The sheet does not mark what a practice roll spends.
+                          undamaged(willpowerMax(traits), trackers.willpower) - (practice ? saved.roll.willpower.length : 0),
+                        )}
                         onChoose={setChosen}
                         onBonus={(dieId) => step({ kind: "bonus", dieId })}
                         onAllBonus={() => step({ kind: "all-bonus" })}
@@ -120,6 +140,7 @@ export function SheetRoller(props: {
                 </div>
               </>
             )}
+            {practice && <p className="text-ash">Practice rolls are not saved, and nobody else sees them.</p>}
             <div className="grid grid-cols-2 gap-3 border-t-2 border-line pt-4 xl:grid-cols-1 xl:gap-0 xl:pt-0 2xl:grid-cols-2 2xl:gap-x-8">
               <Stepper
                 label="Modifier"
