@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { mergeChanges, type Sheet } from "@/character/changes";
-import { heal, healProblem } from "@/character/healing";
+import { cleanBoxes, clearStains, heal, healProblem } from "@/character/healing";
+import type { Trackers } from "@/character/sheet";
 import { requireUser } from "@/db/auth";
 import {
   approveCharacter,
@@ -16,7 +17,7 @@ import {
   submitCharacter,
 } from "@/db/characters";
 import { UserError } from "@/db/server";
-import { rouseCheck } from "@/dice/engine";
+import { remorseRoll, rouseCheck } from "@/dice/engine";
 import { secureD10 } from "@/dice/secure-d10";
 import type { FormState } from "./auth";
 import { attempt, field, type Result } from "./result";
@@ -42,26 +43,62 @@ export async function saveSheetAction(id: string, base: unknown, edited: unknown
   return result;
 }
 
-/** Rolls a Rouse check and heals superficial Health. `face` is what the die showed. */
-export async function healAction(id: string): Promise<Result<{ sheet: Sheet; face: number }>> {
-  await requireUser("/dashboard");
-  const result = await attempt(() => healCharacter(String(id)));
-  revalidatePath(`/characters/${id}`);
-  return result;
+/** What a roll from the trackers did to the sheet, and the dice it showed. */
+export interface TrackerRoll {
+  sheet: Sheet;
+  faces: number[];
 }
 
-async function healCharacter(id: string): Promise<{ sheet: Sheet; face: number }> {
-  const { face, hungrier } = rouseCheck(secureD10);
-  for (let tries = 0; tries < 4; tries++) {
-    const character = await getCharacter(id);
-    if (!character) throw new UserError("This character is not available to you.");
-    const { name, traits, story, version } = character;
-    const problem = healProblem(character.trackers);
-    if (problem) throw new UserError(problem);
-    const trackers = heal(character.trackers, traits, hungrier);
-    if (await saveCharacter(id, version, { trackers })) return { sheet: { name, traits, trackers, story }, face };
-  }
-  throw new UserError("The sheet is busy. Try again.");
+/** Rolls a Rouse check and heals superficial Health. */
+export async function healAction(id: string): Promise<Result<TrackerRoll>> {
+  return rollTrackers(id, () => {
+    const { face, hungrier } = rouseCheck(secureD10);
+    return {
+      faces: [face],
+      change: ({ trackers, traits }) => {
+        const problem = healProblem(trackers);
+        if (problem) throw new UserError(problem);
+        return heal(trackers, traits, hungrier);
+      },
+    };
+  });
+}
+
+/** Rolls Remorse and clears the stains. */
+export async function remorseAction(id: string): Promise<Result<TrackerRoll>> {
+  return rollTrackers(id, ({ trackers }) => {
+    const { faces, keeps } = remorseRoll(cleanBoxes(trackers), secureD10);
+    return {
+      faces,
+      change: (now) => {
+        if (now.trackers.stains === 0) throw new UserError("There are no stains to roll Remorse for.");
+        return clearStains(now.trackers, keeps);
+      },
+    };
+  });
+}
+
+/** Rolls once, then saves. Someone else can save in between, so it applies the same roll on top of their change. */
+async function rollTrackers(
+  id: string,
+  roll: (sheet: Sheet) => { faces: number[]; change: (sheet: Sheet) => Trackers },
+): Promise<Result<TrackerRoll>> {
+  await requireUser("/dashboard");
+  const result = await attempt(async () => {
+    let rolled: ReturnType<typeof roll> | undefined;
+    for (let tries = 0; tries < 4; tries++) {
+      const character = await getCharacter(String(id));
+      if (!character) throw new UserError("This character is not available to you.");
+      const { name, traits, trackers: before, story, version } = character;
+      const sheet: Sheet = { name, traits, trackers: before, story };
+      rolled ??= roll(sheet);
+      const trackers = rolled.change(sheet);
+      if (await saveCharacter(character.id, version, { trackers })) return { sheet: { ...sheet, trackers }, faces: rolled.faces };
+    }
+    throw new UserError("The sheet is busy. Try again.");
+  });
+  revalidatePath(`/characters/${id}`);
+  return result;
 }
 
 async function saveSheet(id: string, base: unknown, edited: unknown): Promise<Sheet> {

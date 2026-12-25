@@ -199,6 +199,15 @@ export function rouseCheck(d10: D10): { face: number; hungrier: boolean } {
   return { face, hungrier: face <= 5 };
 }
 
+/**
+ * A Remorse roll: one die for each empty Humanity box without a stain, and at least one.
+ * Any 6 or higher keeps the Humanity. Skulls and crits do not count.
+ */
+export function remorseRoll(emptyBoxes: number, d10: D10): { faces: number[]; keeps: boolean } {
+  const faces = Array.from({ length: Math.max(1, emptyBoxes) }, () => rollFace(d10));
+  return { faces, keeps: faces.some((face) => face >= 6) };
+}
+
 function rollFace(d10: D10): number {
   const face = d10();
   if (!Number.isInteger(face) || face < 1 || face > 10) {

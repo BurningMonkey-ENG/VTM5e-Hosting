@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 
-import { healAction, saveSheetAction } from "@/actions/characters";
+import { healAction, remorseAction, saveSheetAction } from "@/actions/characters";
 import type { Sheet } from "@/character/changes";
 import { checkCreation, highestDots, ratingsLeft, savedXp, type CreationArea } from "@/character/creation";
 import { disciplineChoices } from "@/character/discipline-choices";
@@ -38,7 +38,7 @@ import { PowerPicker } from "./power-picker";
 import { RatingsLeft } from "./ratings-left";
 import { SkillBuildPicker } from "./skill-build-picker";
 import { SpecialtyPicker } from "./specialty-picker";
-import { TrackerPanel } from "./trackers";
+import { TrackerPanel, type TrackerRollKind } from "./trackers";
 import { useUnsavedWarning } from "./use-unsaved-warning";
 
 type Draft = Pick<Character, "name" | "traits" | "story">;
@@ -61,8 +61,8 @@ export function CharacterSheet(props: {
   const [step, setStep] = useState<CreationStep>("origin");
   const stepList = useRef<HTMLElement>(null);
   const [saving, setSaving] = useState(false);
-  const [healing, setHealing] = useState(false);
-  const [healNote, setHealNote] = useState("");
+  const [rolling, setRolling] = useState(false);
+  const [rollNote, setRollNote] = useState<{ kind: TrackerRollKind; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [choice, setChoice] = useState<PoolChoice>({
     attribute: "strength",
@@ -118,28 +118,28 @@ export function CharacterSheet(props: {
 
   function saveTrackers(next: Trackers) {
     setTrackers(next);
+    setRollNote(null); // It described the roll before this change.
     void save({ trackers }, { trackers: next }, (sheet) => showSaved(sheet));
   }
 
-  async function healHealth() {
-    setHealing(true);
-    let face = 0;
+  /** Rolls on the server for a tracker, and shows what the dice did. */
+  async function rollTracker(kind: TrackerRollKind) {
+    setRolling(true);
     const before = trackers;
+    let faces: number[] = [];
     await change(
       async () => {
-        const result = await healAction(character.id);
+        const result = await (kind === "heal" ? healAction : remorseAction)(character.id);
         if (!result.ok) return result;
-        face = result.value.face;
+        faces = result.value.faces;
         return { ok: true, value: result.value.sheet };
       },
       (sheet) => {
         showSaved(sheet);
-        const healed = before.health.superficial - sheet.trackers.health.superficial;
-        const hunger = face <= 5 ? `Hunger goes up to ${sheet.trackers.hunger}` : "Hunger stays the same";
-        setHealNote(`Rouse check: ${face}. ${hunger}. Healed ${healed} superficial.`);
+        setRollNote({ kind, text: rollText(kind, faces, before, sheet.trackers) });
       },
     );
-    setHealing(false);
+    setRolling(false);
   }
 
   async function saveDraft(): Promise<boolean> {
@@ -270,9 +270,9 @@ export function CharacterSheet(props: {
               traits={saved.traits}
               trackers={trackers}
               onChange={saveTrackers}
-              healing={healing}
-              healNote={healNote}
-              onHeal={() => void healHealth()}
+              rolling={rolling}
+              rollNote={rollNote}
+              onRoll={(kind) => void rollTracker(kind)}
             />
             {limitNote("Humanity")}
           </div>
@@ -643,6 +643,16 @@ const STORY_FIELDS = [
   { key: "desire", label: "Desire", long: true },
 ] as const;
 
+
+function rollText(kind: TrackerRollKind, faces: number[], before: Trackers, after: Trackers): string {
+  const dice = faces.join(", ");
+  if (kind === "heal") {
+    const hunger = faces.every((face) => face <= 5) ? `Hunger goes up to ${after.hunger}` : "Hunger stays the same";
+    return `Rouse check: ${dice}. ${hunger}. Healed ${before.health.superficial - after.health.superficial} superficial.`;
+  }
+  const humanity = faces.some((face) => face >= 6) ? "Humanity stays at" : "Humanity drops to";
+  return `Remorse: ${dice}. ${humanity} ${after.humanity}. The stains are gone.`;
+}
 
 const replaceAt = <T,>(items: readonly T[], index: number, item: T) => items.map((old, i) => (i === index ? item : old));
 const removeAt = <T,>(items: readonly T[], index: number) => items.filter((_, i) => i !== index);

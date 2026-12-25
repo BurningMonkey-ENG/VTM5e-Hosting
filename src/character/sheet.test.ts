@@ -29,9 +29,9 @@ describe("parsing a sheet", () => {
     expect(parseStory("nonsense").convictions).toEqual([]);
   });
 
-  it("puts stains on the Humanity that is left", () => {
-    expect(parseTrackers({ humanity: 8, stains: 5 }, traits).stains).toBe(5);
-    expect(parseTrackers({ humanity: 3, stains: 5 }, traits).stains).toBe(3);
+  it("keeps stains to the empty Humanity boxes", () => {
+    expect(parseTrackers({ humanity: 8, stains: 5 }, traits).stains).toBe(2);
+    expect(parseTrackers({ humanity: 3, stains: 5 }, traits).stains).toBe(5);
   });
 
   it("clamps numbers and drops unknown fields", () => {

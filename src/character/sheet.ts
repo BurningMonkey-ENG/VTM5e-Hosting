@@ -176,8 +176,7 @@ export function parseTrackers(value: unknown, traits: Traits): Trackers {
     willpower: damage(input.willpower, willpowerMax(traits)),
     hunger: whole(input.hunger, 0, 5, 1),
     humanity,
-    // At our table stains mark the Humanity that is left, not the empty boxes.
-    stains: whole(input.stains, 0, humanity),
+    stains: whole(input.stains, 0, 10 - humanity),
   };
 }
 

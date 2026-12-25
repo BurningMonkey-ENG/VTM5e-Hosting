@@ -115,4 +115,7 @@ The skills step only offers these. The Storyteller can write one in any skill.
 - Clicking a Health or Willpower box marks superficial damage. A second click makes it aggravated, and a third clears it.
 - After a day's sleep, the player or the Storyteller resets Willpower. This clears all superficial damage and leaves aggravated damage (homebrew).
 - Heal rolls a Rouse check, which can raise Hunger by 1. Either way it clears superficial Health damage: 1, 1, 2, 2, 3, 3, 3, 3, 4, 4 or 5 at Blood Potency 0 to 10. At Hunger 5 a vampire cannot heal this way. Aggravated damage is changed by hand.
-- Stains mark the Humanity a character still has (homebrew). Official V5 puts them on the empty boxes.
+- Stains fill the empty Humanity boxes from the right.
+- Remorse, at the end of a session, rolls to keep Humanity: see [dice-rules.md](dice-rules.md#remorse-rolls). The stains go either way.
+- Accept the loss gives up 1 Humanity and clears the stains without a roll. Official V5 allows this when there are more stains than empty boxes. The app leaves it to the table, so it works with any stain.
+- Stains beyond the empty boxes are not counted. Their aggravated Willpower damage and the 2 dice off every pool are marked by hand.

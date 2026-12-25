@@ -2,21 +2,24 @@
 
 import { useState, type ReactNode } from "react";
 
-import { healProblem } from "@/character/healing";
+import { clearStains, healProblem } from "@/character/healing";
 import { bloodValues, healthMax, undamaged, willpowerMax, type Damage, type Trackers, type Traits } from "@/character/sheet";
 import { buttonClass } from "@/components/ui/forms";
+
+export type TrackerRollKind = "heal" | "remorse";
 
 /** Health, Willpower, Hunger and Humanity. Every change is saved at once. */
 export function TrackerPanel(props: {
   traits: Traits;
   trackers: Trackers;
   onChange: (trackers: Trackers) => void;
-  healing: boolean;
-  /** What the last Rouse check for healing did. */
-  healNote: string;
-  onHeal: () => void;
+  /** True while the server rolls. */
+  rolling: boolean;
+  /** What the last roll did. */
+  rollNote: { kind: TrackerRollKind; text: string } | null;
+  onRoll: (kind: TrackerRollKind) => void;
 }) {
-  const { traits, trackers, onChange, healing, healNote, onHeal } = props;
+  const { traits, trackers, onChange, rolling, rollNote, onRoll } = props;
   const tooHungry = trackers.health.superficial > 0 && healProblem(trackers);
   const set = (change: Partial<Trackers>) => onChange({ ...trackers, ...change });
   return (
@@ -27,11 +30,11 @@ export function TrackerPanel(props: {
         damage={trackers.health}
         onChange={(health) => set({ health })}
       >
-        <button type="button" className={buttonClass} disabled={healing || healProblem(trackers) !== null} onClick={onHeal}>
-          {healing ? "Healing…" : `Heal ${bloodValues(traits.bloodPotency).mend} with a Rouse check`}
+        <button type="button" className={buttonClass} disabled={rolling || healProblem(trackers) !== null} onClick={() => onRoll("heal")}>
+          Heal {bloodValues(traits.bloodPotency).mend} with a Rouse check
         </button>
         <p role="status" className="text-sm text-ash">
-          {tooHungry || healNote}
+          {tooHungry || (rollNote?.kind === "heal" && rollNote.text)}
         </p>
       </DamageTrack>
       <DamageTrack
@@ -58,21 +61,44 @@ export function TrackerPanel(props: {
         <h3 className="text-xl font-bold">Humanity</h3>
         <Boxes
           marks={Array.from({ length: 10 }, (_, index) =>
-            index >= trackers.humanity ? "empty" : index >= trackers.humanity - trackers.stains ? "stained" : "full",
+            index < trackers.humanity ? "full" : index >= 10 - trackers.stains ? "superficial" : "empty",
           )}
         />
         <Counter
           label="Humanity"
           value={trackers.humanity}
-          max={10}
-          onChange={(humanity) => set({ humanity, stains: Math.min(trackers.stains, humanity) })}
+          max={10 - trackers.stains}
+          onChange={(humanity) => set({ humanity })}
         />
         <Counter
           label="Stains"
           value={trackers.stains}
-          max={trackers.humanity}
+          max={10 - trackers.humanity}
           onChange={(stains) => set({ stains })}
         />
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            className={buttonClass}
+            disabled={rolling || trackers.stains === 0}
+            onClick={() => onRoll("remorse")}
+          >
+            Roll Remorse
+          </button>
+          <button
+            type="button"
+            className={buttonClass}
+            disabled={rolling || trackers.stains === 0}
+            onClick={() => onChange(clearStains(trackers, false))}
+          >
+            Accept the loss
+          </button>
+        </div>
+        <p role="status" className="text-sm text-ash">
+          {rollNote?.kind === "remorse" && trackers.stains === 0
+            ? rollNote.text
+            : trackers.stains > 0 && "Remorse rolls to keep Humanity. Accepting gives up 1. Both clear the stains."}
+        </p>
       </div>
     </section>
   );
@@ -147,7 +173,7 @@ function DamageTrack(props: {
 }
 
 type DamageMark = "empty" | "superficial" | "aggravated";
-type Mark = DamageMark | "full" | "stained" | "hunger";
+type Mark = DamageMark | "full" | "hunger";
 
 function Boxes({ marks }: { marks: Mark[] }) {
   return (
@@ -159,10 +185,8 @@ function Boxes({ marks }: { marks: Mark[] }) {
   );
 }
 
-/** A slash is superficial, a cross is aggravated, as on the paper sheet. A stain is a slash over a Humanity box. */
+/** A slash is superficial, a cross is aggravated, as on the paper sheet. Stains are slashes too. */
 function Box({ mark }: { mark: Mark }) {
-  const filled = mark === "full" || mark === "stained";
-  const slashed = mark === "superficial" || mark === "aggravated" || mark === "stained";
   return (
     <svg aria-hidden viewBox="0 0 24 24" className="size-6">
       <rect
@@ -171,13 +195,13 @@ function Box({ mark }: { mark: Mark }) {
         width="21"
         height="21"
         strokeWidth="2.5"
-        className={`stroke-bone ${mark === "hunger" ? "fill-blood" : filled ? "fill-bone" : "fill-none"}`}
+        className={`stroke-bone ${mark === "hunger" ? "fill-blood" : mark === "full" ? "fill-bone" : "fill-none"}`}
       />
-      {slashed && (
+      {(mark === "superficial" || mark === "aggravated") && (
         <path
           d={`M5 19 19 5${mark === "aggravated" ? "M5 5l14 14" : ""}`}
-          strokeWidth={mark === "stained" ? "5" : "3"}
-          className={mark === "stained" ? "stroke-blood" : "stroke-bone"}
+          strokeWidth="3"
+          className="stroke-bone"
         />
       )}
     </svg>

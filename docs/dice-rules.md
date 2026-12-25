@@ -114,6 +114,17 @@ A Rouse check is one die, rolled when a vampire uses the Blood. It is not part o
 
 The Heal button on a sheet rolls one: see [character-rules.md](character-rules.md#trackers).
 
+## Remorse rolls
+
+A character with stains rolls Remorse at the end of the session, as in official V5. The pool is one die for each empty Humanity box without a stain, and at least one. Any 6 or higher keeps the Humanity. Otherwise it drops by 1. Either way the stains go. Skulls, crits, Hunger dice and rerolls do not apply.
+
+| Case | Empty boxes left | Dice | Humanity | What it checks |
+| --- | --- | --- | --- | --- |
+| M1 | 2 | 2, 6 | Same | One success is enough |
+| M2 | 2 | 5, 5 | −1 | 5 is not a success |
+| M3 | 0 | 7 | Same | There is always one die |
+| M4 | 3 | 1, 1, 8 | Same | Skulls do not cancel the success |
+
 ## Difficulty and flags
 
 The Storyteller may set a difficulty before or after the roll. It never changes the net score. While it is hidden, a player sees that there is one, but not its number or whether the roll passed. The crit, messy crit and bestial flags go to both the player and the Storyteller, and nothing happens automatically.

@@ -17,3 +17,13 @@ export function heal(trackers: Trackers, traits: Traits, hungrier: boolean): Tra
     hunger: Math.min(5, hunger + (hungrier ? 1 : 0)),
   };
 }
+
+/** The empty Humanity boxes without a stain. */
+export const cleanBoxes = ({ humanity, stains }: Trackers): number => 10 - humanity - stains;
+
+/** Ends a character's stains, after a Remorse roll or by accepting the loss. */
+export const clearStains = (trackers: Trackers, keepsHumanity: boolean): Trackers => ({
+  ...trackers,
+  humanity: Math.max(0, trackers.humanity - (keepsHumanity ? 0 : 1)),
+  stains: 0,
+});
