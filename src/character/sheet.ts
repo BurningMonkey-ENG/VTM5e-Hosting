@@ -98,6 +98,9 @@ export type CharacterStatus = "draft" | "pending" | "approved";
 /** Most dice one merit or flaw can add or take away. */
 export const MAX_ADVANTAGE_DICE = 5;
 
+/** Most characters in the Storyteller's notes on a sheet. */
+export const MAX_NOTE = 10000;
+
 /** Most entries in a list, such as merits. Longer lists are cut when read. */
 export const MAX_LIST = 40;
 const AGES = ["childer", "neonate", "ancilla"] as const;
