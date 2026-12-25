@@ -1,8 +1,18 @@
 -- Everything the app stores about the person who asks, for the download on the account page.
 -- It names each column, so a new one is left out until someone decides that it belongs here.
--- Left out on purpose, because other people keep it private or it is about them: a Storyteller's notes and
--- hidden difficulties, the sheet in a copy that a Storyteller kept, and the names, characters and rolls of
+-- Left out on purpose, because other people keep it private or it is about them: the text of a Storyteller's
+-- notes (the player only learns that there are some), hidden difficulties, the sheet in a copy that a Storyteller kept, and the names, characters and rolls of
 -- others. src/character/export/account-zip.ts tells the person so.
+
+-- Whether a Storyteller other than the person who asks has notes on this character.
+create function private.others_have_notes(p_character uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.storyteller_notes as n join public.chronicles as c on c.id = n.chronicle_id
+    where n.character_id = p_character and c.storyteller_id <> auth.uid()
+  );
+$$;
+revoke all on function private.others_have_notes(uuid) from public;
 
 create function public.export_my_data() returns jsonb
 language sql stable security definer set search_path = '' as $$
@@ -31,6 +41,7 @@ language sql stable security definer set search_path = '' as $$
       select coalesce(jsonb_agg(jsonb_build_object(
         'id', id, 'name', name, 'status', status, 'chronicleId', chronicle_id, 'tableId', table_id,
         'createdAt', created_at, 'updatedAt', updated_at, 'traits', traits, 'trackers', trackers, 'story', story,
+        'storytellerHasNotes', private.others_have_notes(id),
         'lastApproved', case when approved_in is not null then jsonb_build_object(
           'chronicleId', approved_in, 'traits', approved_traits, 'story', approved_story
         ) end
@@ -40,7 +51,8 @@ language sql stable security definer set search_path = '' as $$
     -- With the name of the player's own character, because the Storyteller can change the copy.
     'keptCopies', (
       select coalesce(jsonb_agg(jsonb_build_object(
-        'characterId', mine.id, 'name', mine.name, 'chronicleId', copy.chronicle_id, 'keptSince', copy.created_at
+        'characterId', mine.id, 'name', mine.name, 'chronicleId', copy.chronicle_id, 'keptSince', copy.created_at,
+        'storytellerHasNotes', private.others_have_notes(copy.id)
       ) order by copy.created_at), '[]')
       from public.characters as copy join public.characters as mine on mine.id = copy.copy_of
       where mine.owner_id = auth.uid()

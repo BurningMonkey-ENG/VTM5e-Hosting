@@ -601,7 +601,7 @@ describe("downloading account data", () => {
     expect(data.openLogins).toMatchObject([{ ipAddress: "192.0.2.1", browser: "Browser" }]);
     expect(data.loginHistory).toMatchObject([{ action: "login", ipAddress: "192.0.2.1" }]);
     expect(data.characters).toMatchObject([{ id: mara, name: "Mara", status: "draft", traits: TRAITS, lastApproved: { traits: TRAITS } }]);
-    expect(data.keptCopies).toMatchObject([{ characterId: mara, name: "Mara", chronicleId: chronicle }]);
+    expect(data.keptCopies).toMatchObject([{ characterId: mara, name: "Mara", chronicleId: chronicle, storytellerHasNotes: true }]);
     expect(data.tablesJoined).toMatchObject([{ chronicle: "Night", table: "Table 1" }]);
     expect(data.chroniclesRun).toEqual([]);
     const rolls = data.rolls.map((entry: any) => [entry.id, entry.difficulty, entry.difficultyHidden]);
@@ -624,6 +624,21 @@ describe("downloading account data", () => {
     ]);
     expect([data.characters, data.rolls, data.keptCopies, data.tablesJoined]).toEqual([[], [], [], []]);
     expect(JSON.stringify(data)).not.toMatch(/Ana|Mara/);
+  });
+
+  it("says which characters have notes by another Storyteller, also after they are sent back", async () => {
+    const mara = await approvedCharacter();
+    const own = await createCharacter(ST, "Own");
+    await as(ST, "select submit_character($1, $2)", [own, chronicle]);
+    const hasNotes = async (user: string) => (await exported(user)).characters.map((entry: any) => entry.storytellerHasNotes);
+    expect(await hasNotes(ANA)).toEqual([false]);
+    for (const id of [mara, own]) await as(ST, "select save_storyteller_note($1, 'SECRET')", [id]);
+    expect(await hasNotes(ANA)).toEqual([true]);
+    expect(await hasNotes(ST)).toEqual([false]);
+    await as(ST, "select release_character($1)", [mara]);
+    expect(await hasNotes(ANA)).toEqual([true]);
+    expect(JSON.stringify(await exported(ANA))).not.toContain("SECRET");
+    await expect(as(ANA, "select private.others_have_notes($1)", [own])).rejects.toThrow("permission denied");
   });
 
   it("needs a login", async () => {

@@ -87,7 +87,7 @@ export default function Page() {
         <LegalItem title="Characters">
           <p>
             A draft is yours alone. Once you send a character to a chronicle, its Storyteller sees the full sheet,
-            including the story and every later change. They can write notes on that sheet, which only they can see in
+            including the story and every later change. They can write notes on that sheet, which only they can read in
             the app.
           </p>
           <p>
@@ -149,8 +149,8 @@ export default function Page() {
           <li>Your password, because we only have a code of it.</li>
           <li>What others at your tables made, such as their usernames, characters and rolls.</li>
           <li>
-            Notes a Storyteller may have written about your characters, and difficulties they hid. They are private to
-            that Storyteller.
+            The text of notes a Storyteller wrote about your characters, and difficulties they hid. They are private to
+            that Storyteller. The file does say which of your characters have notes.
           </li>
           <li>The sheet in a copy that a Storyteller kept. The file only says that there is a copy.</li>
           <li>Your messages to us, and the technical logs of the companies that run the app.</li>

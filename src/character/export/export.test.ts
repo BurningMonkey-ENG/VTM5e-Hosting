@@ -85,6 +85,6 @@ it("puts all data and every character in one .zip, also when names repeat", asyn
   ]);
   const data = JSON.parse(strFromU8(files["data.json"]!));
   expect(data.account).toEqual({ username: "Ana" });
-  expect(data.about.notIncluded.join()).toContain("Notes that a Storyteller may have written");
+  expect(data.about.notIncluded.join()).toContain("The text of notes that a Storyteller wrote");
   expect((await read("a.xlsx", files["characters/mara (2).xlsx"]!)).sheet.name).toBe("mara");
 });

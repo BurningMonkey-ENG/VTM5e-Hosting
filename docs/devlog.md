@@ -10,7 +10,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **What the agent did:** every character has a "Download spreadsheet" button, and importing that file gives the same sheet again. The account page has "Download my data": one .zip with everything stored about that person, and a spreadsheet for each character. The privacy policy says what is in it and what is not.
 - **Instructions that mattered:** the spreadsheet has to import back cleanly. Do not hand out what others keep private without asking the owner first.
 - **What went wrong:** nothing recorded.
-- **Decisions:** the agent left out Storyteller notes, hidden difficulties and the sheets in copies that a Storyteller kept, and asked the owner about the notes. It also chose that only a character's player can download it, not the Storyteller.
+- **Decisions:** the owner decided that the download says which characters have Storyteller notes, but not what the notes say. The agent left out hidden difficulties and the sheets in copies that a Storyteller kept. It also chose that only a character's player can download it, not the Storyteller.
 - **Pull requests:** [#32](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/32)
 
 ## 2026-12-25: Importing the PDF sheet that tables really use

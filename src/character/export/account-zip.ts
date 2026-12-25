@@ -10,7 +10,7 @@ const ABOUT = {
   notIncluded: [
     "Your password. We only have a scrambled code of it.",
     "What other people at your tables made: their usernames, characters and rolls.",
-    "Notes that a Storyteller may have written about your characters, and difficulties that they hid.",
+    "The text of notes that a Storyteller wrote about your characters, and difficulties that they hid. storytellerHasNotes says which characters have notes.",
     "The sheets that a Storyteller kept of characters you took back. keptCopies says which ones there are.",
     "Messages you sent with the contact form. They are in our mailbox and not in the app.",
     "The technical logs of the companies that run the app.",
