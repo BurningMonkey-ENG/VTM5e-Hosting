@@ -14,12 +14,22 @@ export function LegalPage(props: { title: string; updated: string; children: Rea
   );
 }
 
-export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
+export function LegalSection({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="grid gap-3 [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_ul]:grid [&_ul]:gap-2">
+    <section id={id} className="grid gap-3 [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_ul]:grid [&_ul]:gap-2">
       <h2 className="text-2xl font-bold">{title}</h2>
       {children}
     </section>
+  );
+}
+
+/** One kind of data within a section. */
+export function LegalItem({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-2 border-l-2 border-line pl-4">
+      <h3 className="text-xl font-bold">{title}</h3>
+      {children}
+    </div>
   );
 }
 

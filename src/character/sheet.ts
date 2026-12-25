@@ -78,6 +78,8 @@ export interface Conviction {
 export interface Story {
   /** How long the character has been a vampire. It sets the starting XP. */
   age: "" | "childer" | "neonate" | "ancilla";
+  /** XP earned at the table before the character was in the app. It adds to the starting XP. */
+  extraXp: number;
   concept: string;
   clan: string;
   generation: string;
@@ -97,6 +99,9 @@ export type CharacterStatus = "draft" | "pending" | "approved";
 
 /** Most dice one merit or flaw can add or take away. */
 export const MAX_ADVANTAGE_DICE = 5;
+
+/** Most XP from earlier play that a sheet can hold. */
+export const MAX_EXTRA_XP = 500;
 
 /** Most characters in the Storyteller's notes on a sheet. */
 export const MAX_NOTE = 10000;
@@ -187,6 +192,7 @@ export function parseStory(value: unknown): Story {
   const input = record(value);
   return {
     age: AGES.find((age) => age === input.age) ?? "",
+    extraXp: whole(input.extraXp, 0, MAX_EXTRA_XP),
     concept: text(input.concept, SHORT_TEXT),
     clan: text(input.clan, SHORT_TEXT),
     generation: text(input.generation, SHORT_TEXT),

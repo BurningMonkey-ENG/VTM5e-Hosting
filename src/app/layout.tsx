@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Alegreya_Sans, Grenze } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { CookieNotice } from "@/components/legal/cookie-notice";
+
 import "./globals.css";
 
 const grenze = Grenze({
@@ -27,7 +29,10 @@ export const viewport: Viewport = { themeColor: "#0c0c0e" };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${grenze.variable} ${alegreyaSans.variable}`}>
-      <body>{children}</body>
+      <body>
+        <CookieNotice />
+        {children}
+      </body>
     </html>
   );
 }

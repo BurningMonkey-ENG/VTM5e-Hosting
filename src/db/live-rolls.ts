@@ -1,13 +1,25 @@
 "use client";
 
-import { createBrowserClient } from "@supabase/ssr";
+import { createBrowserClient, parseCookieHeader, serializeCookieHeader, type CookieOptions } from "@supabase/ssr";
 
 import { savedRoll, type RollRow, type SavedRoll } from "@/roller/saved-roll";
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./env";
+import { loginCookie, STAY_COOKIE } from "./login-cookies";
+
+/** This client can renew the login by itself, so it has to keep to the same lifetime as the server. */
+const cookies = {
+  getAll: () => parseCookieHeader(document.cookie).map(({ name, value }) => ({ name, value: value ?? "" })),
+  setAll(updates: { name: string; value: string; options: CookieOptions }[]) {
+    const stay = parseCookieHeader(document.cookie).some(({ name }) => name === STAY_COOKIE);
+    for (const { name, value, options } of updates) {
+      document.cookie = serializeCookieHeader(name, value, loginCookie(options, stay));
+    }
+  },
+};
 
 /** Calls back for every roll made or changed at a table. Returns a function that stops listening. */
 export function watchRolls(tableId: string, onRoll: (roll: SavedRoll) => void): () => void {
-  const db = createBrowserClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY);
+  const db = createBrowserClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, { cookies });
   const channel = db.channel(`rolls:${tableId}`).on(
     "postgres_changes",
     { event: "*", schema: "public", table: "rolls", filter: `table_id=eq.${tableId}` },

@@ -25,6 +25,26 @@ The official V5 creation rules, with two changes from our table: homebrew merits
 
 Thin-bloods are childer of the 14th generation or later, with Blood Potency 0. Humanity starts at 7.
 
+## Characters from before the app
+
+A character that was already played gets its earned XP on top of the starting XP, from 0 to 500.
+
+- The player fills in "XP from earlier play" in the origin step: everything it earned, spent or not. The Storyteller sees the amount and accepts it by approving the character. After that only the Storyteller changes it.
+- It pays the same prices as [starting XP](#spending-starting-xp). The rules for clan, generation, age and predator type still apply.
+- It opens every Discipline and a specialty in every skill with dots. Thin-Blood Alchemy stays with thin-bloods, who get no others this way.
+- The app does not count XP spent on specialties, rituals or ceremonies. The Storyteller checks those.
+
+### Importing a sheet
+
+A player can import a sheet from a fillable PDF, an .xlsx or a .csv file. It becomes a draft like any other, so the limits and the Storyteller's approval still apply.
+
+- The browser reads the file. Only the dots and text that it found are sent to the server, which checks them again.
+- A file counts as a V5 sheet when all 9 attributes have dots and at least 20 of the 27 skills are named. Anything else is refused.
+- What a file is comes from its contents, not from its name. Refused: macros (also in a renamed file), ActiveX, embedded files, links to other files, passwords, and files over 10 MB. Formulas and scripts inside a PDF are never run.
+- In a spreadsheet, the dots stand to the right of the trait's name: a number, marks such as ●●○, or one ticked cell for each dot.
+- In a PDF, the form fields have to be named after the traits, such as `Strength` or `Strength1` to `Strength5`.
+- The player sees what was found and what was not before importing.
+
 ## Predator types
 
 Each type gives one free dot in one of its Disciplines, a specialty and the dots below. The free dots count on top of the ones above.
@@ -75,7 +95,7 @@ A skill needs at least 1 dot to have a specialty. A new character gets:
 - one from the predator type
 - one in any skill
 
-The skills step only offers these. The Storyteller can write one in any skill.
+The skills step only offers these, unless the character has XP from earlier play. The Storyteller can write one in any skill.
 
 ## Spending starting XP
 
@@ -91,7 +111,7 @@ The skills step only offers these. The Storyteller can write one in any skill.
 
 - The app finds the cheapest way to reach the dots on the sheet, so players only set the dots they want.
 - A Discipline can be listed only once.
-- While creating a character, players are only offered the Disciplines of their clan and predator type. The Storyteller can add others.
+- While creating a character, players are only offered the Disciplines of their clan and predator type, unless they have XP from earlier play. The Storyteller can add others.
 - Merits, backgrounds, flaws and Discipline powers are picked by name. The lists hold only names, dots and the second Discipline a power needs, from the [official wiki](https://vtm.paradoxwikis.com). Homebrew ones, rituals and ceremonies are typed.
 - Each Discipline dot gives one power of its level or lower.
 - Nobody has to spend it. What is left stays saved on the character.
@@ -103,9 +123,9 @@ The skills step only offers these. The Storyteller can write one in any skill.
 - The sheet stops dots at what the free dots and starting XP pay for. A rating that is already higher stays until the player lowers it.
 - They also apply when a player sends a character for approval, and to dots the player changes while it waits.
 - A sheet with dots left can be sent. So can one with too few or extra flaws.
-- After approval, only the Storyteller changes clan, generation, age, predator type and skill build.
+- After approval, only the Storyteller changes clan, generation, age, predator type, skill build and XP from earlier play.
 - The Storyteller has no limits.
-- A character that was already approved can return to the same chronicle with the dots it had. If its clan, generation, age or predator type changed, the limits apply again.
+- A character that was already approved can return to the same chronicle with the dots it had. If its clan, generation, age, predator type, skill build or XP from earlier play changed, the limits apply again.
 - The Storyteller checks what the app cannot: specialties, Humanity, the dice a merit adds to rolls, and that predator type dots went to the right merits.
 
 [`src/character/creation.ts`](../src/character/creation.ts) shows the limits on the sheet, and the database enforces them. A test runs the same sheets through both.

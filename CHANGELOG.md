@@ -7,11 +7,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - A chronicle can have several tables, for groups that play in the same world. Each table has its own invite link, players, characters and roll log. Players see only their own table, and the Storyteller switches between all of them. Existing chronicles have one table with everything they had, and their invite links still work.
+- Import a character from a fillable PDF, an .xlsx or a .csv file. The browser reads the file, refuses macros and anything that is not a V5 sheet, and shows what it found before saving a draft. An empty spreadsheet to fill in can be downloaded.
+- "XP from earlier play" for characters that were played before the app. The player fills in what the character earned, it pays for dots like starting XP, and the Storyteller sees it before approving. It also opens Disciplines out of clan and more specialties.
+- Roll a Discipline, merit or background from the sheet in place of a skill. Discipline rolls add the bonus from Blood Potency.
+- Tick a skill's specialty next to the Roll button to add 1 die.
 - The Storyteller can write notes on every sheet in their chronicle. Only they see them.
 - Delete your account from the account page, which opens from your username in the menu. You confirm it through a link sent to your email, with your username and password. That removes your login, the chronicles you run and your other characters. A character in someone else's chronicle stays there with its sheet and rolls, but without your name, until the Storyteller removes it.
 - When a player takes an approved character back, or leaves the chronicle, the Storyteller keeps a copy of its latest sheet. The chronicle shows a notice. The copy goes once the character is approved there again.
 - A contact form that sends messages to the project's mailbox without showing its address.
-- A privacy policy and terms, linked at the bottom of every page and from sign-up.
+- A cookie notice on the first visit. It says what the app uses cookies for, and stays away once closed.
+- A "Keep me logged in" box on the login form. Without it, the login ends when the browser closes.
+- A privacy policy and terms, linked at the bottom of every page and from sign-up. The policy goes through each kind of data and says what it risks and how to lower that.
 - A devlog, `docs/devlog.md`, with entries back to the start of the project. Every pull request now adds one.
 - A menu with Characters, Chronicles and Dice tray: a bar at the top on wide screens, and a side menu behind a button on phones. The dice tray shows it too when you are logged in.
 - While placing attributes and skills, a bar shows how many dots of each level are left. It stays in view while scrolling, and a button clears the dots to start over.
@@ -38,6 +44,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- A sheet starts with nothing picked for a roll. Pick an attribute to roll, or pick it again to leave it out.
 - Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.
 - The free roller is now called the dice tray. Its address stays the same.
 - Any saved sheet can roll, also without a chronicle or approval. A saved draft opens for reading and rolling, with Edit sheet to go on. Rolls before approval are practice: nothing is saved or marked on the sheet.

@@ -102,6 +102,12 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
           />
         )}
       </div>
+      {storyteller && character.status === "pending" && character.story.extraXp > 0 && (
+        <p className="border-2 border-bone p-4">
+          <strong>{character.story.extraXp} XP from earlier play.</strong> The player added this for a character from before the app.
+          Approving the character accepts it. To change it, use Edit sheet.
+        </p>
+      )}
       {character.playerLeft && (
         <p className="text-ash">
           {PLAYER_LEFT[character.playerLeft]} You keep this sheet as it last was, and can go on using it or remove it.

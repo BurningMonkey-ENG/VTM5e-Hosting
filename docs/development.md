@@ -48,7 +48,7 @@ The form sends at most 10 messages an hour. Answering from Gmail shows the addre
 
 ## Personal data
 
-The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx>)) lists what the app stores, who can see it and how long it stays. Update it in the same pull request as a new kind of data, cookie, host or email service. A new table with personal data also has to be emptied by account deletion. The tests are under "deleting an account" in `src/db/schema.test.ts`.
+The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx>)) lists what the app stores, who can see it and how long it stays. Update it in the same pull request as a new kind of data, cookie, host or email service. The cookie notice only informs. A cookie that the app can work without, such as one for statistics, needs a real choice in that notice before it is set. A new table with personal data also has to be emptied by account deletion. The tests are under "deleting an account" in `src/db/schema.test.ts`.
 
 What stays after a deletion is the sheet and the rolls of a character in someone else's chronicle, without the player. Notes, once they exist, are not character data and have to go with the account.
 
@@ -77,6 +77,7 @@ The repository is public. Leave out names, email addresses, locations, links to 
 | [`src/components`](../src/components) | What pages are built from, grouped by feature (see below) |
 | [`src/actions`](../src/actions) | What forms and buttons run on the server |
 | [`src/character`](../src/character) | The sheet's fields and limits, and how it builds a dice pool |
+| [`src/character/import`](../src/character/import) | Reads a sheet from a PDF or spreadsheet, in the browser |
 | [`src/dice`](../src/dice) | The dice engine: rules only, no UI or database code |
 | [`src/contact`](../src/contact) | Checks and sends the messages of the contact form |
 | [`src/roller`](../src/roller) | Checks on roll requests, dice symbols and the roll log |
@@ -93,7 +94,7 @@ Components go in the folder of the feature they belong to:
 | `character` | The character sheet, its creation steps and its dice panel |
 | `chronicle` | Tables, invite link, roll log and the Storyteller's difficulty form |
 | `dice` | Dice, roll results and the dice tray |
-| `legal` | The layout of the privacy policy and terms, and the contact form |
+| `legal` | The layout of the privacy policy and terms, the contact form and the cookie notice |
 | `ui` | Parts that several features share: the site menu, buttons, form fields, badges |
 
 A test sits next to the file it tests. Imports from another folder start with `@/`, which stands for `src/`. Imports from the same folder start with `./`.

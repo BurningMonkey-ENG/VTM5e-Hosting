@@ -85,6 +85,7 @@ export const GENERATIONS = ["10th", "11th", "12th", "13th", "14th", "15th", "16t
 export interface Origin {
   /** Set when the choices do not go together. */
   problem: string | null;
+  /** Starting XP, with what the character earned in earlier play. */
   xp: number;
   bloodPotency: number;
   humanity: number;
@@ -98,7 +99,7 @@ export interface Origin {
   flaws: number;
 }
 
-type Choices = Pick<Story, "clan" | "generation" | "age" | "predatorType">;
+type Choices = Pick<Story, "clan" | "generation" | "age" | "predatorType" | "extraXp">;
 
 export function readOrigin(story: Choices): Origin {
   const age = AGES[story.age || "childer"];
@@ -108,7 +109,7 @@ export function readOrigin(story: Choices): Origin {
   const start = thinBlood ? 0 : generation === null ? 1 : generation >= 14 ? 0 : generation >= 12 ? 1 : 2;
   return {
     problem: findProblem(story, generation, thinBlood),
-    xp: age.xp,
+    xp: age.xp + story.extraXp,
     bloodPotency: start + (type?.bloodPotency ?? 0),
     humanity: 7 + age.humanity + (type?.humanity ?? 0),
     clanDisciplines: Object.hasOwn(CLAN_DISCIPLINES, story.clan) ? CLAN_DISCIPLINES[story.clan]! : [],

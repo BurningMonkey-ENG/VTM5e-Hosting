@@ -662,6 +662,13 @@ describe("creation limits", () => {
     ["Blood Potency 1 for a thin-blood", sheet({ bloodPotency: 1 }), { clan: "Thin-blood" }, false],
     ["a neonate who spends 15 XP", sheet({ attributes: [4, 3, 3, 3, 3] }), NEONATE, true],
     ["a neonate who spends 18 XP", sheet({ attributes: [4, 3, 3, 3, 3], merits: [5, 3] }), NEONATE, false],
+    ["18 XP with 3 XP from earlier play", sheet({ attributes: [4, 3, 3, 3, 3], merits: [5, 3] }), { ...NEONATE, extraXp: 3 }, true],
+    ["18 XP with 2 XP from earlier play", sheet({ attributes: [4, 3, 3, 3, 3], merits: [5, 3] }), { ...NEONATE, extraXp: 2.9 }, false],
+    ["a Discipline out of clan, with XP from earlier play", sheet({ disciplines: [["Potence", 1]] }), { ...TREMERE, extraXp: 7 }, true],
+    ["more XP from earlier play than the maximum", MAXED, { ...ANCILLA, extraXp: 1e30 }, false],
+    ["XP from earlier play below 0", sheet({ attributes: [4, 3, 3, 3, 3] }), { ...NEONATE, extraXp: -10 }, true],
+    ["XP from earlier play written as text", sheet({ merits: [5, 3] }), { extraXp: "50" }, false],
+    ["a generation too low, whatever the XP from earlier play", sheet({}), { generation: "9th", extraXp: 500 }, false],
     ["an ancilla who spends 35 XP", sheet({ disciplines: [["Auspex", 4]], bloodPotency: 2 }), ANCILLA, true],
     ["an ancilla whose predator type dot goes to the lower Discipline", sheet({ disciplines: [["Presence", 3], ["Celerity", 3]] }), { ...ANCILLA, clan: "Brujah", predatorType: "Alleycat" }, true],
     ["an ancilla in the 13th generation", sheet({}), { ...ANCILLA, generation: "13th" }, false],
@@ -725,6 +732,7 @@ describe("creation limits", () => {
           generation: pick(GENERATIONS),
           age: pick(Object.keys(AGES)),
           skillBuild: pick([...SKILL_BUILDS, ""]),
+          extraXp: pick([0, 60, 200, 500]),
         },
       );
     }
@@ -757,6 +765,25 @@ describe("creation limits", () => {
     await setStory({ ...ANCILLA, desire: "War" });
   });
 
+  it("let XP from earlier play in, and leave it to the Storyteller after approval", async () => {
+    const id = await createCharacter(ANA, "Old hand");
+    const setXp = (user: string, extraXp: number) =>
+      as(user, "update characters set story = $1 where id = $2", [{ ...NEONATE, extraXp }, id]);
+    await setTraits(ANA, id, sheet({ attributes: [5, 4, 3, 3] }));
+    await setXp(ANA, 0);
+    await expect(submit(id)).rejects.toThrow("over_creation_limits");
+    await setXp(ANA, 60);
+    await submit(id);
+    // A late change makes the Storyteller look again.
+    const [seen] = await as<{ version: number }>(ST, "select version from characters");
+    await setXp(ANA, 80);
+    const approve = (version: number) => as(ST, "select approve_character($1, $2)", [id, version]);
+    await expect(approve(seen!.version)).rejects.toThrow("sheet_changed");
+    await approve(seen!.version + 1);
+    await expect(setXp(ANA, 100)).rejects.toThrow("dots_locked");
+    await setXp(ST, 100);
+  });
+
   it("do not bind the Storyteller, and leave the player free to edit the rest", async () => {
     const id = await createCharacter(ANA, "Elder");
     await submit(id);
@@ -781,7 +808,7 @@ describe("creation limits", () => {
     await submit(id);
   });
 
-  it.each([["clan", "Tremere"], ["generation", "10th"], ["age", "ancilla"], ["predatorType", "Siren"]])(
+  it.each([["clan", "Tremere"], ["generation", "10th"], ["age", "ancilla"], ["predatorType", "Siren"], ["extraXp", 5]])(
     "check a returning character again when its %s changed",
     async (key, value) => {
       const id = await approvedCharacter();

@@ -1,5 +1,5 @@
 import { AGES, GENERATIONS, PREDATOR_TYPES, type Age } from "@/character/origins";
-import { CLANS, type Story } from "@/character/sheet";
+import { CLANS, MAX_EXTRA_XP, type Story } from "@/character/sheet";
 import { predatorSpecialties, skillNames } from "@/character/specialties";
 import { inputClass } from "@/components/ui/forms";
 
@@ -40,6 +40,24 @@ export function OriginFields({ story, onChange }: { story: Story; onChange: (cha
         }
         onChange={(predatorType) => onChange({ predatorType })}
       />
+      <label className="grid content-start gap-1.5">
+        <span className="font-bold">XP from earlier play</span>
+        <input
+          className={inputClass}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="0"
+          value={story.extraXp || ""}
+          onChange={(event) => {
+            const digits = event.target.value.replace(/\D/g, "");
+            onChange({ extraXp: Math.min(MAX_EXTRA_XP, Number(digits)) });
+          }}
+        />
+        <span className="text-sm text-ash">
+          Only for a character you already played: all the XP it earned, spent or not. The Storyteller sees it before approving.
+        </span>
+      </label>
     </section>
   );
 }

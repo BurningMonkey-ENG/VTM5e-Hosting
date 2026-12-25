@@ -68,7 +68,7 @@ describe("parsing a sheet", () => {
 });
 
 describe("building a pool", () => {
-  const choice = { attribute: "dexterity", skill: "stealth", advantages: [], modifier: 0 } as const;
+  const choice = { attribute: "dexterity", skill: "stealth", other: null, specialty: false, advantages: [], modifier: 0 } as const;
 
   it("adds the attribute and the skill (P1)", () => {
     expect(buildPool(traits, { ...choice, advantages: [] }).size).toBe(5);
@@ -97,9 +97,39 @@ describe("building a pool", () => {
     expect(buildPool(traits, { ...choice, advantages: [2] })).toEqual(buildPool(traits, { ...choice, advantages: [] }));
   });
 
+  it("adds one die for a ticked specialty (P6)", () => {
+    const pool = buildPool(traits, { ...choice, advantages: [], specialty: true });
+    expect(pool.size).toBe(6);
+    expect(pool.parts[2]).toEqual({ label: "Crowds", dots: 1, kind: "specialty" });
+  });
+
+  it("ignores a ticked specialty that the skill does not have (P7)", () => {
+    expect(buildPool(traits, { ...choice, advantages: [], skill: "brawl", specialty: true }).size).toBe(3);
+    expect(buildPool(traits, { ...choice, advantages: [], skill: null, specialty: true }).size).toBe(3);
+  });
+
+  it("rolls an attribute with a Discipline, and adds the Blood Potency bonus (P8, P9)", () => {
+    const vampire = { ...traits, disciplines: [{ name: "Auspex", dots: 2, powers: "" }] };
+    const auspex = { ...choice, skill: null, advantages: [], other: { list: "disciplines", index: 0 } } as const;
+    expect(buildPool({ ...vampire, bloodPotency: 1 }, { ...auspex, advantages: [] }).size).toBe(5);
+    const pool = buildPool({ ...vampire, bloodPotency: 2 }, { ...auspex, advantages: [] });
+    expect(pool.size).toBe(6);
+    expect(pool.parts.map((part) => part.label)).toEqual(["Dexterity", "Auspex", "Blood Potency"]);
+  });
+
+  it("rolls the dots of a merit or background, with or without an attribute (P10, P11)", () => {
+    const haven = { ...choice, skill: null, other: { list: "advantages", index: 2 } } as const;
+    expect(buildPool(traits, { ...haven, advantages: [] }).size).toBe(6);
+    expect(buildPool(traits, { ...haven, attribute: null, advantages: [] }).size).toBe(3);
+    // Bloodhound has 1 dot. Its +2 effect does not count on top while it is the one rolled.
+    expect(buildPool(traits, { ...haven, other: { list: "advantages", index: 0 }, advantages: [0] }).size).toBe(4);
+  });
+
   it("refuses unknown merits and bad input", () => {
     expect(() => buildPool(traits, { ...choice, advantages: [7] })).toThrow("not on the sheet");
     expect(() => parsePoolChoice({ skill: "stealth" })).toThrow("Pick an attribute");
+    expect(() => parsePoolChoice({ attribute: "wits", other: { list: "skills", index: 0 } })).toThrow("Unknown Discipline");
+    expect(() => buildPool(traits, { ...choice, skill: null, advantages: [], other: { list: "advantages", index: 1 } })).toThrow("not on the sheet");
     expect(() => parsePoolChoice({ attribute: "wits", modifier: 11 })).toThrow("modifier");
     expect(() => parsePoolChoice({ attribute: "wits", skill: "luck" })).toThrow("Unknown skill");
   });

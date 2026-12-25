@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { mergeChanges, type Sheet } from "@/character/changes";
 import { cleanBoxes, clearStains, heal, healProblem } from "@/character/healing";
-import { MAX_NOTE, type Trackers } from "@/character/sheet";
+import { MAX_NOTE, parseStory, parseTrackers, parseTraits, type Trackers } from "@/character/sheet";
 import { requireUser } from "@/db/auth";
 import {
   approveCharacter,
@@ -32,6 +32,16 @@ export async function createCharacterAction(_: FormState, form: FormData): Promi
   const result = await attempt(async () => createCharacter(checkName(name)));
   if (!result.ok) return { error: result.error, values: { name } };
   redirect(`/characters/${result.value}`);
+}
+
+/** Saves a sheet that the browser read from a file, as a draft. The parsers check it like any other sheet. */
+export async function importCharacterAction(name: string, sheet: unknown): Promise<Result<string>> {
+  await requireUser("/characters");
+  const { traits: dots, trackers, story } = (typeof sheet === "object" && sheet !== null ? sheet : {}) as Partial<Record<keyof Sheet, unknown>>;
+  const traits = parseTraits(dots);
+  return attempt(async () =>
+    createCharacter(checkName(String(name).trim()), { traits, trackers: parseTrackers(trackers, traits), story: parseStory(story) }),
+  );
 }
 
 /**

@@ -6,6 +6,8 @@ import { MAX_POOL } from "@/roller/request";
 const KIND_NAMES: Record<NonNullable<PoolPart["kind"]>, string> = {
   attribute: "Attribute",
   skill: "Skill",
+  specialty: "Specialty",
+  discipline: "Discipline",
   merit: "Merit",
   background: "Background",
   flaw: "Flaw",
@@ -22,7 +24,7 @@ export function PoolBreakdown({ pool, roll }: { pool: Pool; roll: Roll }) {
       <ul>
         {pool.parts.map((part, index) => {
           const kind = part.kind && KIND_NAMES[part.kind];
-          const base = part.kind === "attribute" || part.kind === "skill" || (!part.kind && index === 0);
+          const base = part.kind === "attribute" || part.kind === "skill" || part.kind === "discipline" || index === 0;
           return (
             <li key={index} className="flex items-baseline justify-between gap-3 border-b-2 border-line py-1">
               <span className="min-w-0 break-words">

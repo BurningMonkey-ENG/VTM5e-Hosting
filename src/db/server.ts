@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./env";
+import { loginCookie, STAY_COOKIE } from "./login-cookies";
 
 /** Acts as the signed-in user, so the database's access rules apply. */
 export async function userDb() {
@@ -14,7 +15,9 @@ export async function userDb() {
       getAll: () => store.getAll(),
       setAll(updates) {
         try {
-          for (const { name, value, options } of updates) store.set(name, value, options);
+          // Next keeps a deleted cookie in here with an empty value, so `has` would say yes.
+          const stay = Boolean(store.get(STAY_COOKIE)?.value);
+          for (const { name, value, options } of updates) store.set(name, value, loginCookie(options, stay));
         } catch {
           // Pages cannot write cookies. src/proxy.ts refreshes the session instead.
         }
