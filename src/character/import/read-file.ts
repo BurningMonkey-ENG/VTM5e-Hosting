@@ -1,7 +1,7 @@
 import { ImportError } from "./file-error";
-import { buildSheet, noFindings, type ImportedSheet } from "./match-sheet";
+import { buildSheet, type ImportedSheet } from "./match-sheet";
 import { readFields, readPdfFields } from "./pdf";
-import { readGrid } from "./read-grid";
+import { readTabs } from "./read-grid";
 import { readCsv, readWorkbook } from "./spreadsheet";
 
 const MAX_BYTES = 10_000_000;
@@ -15,6 +15,9 @@ export async function readSheetFile(file: { name: string; size: number; arrayBuf
   if (["xlsm", "xltm", "xlam", "xlsb", "xla", "xll", "xls", "xlt"].includes(extension)) {
     throw new ImportError(`Files that end in .${extension} can hold macros, so they are refused. Save a copy as .xlsx or .csv.`);
   }
+  if (["ods", "numbers", "tsv", "txt"].includes(extension)) {
+    throw new ImportError(`The app cannot read .${extension} files. Open it in your spreadsheet app and save a copy as .xlsx or .csv.`);
+  }
   if (!["pdf", "xlsx", "csv"].includes(extension)) {
     throw new ImportError("Pick a PDF that was filled in on a computer, or an .xlsx or .csv spreadsheet.");
   }
@@ -24,12 +27,14 @@ export async function readSheetFile(file: { name: string; size: number; arrayBuf
   const bytes = new Uint8Array(await file.arrayBuffer());
   const starts = (mark: string) => [...mark].every((letter, index) => bytes[index] === letter.charCodeAt(0));
   const matches = { pdf: starts("%PDF-"), xlsx: starts("PK\x03\x04"), csv: !starts("%PDF-") && !starts("PK") && !starts("MZ") };
+  // Excel wraps a workbook with a password in its old file format.
+  if (extension === "xlsx" && starts("\xd0\xcf\x11\xe0")) {
+    throw new ImportError("This spreadsheet has a password, or is an old Excel file. Save a copy as a plain .xlsx without a password.");
+  }
   if (!matches[extension as keyof typeof matches]) {
     throw new ImportError(`This file ends in .${extension}, but it is something else inside.`);
   }
 
   if (extension === "pdf") return buildSheet(readFields(await readPdfFields(bytes)));
-  const findings = noFindings();
-  for (const rows of extension === "csv" ? [readCsv(bytes)] : readWorkbook(bytes)) readGrid(rows, findings);
-  return buildSheet(findings);
+  return buildSheet(readTabs(extension === "csv" ? [readCsv(bytes)] : readWorkbook(bytes)));
 }
