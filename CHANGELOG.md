@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Delete your account from the account page, which opens from your username in the menu. It asks for your password and removes your login, characters and the chronicles you run. Your rolls in other chronicles stay in their log, without a name.
+- A privacy policy and terms, linked at the bottom of every page and from sign-up.
 - A menu with Characters, Chronicles and Dice tray: a bar at the top on wide screens, and a side menu behind a button on phones. The dice tray shows it too when you are logged in.
 - While placing attributes and skills, a bar shows how many dots of each level are left. It stays in view while scrolling, and a button clears the dots to start over.
 - Players create a character in steps: origin, attributes, skills, Disciplines, merits and story. Each step saves the sheet, and the last one shows all of it.

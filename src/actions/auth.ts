@@ -7,8 +7,10 @@ import {
   changePassword,
   confirmEmailLink,
   currentUser,
+  deleteAccount,
   logIn,
   logOut,
+  requireUser,
   sendPasswordReset,
   signUp,
   type EmailLink,
@@ -90,6 +92,13 @@ export async function resetAction(_: FormState, form: FormData): Promise<FormSta
   });
   if (!result.ok) return { error: result.error };
   redirect("/characters");
+}
+
+export async function deleteAccountAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireUser("/account");
+  const result = await attempt(() => deleteAccount(field(form, "password")));
+  if (!result.ok) return { error: result.error };
+  redirect("/account/deleted");
 }
 
 function checkPassword(password: string) {

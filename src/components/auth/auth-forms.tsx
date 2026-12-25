@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 
-import { confirmAction, forgotAction, logInAction, resetAction, signUpAction } from "@/actions/auth";
+import {
+  confirmAction,
+  deleteAccountAction,
+  forgotAction,
+  logInAction,
+  resetAction,
+  signUpAction,
+} from "@/actions/auth";
 import { ActionForm, Field } from "@/components/ui/forms";
 
 export function SignUpForm({ next }: { next: string }) {
@@ -27,7 +34,7 @@ export function SignUpForm({ next }: { next: string }) {
             defaultValue={values.username}
             minLength={3}
             maxLength={20}
-            hint="This is the only thing other players see."
+            hint="The name the people in your chronicles see."
           />
           <Field
             label="Email"
@@ -35,7 +42,7 @@ export function SignUpForm({ next }: { next: string }) {
             type="email"
             autoComplete="email"
             defaultValue={values.email}
-            hint="Only used to verify your account and reset your password."
+            hint="Only used to log in, verify your account and reset your password."
           />
           <Field
             label="Password"
@@ -48,6 +55,17 @@ export function SignUpForm({ next }: { next: string }) {
           <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" name="age" required className="size-5 accent-blood" />I am 16 or older
           </label>
+          <p>
+            By creating an account you accept the{" "}
+            <Link className="underline" href="/terms">
+              terms
+            </Link>
+            . The{" "}
+            <Link className="underline" href="/privacy">
+              privacy policy
+            </Link>{" "}
+            says what we store.
+          </p>
         </>
       )}
     </ActionForm>
@@ -107,6 +125,24 @@ export function ResetForm() {
         autoComplete="new-password"
         minLength={8}
         hint="At least 8 characters."
+      />
+    </ActionForm>
+  );
+}
+
+export function DeleteAccountForm() {
+  return (
+    <ActionForm
+      action={deleteAccountAction}
+      submit="Delete my account"
+      confirm="Delete your account for good? Nobody can bring it back."
+    >
+      <Field
+        label="Your password"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        hint="To make sure it is you."
       />
     </ActionForm>
   );

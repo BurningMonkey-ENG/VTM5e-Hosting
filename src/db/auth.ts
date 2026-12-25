@@ -1,9 +1,10 @@
 import "server-only";
 
+import { createClient } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { hasDatabase } from "./env";
+import { hasDatabase, SUPABASE_PUBLIC_KEY, SUPABASE_URL } from "./env";
 import { adminDb, check, userDb, UserError } from "./server";
 
 export interface User {
@@ -73,6 +74,27 @@ export async function confirmEmailLink(token: string, type: EmailLink): Promise<
 export async function changePassword(password: string): Promise<void> {
   const { error } = await (await userDb()).auth.updateUser({ password });
   if (error) throw authError(error);
+}
+
+/** Deletes the signed-in user for good. The password shows that it is them, not someone at their open screen. */
+export async function deleteAccount(password: string): Promise<void> {
+  const { data } = await (await userDb()).auth.getClaims();
+  if (!data?.claims.email) throw new UserError("Log in again first.");
+  const { sub: id, email } = data.claims;
+  // Apart from userDb, so that checking the password leaves the login cookies as they are.
+  const { error: refused } = await createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  }).auth.signInWithPassword({ email, password });
+  if (refused?.code === "invalid_credentials") throw new UserError("That is not your password.");
+  if (refused) throw authError(refused);
+
+  const admin = adminDb();
+  const { error } = await admin.auth.admin.deleteUser(id);
+  if (error) throw authError(error);
+  // The account is gone by now, so a failure here is for our logs and not for the person.
+  const { error: kept } = await admin.rpc("forget_login_records", { p_user: id });
+  if (kept) console.error("Login records were not cleared", kept.message);
+  await logOut();
 }
 
 function authError(error: { code?: string | undefined; message: string }): Error {

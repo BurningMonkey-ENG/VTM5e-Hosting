@@ -11,6 +11,7 @@ const SUPABASE = `
   create role anon; create role authenticated; create role service_role bypassrls;
   create schema auth;
   create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+  create table auth.audit_log_entries (id uuid primary key default gen_random_uuid(), payload json);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
   grant usage on schema public, auth to anon, authenticated, service_role;
@@ -207,6 +208,73 @@ function sheet(dots: {
 }
 const repeat = (count: number, dots: number) => Array<number>(count).fill(dots);
 const MAXED = sheet({ attributes: repeat(9, 5), skills: repeat(27, 5), disciplines: [["Auspex", 5]], bloodPotency: 10 });
+
+describe("deleting an account", () => {
+  const remove = (user: string) => db.query("delete from auth.users where id = $1", [user]);
+  const addRoll = (character: string, roller: string) =>
+    as(
+      null,
+      `insert into rolls (chronicle_id, character_id, roller_id, character_name, pool, roll)
+       values ($1, $2, $3, 'Mara', '{}', '{}')`,
+      [chronicle, character, roller],
+    );
+
+  it("removes a player's data, and keeps their rolls in the log without a name", async () => {
+    const id = await approvedCharacter();
+    await addRoll(id, ANA);
+    await addRoll(id, ST); // The Storyteller can roll for a player's character.
+    await addRoll(await createCharacter(ST, "Mara"), ST);
+    await remove(ANA);
+    expect(await as(null, "select username from profiles order by 1")).toEqual([
+      { username: "Ben" },
+      { username: "Story" },
+    ]);
+    expect(await as(null, "select id from characters where owner_id <> $1", [ST])).toEqual([]);
+    expect(await as(null, "select user_id from chronicle_members")).toEqual([]);
+    expect(await as(ST, "select character_name as name, roller_id as roller from rolls order by 1, 2")).toEqual([
+      { name: "Deleted character", roller: ST },
+      { name: "Deleted character", roller: null },
+      { name: "Mara", roller: ST },
+    ]);
+  });
+
+  it("removes a Storyteller's chronicles, and returns the players' characters as drafts", async () => {
+    const id = await approvedCharacter();
+    await addRoll(id, ANA);
+    const own = await createCharacter(ST, "Own");
+    await as(ST, "select submit_character($1, $2)", [own, chronicle]);
+    await remove(ST);
+    expect(await as(null, "select id from chronicles")).toEqual([]);
+    expect(await as(null, "select id from rolls")).toEqual([]);
+    expect(await as(null, "select id, status, chronicle_id from characters")).toEqual([
+      { id, status: "draft", chronicle_id: null },
+    ]);
+  });
+
+  it("is not something a user can do in the database, to themselves or others", async () => {
+    await expect(as(ANA, "delete from profiles")).rejects.toThrow("permission denied");
+    await expect(as(ANA, "delete from auth.users")).rejects.toThrow("permission denied");
+    await expect(as(ANA, "select forget_login_records($1)", [ANA])).rejects.toThrow("permission denied");
+    await expect(as("anon", "select forget_login_records($1)", [ANA])).rejects.toThrow("permission denied");
+  });
+
+  it("clears that person's login records only, and only once the account is gone", async () => {
+    await db.exec("delete from auth.audit_log_entries");
+    for (const payload of [
+      { actor_id: ANA, action: "login" },
+      { actor_id: "admin", action: "user_deleted", traits: { user_id: ANA } },
+      { actor_id: BEN, action: "login" },
+    ]) {
+      await db.query("insert into auth.audit_log_entries (payload) values ($1)", [payload]);
+    }
+    const forget = () => as(null, "select forget_login_records($1)", [ANA]);
+    await expect(forget()).rejects.toThrow("not_allowed");
+    await remove(ANA);
+    await forget();
+    const { rows } = await db.query("select payload ->> 'actor_id' as actor from auth.audit_log_entries");
+    expect(rows).toEqual([{ actor: BEN }]);
+  });
+});
 
 it("has an index for every foreign key, so deleting a row does not scan whole tables", async () => {
   const { rows } = await db.query(`

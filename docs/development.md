@@ -36,6 +36,10 @@ In the Supabase dashboard, under Authentication:
 2. **Emails, SMTP Settings:** add a mailbox to send from. Without one, only the project's own team gets emails.
 3. **Emails, Templates:** paste `supabase/templates/confirmation.html` into "Confirm signup" and `recovery.html` into "Reset password".
 
+## Personal data
+
+The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx>)) lists what the app stores, who can see it and how long it stays. Update it in the same pull request as a new kind of data, cookie, host or email service. A new table with personal data also has to be emptied by account deletion: the tests are under "deleting an account" in `src/db/schema.test.ts`.
+
 ## Code layout
 
 | Path | Contents |
@@ -55,10 +59,11 @@ Components go in the folder of the feature they belong to:
 
 | Folder in `src/components` | Contents |
 | --- | --- |
-| `auth` | Login, sign-up and password forms |
+| `auth` | Login, sign-up, password and account deletion forms |
 | `character` | The character sheet, its creation steps and its dice panel |
 | `chronicle` | Invite link, roll log and the Storyteller's difficulty form |
 | `dice` | Dice, roll results and the dice tray |
+| `legal` | The layout and contact details of the privacy policy and terms |
 | `ui` | Parts that several features share: the site menu, buttons, form fields, badges |
 
 A test sits next to the file it tests. Imports from another folder start with `@/`, which stands for `src/`. Imports from the same folder start with `./`.
