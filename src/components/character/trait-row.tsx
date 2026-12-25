@@ -23,7 +23,7 @@ export function TraitRow(props: {
   const label = (
     <span className="min-w-0 text-left">
       <span className="block text-lg"><bdi>{name}</bdi></span>
-      {note && <span className="block text-sm break-words opacity-75"><bdi>{note}</bdi></span>}
+      {note && <span className={`block text-sm break-words ${selected ? "" : "text-ash"}`}><bdi>{note}</bdi></span>}
     </span>
   );
   const row = "flex min-h-11 w-full items-center justify-between gap-2";
@@ -35,7 +35,7 @@ export function TraitRow(props: {
           aria-pressed={selected}
           disabled={disabled}
           onClick={onPick}
-          className={`${row} px-2 ${selected ? "cursor-pointer bg-blood" : "cursor-pointer hover:bg-panel disabled:cursor-default disabled:bg-transparent disabled:opacity-50"}`}
+          className={`${row} px-2 ${selected ? "cursor-pointer bg-blood" : "cursor-pointer hover:bg-panel disabled:cursor-default disabled:bg-transparent disabled:opacity-70"}`}
         >
           {label}
           {children}

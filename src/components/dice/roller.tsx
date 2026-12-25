@@ -49,13 +49,15 @@ export function Roller() {
   return (
     <>
       <form
+        data-bar="bottom"
         className="z-10 order-2 grid gap-3.5 border-t-2 border-line bg-night px-4 py-3.5 max-md:tall:sticky max-md:tall:bottom-0 md:order-none md:col-start-1 md:gap-4 md:border-0 md:px-8 md:pt-0 md:pb-8 lg:px-10"
         onSubmit={(event) => {
           event.preventDefault();
+          if (pending) return;
           void send({ action: "roll", pool, hunger, ruleset });
         }}
       >
-        <div className="grid grid-cols-3 gap-3 md:grid-cols-1 md:gap-0">
+        <div className="grid grid-cols-3 gap-3 max-[22rem]:gap-2 md:grid-cols-1 md:gap-0">
           <Stepper label="Dice pool" value={pool} min={1} max={MAX_POOL} onChange={setPool} />
           <Stepper label="Hunger" value={hunger} min={0} max={5} onChange={setHunger} />
           <Stepper
@@ -77,8 +79,8 @@ export function Roller() {
           </fieldset>
           <button
             type="submit"
-            disabled={pending}
-            className="min-h-13 cursor-pointer bg-bone font-display text-[1.7rem] leading-none font-semibold whitespace-nowrap text-night hover:bg-white disabled:cursor-wait md:min-h-18 md:text-4xl md:font-bold"
+            aria-disabled={pending}
+            className="min-h-13 cursor-pointer bg-bone font-display text-[1.7rem] leading-none font-semibold whitespace-nowrap text-night hover:bg-white aria-disabled:cursor-wait md:min-h-18 md:text-4xl md:font-bold"
           >
             {roll ? "Roll again" : "Roll"}
           </button>

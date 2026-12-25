@@ -13,13 +13,16 @@ import { ManageTables } from "@/components/chronicle/manage-tables";
 import { TableTabs } from "@/components/chronicle/table-tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ActionForm } from "@/components/ui/forms";
-import { requireUser } from "@/db/auth";
+import { currentUser, requireUser } from "@/db/auth";
 import { getChronicle, listChronicleCharacters } from "@/db/chronicles";
 import { listRolls } from "@/db/rolls";
 import { countWaitingSpends } from "@/db/xp";
 import { isolate } from "@/text/plain-text";
 
-export const metadata: Metadata = { title: "Chronicle" };
+export async function generateMetadata({ params }: PageProps<"/chronicles/[id]">): Promise<Metadata> {
+  const chronicle = (await currentUser()) && (await getChronicle((await params).id));
+  return { title: chronicle ? isolate(chronicle.name) : "Chronicle" };
+}
 
 export default async function Page({ params, searchParams }: PageProps<"/chronicles/[id]">) {
   const [{ id }, search] = await Promise.all([params, searchParams]);
@@ -43,8 +46,22 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
   const unused = tables.length > 1 && chronicle.members.length + characters.length + rolls.length === 0;
   const people = [{ id: chronicle.storytellerId, username: chronicle.storyteller }, ...chronicle.members];
 
+  const invite = chronicle.inviteCode && (
+    <section className="grid gap-3">
+      <h2 className="text-2xl font-bold">Invite players</h2>
+      <InviteLink code={chronicle.inviteCode} />
+      <ActionForm
+        action={resetInviteAction}
+        submit="Replace the link"
+        secondary
+        confirm="Replace the invite link? The old one stops working."
+        hidden={{ chronicle: id, table: table.id }}
+      />
+    </section>
+  );
+
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+    <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:grid-rows-[auto_1fr]">
       <div className="grid content-start gap-8">
         <header>
           <h1 dir="auto" className="font-display text-5xl leading-none font-bold break-words">{chronicle.name}</h1>
@@ -70,21 +87,15 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
               <ActionForm action={dismissNoticeAction} submit="Got it" secondary hidden={{ character: character.id }} />
             </section>
           ))}
+        {chronicle.members.length === 0 && invite}
+      </div>
 
-        {chronicle.inviteCode && (
-          <section className="grid gap-3">
-            <h2 className="text-2xl font-bold">Invite players</h2>
-            <InviteLink code={chronicle.inviteCode} />
-            <ActionForm
-              action={resetInviteAction}
-              submit="Replace the link"
-              secondary
-              confirm="Replace the invite link? The old one stops working."
-              hidden={{ chronicle: id, table: table.id }}
-            />
-          </section>
-        )}
+      {/* On phones the rolls come before the lists and settings. */}
+      <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <RollLog key={table.id} tableId={table.id} initial={rolls} people={people} storyteller={storyteller} />
+      </div>
 
+      <div className="grid min-w-0 content-start gap-8">
         <section className="grid gap-2">
           <h2 className="text-2xl font-bold">{storyteller ? "Characters" : "My characters here"}</h2>
           {characters.length === 0 && (
@@ -163,6 +174,7 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
                     <ActionForm
                       action={removeMemberAction}
                       submit={member.id === user.id ? "Leave" : "Remove"}
+                      submitLabel={member.id === user.id ? "Leave this table" : `Remove ${member.username}`}
                       secondary
                       confirm={
                         member.id === user.id
@@ -178,10 +190,10 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
           </ul>
         </section>
 
+        {chronicle.members.length > 0 && invite}
+
         {storyteller && <ManageTables key={table.id} chronicleId={id} table={table} unused={unused} />}
       </div>
-
-      <RollLog key={table.id} tableId={table.id} initial={rolls} people={people} storyteller={storyteller} />
     </div>
   );
 }

@@ -46,6 +46,15 @@ Messages go to a Gmail mailbox, and its address must not appear on the site or i
 
 The form sends at most 10 messages an hour. Answering from Gmail shows the address to that person.
 
+## Accessibility
+
+The app aims for WCAG 2.2 level AA. The [accessibility page](<../src/app/(app)/accessibility/page.tsx>) says so to the players, so update it when something there stops being true.
+
+- Use `border-edge` around fields and buttons, and `border-line` only between rows. `contrast.test.ts` checks the colours.
+- When a button makes itself disappear, move the keyboard focus with `useKeepFocus`.
+- For a button that is off for a moment or at a limit, use `aria-disabled` and ignore the press. `disabled` drops the focus.
+- A bar that stays in view needs `data-bar="top"` or `data-bar="bottom"`, so it does not cover what has the focus.
+
 ## Personal data
 
 The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx>)) lists what the app stores, who can see it and how long it stays. Update it in the same pull request as a new kind of data, cookie, host or email service. The cookie notice only informs. A cookie that the app can work without, such as one for statistics, needs a real choice in that notice before it is set. Add a line to [`policy-changes.ts`](../src/components/legal/policy-changes.ts) for every change that matters to people. That sets the date on the page, and shows a notice to everyone with an account until they close it. A new table or column with personal data also has to be added to the account download, which is `export_my_data` in the newest migration that has it, unless someone else keeps it private. Then the policy and `src/character/export/account-zip.ts` say that it is left out. It also has to be emptied by account deletion. The tests are under "deleting an account" in `src/db/schema.test.ts`.

@@ -10,14 +10,17 @@ import { tablePath } from "@/components/chronicle/table-tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { buttonClass, inputClass } from "@/components/ui/classes";
 import { ActionForm } from "@/components/ui/forms";
-import { requireUser } from "@/db/auth";
+import { currentUser, requireUser } from "@/db/auth";
 import { getCharacter, getStorytellerNote } from "@/db/characters";
 import { listChronicles } from "@/db/chronicles";
 import { latestRoll } from "@/db/rolls";
 import { getXp } from "@/db/xp";
 import { isolate } from "@/text/plain-text";
 
-export const metadata: Metadata = { title: "Character" };
+export async function generateMetadata({ params }: PageProps<"/characters/[id]">): Promise<Metadata> {
+  const character = (await currentUser()) && (await getCharacter((await params).id));
+  return { title: character ? isolate(character.name) : "Character" };
+}
 
 export default async function Page({ params, searchParams }: PageProps<"/characters/[id]">) {
   const [{ id }, search] = await Promise.all([params, searchParams]);
@@ -39,9 +42,27 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
     0,
   );
   const note = chronicle && storyteller ? await getStorytellerNote(id, chronicle.id) : null;
+  // The Storyteller answers a waiting character at the top. Every other step back sits below the sheet.
+  const reviewing = storyteller && !owner && character.status === "pending";
+  const release = character.status !== "draft" && (owner || storyteller) && (
+    <ActionForm
+      action={releaseAction}
+      submit={playerLeft ? "Remove" : owner ? "Take back to draft" : "Send back"}
+      secondary
+      confirm={
+        playerLeft
+          ? `Delete ${isolate(character.name)} for good? Its rolls stay in the log.`
+          : owner && !storyteller && character.status === "approved"
+            ? "This character becomes a draft and has to be approved again before its rolls show in the log. Your Storyteller keeps a copy of the sheet as it is now."
+            : "This character becomes a draft and has to be approved again before its rolls show in the log."
+      }
+      hidden={{ character: id }}
+      className="flex flex-wrap items-center gap-2"
+    />
+  );
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 2xl:max-w-[108rem]">
+    <div className="mx-auto grid max-w-7xl gap-x-8 gap-y-4 2xl:max-w-[108rem]">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <StatusBadge status={character.status} />
         {chronicle && table && (
@@ -50,16 +71,17 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
             {chronicle.tables.length > 1 && `, ${isolate(table.name)}`}
           </Link>
         )}
-        {owner && character.status === "draft" && (
-          <>
-            {chronicles.length > 0 ? (
-              <ActionForm
-                action={submitAction}
-                submit="Send for approval"
-                hidden={{ character: id }}
-                className="flex flex-wrap items-center gap-2"
-              >
-                <select name="table" aria-label="Chronicle and table" className={`${inputClass} w-auto max-w-60`}>
+        {owner &&
+          character.status === "draft" &&
+          (chronicles.length > 0 ? (
+            <ActionForm
+              action={submitAction}
+              submit="Send for approval"
+              hidden={{ character: id }}
+              className="flex flex-wrap items-center gap-2"
+            >
+              <div className="w-60 max-w-full">
+                <select name="table" aria-label="Chronicle and table" className={inputClass}>
                   {chronicles.flatMap((entry) =>
                     entry.tables.map((option) => (
                       <option key={option.id} value={option.id}>
@@ -68,23 +90,11 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
                     )),
                   )}
                 </select>
-              </ActionForm>
-            ) : (
-              <p>Join a chronicle with its invite link to play this character.</p>
-            )}
-            <ActionForm
-              action={deleteAction}
-              submit="Delete"
-              secondary
-              confirm={
-                character.approvedBefore
-                  ? `Delete ${isolate(character.name)} for good? A Storyteller you took it back from keeps their copy.`
-                  : `Delete ${isolate(character.name)} for good?`
-              }
-              hidden={{ character: id }}
-            />
-          </>
-        )}
+              </div>
+            </ActionForm>
+          ) : (
+            <p>Join a chronicle with its invite link to play this character.</p>
+          ))}
         {storyteller && character.status === "pending" && (
           <ActionForm
             action={approveAction}
@@ -93,27 +103,7 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
             className="flex flex-wrap items-center gap-2"
           />
         )}
-        {character.status !== "draft" && (owner || storyteller) && (
-          <ActionForm
-            action={releaseAction}
-            submit={playerLeft ? "Remove" : owner ? "Take back to draft" : "Send back"}
-            secondary
-            confirm={
-              playerLeft
-                ? `Delete ${isolate(character.name)} for good? Its rolls stay in the log.`
-                : owner && !storyteller && character.status === "approved"
-                  ? "This character becomes a draft and has to be approved again before its rolls show in the log. Your Storyteller keeps a copy of the sheet as it is now."
-                  : "This character becomes a draft and has to be approved again before its rolls show in the log."
-            }
-            hidden={{ character: id }}
-            className="flex flex-wrap items-center gap-2"
-          />
-        )}
-        {owner && (
-          <a href={`/characters/${id}/spreadsheet`} download className={buttonClass}>
-            Download spreadsheet
-          </a>
-        )}
+        {reviewing && release}
       </div>
       {storyteller && character.status === "pending" && character.story.extraXp > 0 && (
         <p className="border-2 border-bone p-4">
@@ -153,6 +143,32 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
         initialMode={search.mode === "xp" ? "xp" : "play"}
       />
       {note !== null && <StorytellerNotes characterId={id} note={note} />}
+      {(owner || (release && !reviewing)) && (
+        <section className="mt-6 grid gap-4 border-t-2 border-line pt-6">
+          <h2 className="text-2xl font-bold">Manage this character</h2>
+          <div className="flex flex-wrap gap-3">
+            {owner && (
+              <a href={`/characters/${id}/spreadsheet`} download className={buttonClass}>
+                Download spreadsheet
+              </a>
+            )}
+            {!reviewing && release}
+            {owner && character.status === "draft" && (
+              <ActionForm
+                action={deleteAction}
+                submit="Delete"
+                secondary
+                confirm={
+                  character.approvedBefore
+                    ? `Delete ${isolate(character.name)} for good? A Storyteller you took it back from keeps their copy.`
+                    : `Delete ${isolate(character.name)} for good?`
+                }
+                hidden={{ character: id }}
+              />
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

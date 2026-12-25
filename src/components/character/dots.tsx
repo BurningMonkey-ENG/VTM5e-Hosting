@@ -14,7 +14,7 @@ export function Dots(props: {
 }) {
   const { label, value, max = 5, min = 0, limit = max, preview = 0, onChange } = props;
   const dot = (filled: boolean) =>
-    `block size-4 rounded-full border-2 border-bone ${filled ? "bg-bone" : ""}`;
+    `block size-4 rounded-full border-2 border-bone ${filled ? "bg-bone forced-colors:bg-[CanvasText]" : ""}`;
   if (!onChange) {
     return (
       <span role="img" aria-label={`${label}: ${value} of ${max}`} className="flex gap-1">

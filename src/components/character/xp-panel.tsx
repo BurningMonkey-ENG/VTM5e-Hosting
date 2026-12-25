@@ -4,6 +4,7 @@ import { fitsDots, powersOf, readPowers } from "@/character/discipline-powers";
 import { traitName, type Story, type Traits } from "@/character/sheet";
 import { givesSpecialty, MAX_XP_TEXT, xpItemName, xpPrice, type Xp, type XpEntry, type XpItem } from "@/character/xp";
 import { buttonClass, ErrorNote, inputClass, primaryClass } from "@/components/ui/forms";
+import { useKeepFocus } from "@/components/ui/use-keep-focus";
 import { LocalTime } from "@/components/ui/local-time";
 import { AwardForm } from "./award-form";
 
@@ -26,8 +27,10 @@ export function XpPanel(props: {
 }) {
   const { character, traits, story, xp, storyteller, waits, item, saving, error, onItem, onSpend, onSettle, onUndo } = props;
   const price = item && xpPrice(item, story);
+  const canSpend = item !== null && price !== null && price <= xp.left && !saving;
+  const bar = useKeepFocus<HTMLDivElement>(item);
   return (
-    <div className="contents xl:sticky xl:top-4 xl:block xl:max-h-[calc(100dvh-2rem)] xl:self-start xl:overflow-y-auto">
+    <div className="contents xl:sticky xl:top-4 xl:block xl:max-h-[calc(100dvh-13rem)] xl:self-start xl:overflow-y-auto">
       <aside aria-label="XP" className="grid min-w-0 gap-6 border-2 border-line p-4">
         <p className="text-xl">
           <span className="font-display text-5xl leading-none font-bold">{xp.left}</span> XP left
@@ -51,7 +54,7 @@ export function XpPanel(props: {
         </section>
       </aside>
       {/* Stays in reach, like the bar with the pool while playing. */}
-      <div className="sticky bottom-0 z-10 -mx-4 grid gap-3 border-t-2 border-line bg-night px-4 py-3 md:-mx-8 md:px-8 xl:mx-0 xl:border-2 xl:border-t-0 xl:px-4">
+      <div ref={bar} tabIndex={-1} data-bar="bottom" className="sticky bottom-0 z-10 -mx-4 max-xl:[@media(height<22rem)]:static grid gap-3 border-t-2 border-line bg-night px-4 py-3 md:-mx-8 md:px-8 xl:mx-0 xl:border-2 xl:border-t-0 xl:px-4">
         {error && <ErrorNote>{error}</ErrorNote>}
         {item && price !== null && <Extra key={`${item.kind} ${item.key} ${item.to}`} item={item} traits={traits} onItem={onItem} />}
         <div className="flex items-center justify-between gap-3">
@@ -65,15 +68,15 @@ export function XpPanel(props: {
           </div>
           <div className="flex shrink-0 gap-2">
             {item && (
-              <button type="button" className={buttonClass} disabled={saving} onClick={() => onItem(null)}>
+              <button type="button" className={buttonClass} aria-disabled={saving} onClick={() => !saving && onItem(null)}>
                 Cancel
               </button>
             )}
             <button
               type="button"
               className={`${primaryClass} font-display text-2xl`}
-              disabled={!item || price === null || price > xp.left || saving}
-              onClick={() => item && price !== null && onSpend(item, price)}
+              aria-disabled={!canSpend}
+              onClick={() => canSpend && onSpend(item, price)}
             >
               {saving ? "Saving…" : waits ? "Ask" : "Spend"}
             </button>
@@ -149,8 +152,10 @@ function LogEntry(props: {
   const { kind, amount, reason, item, status, createdAt } = entry;
   const off = status === "declined" || status === "undone";
   const name = item ? xpItemName(item) : reason;
+  // Its buttons go away once it is dealt with.
+  const line = useKeepFocus<HTMLLIElement>(status);
   return (
-    <li className="grid gap-2 border-b-2 border-line py-3">
+    <li ref={line} tabIndex={-1} className="grid gap-2 border-b-2 border-line py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p dir="auto" className={`text-lg break-words ${off ? "text-ash line-through" : ""}`}>{name}</p>
@@ -167,23 +172,23 @@ function LogEntry(props: {
       {status === "pending" && (
         <div className="flex flex-wrap gap-2">
           {storyteller && (
-            <button type="button" className={buttonClass} disabled={disabled} aria-label={`Accept ${name}`} onClick={() => onSettle(true)}>
+            <button type="button" className={buttonClass} aria-disabled={disabled} aria-label={`Accept ${name}`} onClick={() => !disabled && onSettle(true)}>
               Accept
             </button>
           )}
           <button
             type="button"
             className={buttonClass}
-            disabled={disabled}
+            aria-disabled={disabled}
             aria-label={`${storyteller ? "Decline" : "Take back"} ${name}`}
-            onClick={() => onSettle(false)}
+            onClick={() => !disabled && onSettle(false)}
           >
             {storyteller ? "Decline" : "Take back"}
           </button>
         </div>
       )}
       {storyteller && status === "applied" && (
-        <button type="button" className={`${buttonClass} justify-self-start`} disabled={disabled} aria-label={`Undo ${name}`} onClick={onUndo}>
+        <button type="button" className={`${buttonClass} justify-self-start`} aria-disabled={disabled} aria-label={`Undo ${name}`} onClick={() => !disabled && onUndo()}>
           Undo
         </button>
       )}
