@@ -31,7 +31,13 @@ export async function requireUser(path: string): Promise<User> {
   return user;
 }
 
-export async function signUp(input: { username: string; email: string; password: string }): Promise<void> {
+/** `policies` is the version of the privacy policy and terms that the sign-up form linked to. */
+export async function signUp(input: {
+  username: string;
+  email: string;
+  password: string;
+  policies: number;
+}): Promise<void> {
   const db = await userDb();
   if (!check(await db.rpc("username_available", { p_username: input.username }))) {
     throw new UserError("That username is taken.");
@@ -39,7 +45,7 @@ export async function signUp(input: { username: string; email: string; password:
   const { error } = await db.auth.signUp({
     email: input.email,
     password: input.password,
-    options: { data: { username: input.username } },
+    options: { data: { username: input.username, policies: input.policies } },
   });
   if (error) throw authError(error);
 }
