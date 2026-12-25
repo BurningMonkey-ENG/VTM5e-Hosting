@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- "XP from earlier play" for characters that were played before the app. The player fills in what the character earned, it pays for dots like starting XP, and the Storyteller sees it before approving. It also opens Disciplines out of clan and more specialties.
 - Delete your account from the account page, which opens from your username in the menu. You confirm it through a link sent to your email, with your username and password. That removes your login, characters and the chronicles you run. Your rolls in other chronicles stay in their log with the character's name, but not yours.
 - A contact form that sends messages to the project's mailbox without showing its address.
 - A privacy policy and terms, linked at the bottom of every page and from sign-up.

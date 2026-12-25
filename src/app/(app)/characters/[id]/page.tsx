@@ -83,6 +83,12 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
           />
         )}
       </div>
+      {storyteller && character.status === "pending" && character.story.extraXp > 0 && (
+        <p className="border-2 border-bone p-4">
+          <strong>{character.story.extraXp} XP from earlier play.</strong> The player added this for a character from before the app.
+          Approving the character accepts it. To change it, use Edit sheet.
+        </p>
+      )}
       {character.status !== "approved" && (
         <p className="text-ash">
           Once the sheet is saved, you can roll from it for practice. Once a Storyteller approves the character, its rolls show in the
