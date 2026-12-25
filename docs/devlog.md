@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Email works for deleting an account too
+
+- **Goal:** let people confirm the deletion of their account the same way as they log in.
+- **What the agent did:** the page behind the emailed link now takes the username or the email, with the password. It shares that code with the login.
+- **Instructions that mattered:** the owner deleted a real account on the live site, which worked, and wanted to use the email address there as well.
+- **What went wrong:** nothing.
+- **Decisions:** the agent kept the username as an option and added the email, because login takes both.
+- **Pull requests:** the one that adds this entry.
+
 ## 2026-12-25: A map of the code for agents
 
 - **Goal:** order the repository so that agents can find their way in it more easily.

@@ -34,7 +34,7 @@ export default async function Page() {
       </section>
       <section className="grid gap-4 border-t-2 border-line pt-6">
         <h2 className="text-2xl font-bold">Delete account</h2>
-        <p>We email you a link. On its page you confirm with your username and password. It cannot be undone, so download your data first if you want to keep it. It deletes:</p>
+        <p>We email you a link. On its page you confirm with your username or email, and your password. It cannot be undone, so download your data first if you want to keep it. It deletes:</p>
         <ul className="ml-5 grid list-disc gap-2">
           <li>your login, email and username</li>
           <li>your characters, apart from those in other people’s chronicles</li>

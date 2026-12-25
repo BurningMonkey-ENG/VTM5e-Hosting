@@ -161,7 +161,7 @@ export function DeleteAccountForm({ token }: { token: string }) {
     <ActionForm action={deleteAccountAction} submit="Delete my account" hidden={{ token }}>
       {(values) => (
         <>
-          <Field label="Username" name="username" autoComplete="username" defaultValue={values.username} />
+          <Field label="Username or email" name="login" autoComplete="username" defaultValue={values.login} />
           <Field label="Password" name="password" type="password" autoComplete="current-password" />
         </>
       )}

@@ -168,7 +168,7 @@ export default function Page() {
       <LegalSection title="Deleting your account" id="delete">
         <p>
           Ask for it on the <Link href="/account">account page</Link>. We email you a link, and you confirm with your
-          username and password. Then it happens right away and cannot be undone. It removes your email, username,
+          username or email, and your password. Then it happens right away and cannot be undone. It removes your email, username,
           password, logins and drafts, and the chronicles you run with all their rolls.
         </p>
         <p>

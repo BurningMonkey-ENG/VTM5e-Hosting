@@ -50,13 +50,17 @@ export async function signUp(input: {
   if (error) throw authError(error);
 }
 
+const wrongLogin = () => new UserError("Wrong username, email or password.");
+
+/** People log in with either one. Null when nobody has that username. */
+async function emailFor(login: string): Promise<string | null> {
+  return login.includes("@") ? login : check(await adminDb().rpc("email_for_username", { p_username: login }));
+}
+
 /** With `stay`, the login outlasts the browser session. */
 export async function logIn(login: string, password: string, stay: boolean): Promise<void> {
-  const wrong = new UserError("Wrong username, email or password.");
-  const email = login.includes("@")
-    ? login
-    : check(await adminDb().rpc("email_for_username", { p_username: login }));
-  if (!email) throw wrong;
+  const email = await emailFor(login);
+  if (!email) throw wrongLogin();
   // Before the login itself, which looks at it to choose how long its cookies last.
   const store = await cookies();
   if (stay) {
@@ -65,7 +69,7 @@ export async function logIn(login: string, password: string, stay: boolean): Pro
   } else store.delete(STAY_COOKIE);
   const db = await userDb();
   const { error } = await db.auth.signInWithPassword({ email, password });
-  if (error?.code === "invalid_credentials") throw wrong;
+  if (error?.code === "invalid_credentials") throw wrongLogin();
   if (error) throw authError(error);
 }
 
@@ -107,16 +111,15 @@ export async function requestDeletion(): Promise<void> {
 }
 
 /**
- * Deletes an account for good. It takes the emailed link, the username and the password, all of the
- * same account. It also works on a device that is not logged in.
+ * Deletes an account for good. It takes the emailed link, the username or email, and the password, all of
+ * the same account. It also works on a device that is not logged in.
  */
-export async function deleteAccount(input: { token: string; username: string; password: string }): Promise<void> {
+export async function deleteAccount(input: { token: string; login: string; password: string }): Promise<void> {
   // Before the link, which works only once: after a typing mistake the person can try again.
-  const wrong = new UserError("Wrong username or password.");
-  const email = check(await adminDb().rpc("email_for_username", { p_username: input.username }));
-  if (!email) throw wrong;
+  const email = await emailFor(input.login);
+  if (!email) throw wrongLogin();
   const login = await linkDb().auth.signInWithPassword({ email, password: input.password });
-  if (login.error?.code === "invalid_credentials") throw wrong;
+  if (login.error?.code === "invalid_credentials") throw wrongLogin();
   if (login.error) throw authError(login.error);
   const { id } = login.data.user;
 

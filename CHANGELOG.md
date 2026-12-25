@@ -22,7 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Roll a Discipline, merit or background from the sheet in place of a skill. Discipline rolls add the bonus from Blood Potency.
 - Tick a skill's specialty next to the Roll button to add 1 die.
 - The Storyteller can write notes on every sheet in their chronicle. Only they see them.
-- Delete your account from the account page, which opens from your username in the menu. You confirm it through a link sent to your email, with your username and password. That removes your login, the chronicles you run and your other characters. A character in someone else's chronicle stays there with its sheet and rolls, but without your name, until the Storyteller removes it.
+- Delete your account from the account page, which opens from your username in the menu. You confirm it through a link sent to your email, with your username or email, and your password. That removes your login, the chronicles you run and your other characters. A character in someone else's chronicle stays there with its sheet and rolls, but without your name, until the Storyteller removes it.
 - When a player takes an approved character back, or leaves the chronicle, the Storyteller keeps a copy of its latest sheet. The chronicle shows a notice. The copy goes once the character is approved there again.
 - A contact form that sends messages to the project's mailbox without showing its address.
 - A cookie notice on the first visit. It says what the app uses cookies for, and stays away once closed.
