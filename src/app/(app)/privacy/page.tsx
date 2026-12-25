@@ -91,6 +91,9 @@ export default function Page() {
             the app.
           </p>
           <p>
+            When you import a sheet, your browser reads the file. We get only the character in it, not the file.
+          </p>
+          <p>
             When you take an approved character back to draft or leave the chronicle, the Storyteller keeps a copy of
             the sheet as it was at that moment, also if you delete your own. Nothing you write later is in that copy.
           </p>

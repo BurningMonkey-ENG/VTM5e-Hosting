@@ -267,7 +267,7 @@ export function CharacterSheet(props: {
             <LimitSummary checks={creation.checks} />
           </div>
         ) : (
-          unspent > 0 && <p className="text-lg">{unspent} XP saved from character creation.</p>
+          unspent > 0 && <p className="text-lg">{unspent} XP not spent yet.</p>
         )}
 
         {!stepping && (
@@ -345,7 +345,13 @@ export function CharacterSheet(props: {
                 onClear={() => setTraits({ skills: parseTraits({}).skills })}
               />
             )}
-            {stepping && (
+            {stepping && story.extraXp > 0 && (
+              <p className="text-ash">
+                With XP from earlier play, you can write specialties in every skill that has dots. Their XP is not counted here, so agree
+                on them with your Storyteller.
+              </p>
+            )}
+            {stepping && story.extraXp === 0 && (
               <SpecialtyPicker
                 traits={traits}
                 story={story}
@@ -381,7 +387,7 @@ export function CharacterSheet(props: {
                         below={
                           editDots &&
                           skill.dots > 0 &&
-                          (!limited || specialties.shown.includes(key)) && (
+                          (!limited || story.extraXp > 0 || specialties.shown.includes(key)) && (
                             <input
                               className={inputClass}
                               aria-label={`${traitName(key)} specialties`}

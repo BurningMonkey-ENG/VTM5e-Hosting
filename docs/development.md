@@ -77,6 +77,7 @@ The repository is public. Leave out names, email addresses, locations, links to 
 | [`src/components`](../src/components) | What pages are built from, grouped by feature (see below) |
 | [`src/actions`](../src/actions) | What forms and buttons run on the server |
 | [`src/character`](../src/character) | The sheet's fields and limits, and how it builds a dice pool |
+| [`src/character/import`](../src/character/import) | Reads a sheet from a PDF or spreadsheet, in the browser |
 | [`src/dice`](../src/dice) | The dice engine: rules only, no UI or database code |
 | [`src/contact`](../src/contact) | Checks and sends the messages of the contact form |
 | [`src/roller`](../src/roller) | Checks on roll requests, dice symbols and the roll log |

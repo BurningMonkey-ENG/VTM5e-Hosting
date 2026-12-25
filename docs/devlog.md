@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: Characters from before the app
+
+- **Goal:** let tables that already played bring their characters in, with the XP they earned.
+- **What the agent did:** added "XP from earlier play" to the origin step, which the Storyteller accepts by approving the character. Added an import from fillable PDFs and spreadsheets that ends in a normal draft. Tried both in a browser against a local Supabase.
+- **Instructions that mattered:** check that an imported file really is a character sheet. Support PDF and spreadsheets, and block Excel files that could run code.
+- **What went wrong:** the first template had example text next to the empty cells, which the import would have read as answers. It was removed before the first test.
+- **Decisions:** the owner chose the file types. The agent chose to read files in the browser and never upload them, a maximum of 500 XP, to open out-of-clan Disciplines and extra specialties for these characters, and to ignore scripts in PDFs instead of refusing them, because fillable sheets often use them for sums. PDF import has only been tried with a test PDF, not with a sheet that a table uses.
+- **Pull requests:** [#26](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/26)
+
 ## 2026-12-25: Picking a roll from the sheet
 
 - **Goal:** stop the sheet from starting every roll with Strength, and let players roll with specialties, Disciplines, merits and backgrounds.

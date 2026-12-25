@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ImportCharacter } from "@/components/character/import-character";
 import { NewCharacterForm } from "@/components/character/new-character-form";
 import { rowClass, SectionPage } from "@/components/ui/section-page";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -15,8 +16,13 @@ export default async function Page() {
   const [characters, chronicles] = await Promise.all([listMyCharacters(user.id), listChronicles()]);
   const chronicleName = (id: string | null) => chronicles.find((chronicle) => chronicle.id === id)?.name;
   return (
-    <SectionPage title="Characters" form={<NewCharacterForm />}>
-      {characters.length === 0 && <p>You have no characters yet. Name one to start its sheet.</p>}
+    <SectionPage title="Characters" form={
+        <div className="grid content-start gap-10">
+          <NewCharacterForm />
+          <ImportCharacter />
+        </div>
+      }>
+      {characters.length === 0 && <p>You have no characters yet. Name one to start its sheet, or import a sheet you already have.</p>}
       <ul>
         {characters.map((character) => (
           <li key={character.id}>

@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Import a character from a fillable PDF, an .xlsx or a .csv file. The browser reads the file, refuses macros and anything that is not a V5 sheet, and shows what it found before saving a draft. An empty spreadsheet to fill in can be downloaded.
+- "XP from earlier play" for characters that were played before the app. The player fills in what the character earned, it pays for dots like starting XP, and the Storyteller sees it before approving. It also opens Disciplines out of clan and more specialties.
 - Roll a Discipline, merit or background from the sheet in place of a skill. Discipline rolls add the bonus from Blood Potency.
 - Tick a skill's specialty next to the Roll button to add 1 die.
 - The Storyteller can write notes on every sheet in their chronicle. Only they see them.

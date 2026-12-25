@@ -71,7 +71,7 @@ export function checkCreation(traits: Traits, story: Story): Creation {
   const checks: CreationCheck[] = [
     {
       area: "Experience",
-      rule: "Childer start with 0 XP, neonates with 15 and ancillae with 35. You can save it for later",
+      rule: "Childer start with 0 XP, neonates with 15 and ancillae with 35. XP from earlier play adds to that. You can save it for later",
       status: origin.problem ?? `${spent} of ${origin.xp} XP spent${spent < origin.xp ? `, ${origin.xp - spent} saved` : ""}`,
       over: tooMuch || origin.problem !== null,
     },
@@ -120,7 +120,7 @@ export function checkCreation(traits: Traits, story: Story): Creation {
   return { checks, xp: { start: origin.xp, spent }, over: checks.some((check) => check.over) };
 }
 
-/** XP from creation that is not spent yet, or 0. */
+/** Starting XP and XP from earlier play that is not spent yet, or 0. */
 export function savedXp(traits: Traits, story: Story): number {
   const { xp } = checkCreation(traits, story);
   return Math.max(0, xp.start - xp.spent);

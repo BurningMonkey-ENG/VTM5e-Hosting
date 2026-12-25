@@ -76,10 +76,11 @@ export async function getCharacter(id: string): Promise<Character | null> {
   };
 }
 
-export async function createCharacter(name: string): Promise<string> {
+/** Without a sheet, the character starts with an empty one. */
+export async function createCharacter(name: string, sheet?: Omit<Sheet, "name">): Promise<string> {
   const traits = parseTraits(null);
-  const row = { name, traits, trackers: parseTrackers(null, traits), story: parseStory(null) };
-  return check(await (await userDb()).from("characters").insert(row).select("id").single()).id;
+  const start = sheet ?? { traits, trackers: parseTrackers(null, traits), story: parseStory(null) };
+  return check(await (await userDb()).from("characters").insert({ name, ...start }).select("id").single()).id;
 }
 
 /** Saves over `version` only. False when the character changed since, or is out of reach. */
