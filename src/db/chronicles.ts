@@ -2,6 +2,7 @@ import "server-only";
 
 import type { CharacterStatus } from "@/character/sheet";
 import type { Ruleset } from "@/dice/engine";
+import type { PlayerLeft } from "./characters";
 import { check, userDb } from "./server";
 
 export interface ChronicleSummary {
@@ -87,7 +88,11 @@ export interface TableCharacter {
   id: string;
   name: string;
   status: CharacterStatus;
-  ownerId: string;
+  /** Null when the player is gone. */
+  ownerId: string | null;
+  playerLeft: PlayerLeft | null;
+  /** The Storyteller has not read yet that the player is gone. */
+  notice: boolean;
 }
 
 /** The Storyteller gets every character in the chronicle, a player only their own. */
@@ -96,11 +101,25 @@ export async function listTableCharacters(chronicleId: string): Promise<TableCha
   const rows = check(
     await db
       .from("characters")
-      .select("id, name, status, owner_id")
+      .select("id, name, status, owner_id, player_left, notice")
       .eq("chronicle_id", chronicleId)
       .order("created_at"),
   );
-  return rows.map((row) => ({ id: row.id, name: row.name, status: row.status, ownerId: row.owner_id }));
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    status: row.status,
+    ownerId: row.owner_id,
+    playerLeft: row.player_left,
+    notice: row.notice,
+  }));
+}
+
+/** The chronicle of every unread notice. Only a Storyteller has any. */
+export async function listNotices(): Promise<string[]> {
+  const db = await userDb();
+  const rows = check(await db.from("characters").select("chronicle_id").eq("notice", true));
+  return rows.map((row) => row.chronicle_id);
 }
 
 /** Postgres refuses other text in an id column, and a mistyped address should be a 404. */

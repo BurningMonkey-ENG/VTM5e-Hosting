@@ -209,6 +209,85 @@ function sheet(dots: {
 const repeat = (count: number, dots: number) => Array<number>(count).fill(dots);
 const MAXED = sheet({ attributes: repeat(9, 5), skills: repeat(27, 5), disciplines: [["Auspex", 5]], bloodPotency: 10 });
 
+describe("a character that its player takes out of a chronicle", () => {
+  const PLAYED = { ...TRACKERS, hunger: 4 };
+  async function played(): Promise<string> {
+    const id = await approvedCharacter();
+    await as(ANA, "update characters set trackers = $2 where id = $1", [id, PLAYED]);
+    await as(ST, "select save_storyteller_note($1, 'Owes a boon')", [id]);
+    await db.query(
+      `insert into rolls (chronicle_id, character_id, roller_id, character_name, pool, roll)
+       values ($1, $2, $3, 'Mara', '{}', '{}')`,
+      [chronicle, id, ANA],
+    );
+    return id;
+  }
+  const release = (user: string, id: string) => as(user, "select release_character($1)", [id]);
+  const seen = () =>
+    as<{ id: string }>(ST, "select id, name, status, owner_id, player_left as left, notice, trackers, story from characters");
+  const COPY = {
+    id: expect.any(String), name: "Mara", status: "approved", owner_id: null, left: "taken_back", notice: true,
+    trackers: PLAYED, story: {},
+  };
+
+  it("leaves the Storyteller a copy as it last was, with its rolls and notes", async () => {
+    const id = await played();
+    await release(ANA, id);
+    // What the player writes from now on is not for the Storyteller.
+    await as(ANA, `update characters set name = 'Secret', story = '{"desire":"secret"}' where id = $1`, [id]);
+    const [copy, ...more] = await seen();
+    expect([copy, more]).toEqual([COPY, []]);
+    expect(await as(ANA, "select name from characters")).toEqual([{ name: "Secret" }]);
+    expect(await as(ST, "select character_id as id from rolls")).toEqual([{ id: copy!.id }]);
+    expect(await as(ST, "select character_id as id from storyteller_notes")).toEqual([{ id: copy!.id }]);
+
+    await as(ST, "select dismiss_notice($1)", [copy!.id]);
+    await as(ANA, "delete from characters where id = $1", [id]);
+    expect(await seen()).toEqual([{ ...COPY, left: "character" }]); // A new notice.
+    await expect(as(ANA, "select dismiss_notice($1)", [copy!.id])).rejects.toThrow("not_allowed");
+    await release(ST, copy!.id);
+    expect(await as(null, "select id from characters")).toEqual([]);
+  });
+
+  it("replaces the copy once it is approved there again", async () => {
+    const id = await played();
+    await release(ANA, id);
+    await as(ANA, "select submit_character($1, $2)", [id, chronicle]);
+    expect(await seen()).toHaveLength(2);
+    await as(ST, "select save_storyteller_note($1, 'Came back')", [id]);
+    await as(ST, "select approve_character($1, (select version from characters where id = $1))", [id]);
+    expect(await seen()).toMatchObject([{ id, owner_id: ANA, left: null }]);
+    expect(await as(ST, "select character_id as id from rolls")).toEqual([{ id }]);
+    expect(await as(ST, "select character_id as id, body from storyteller_notes")).toEqual([
+      { id, body: "Owes a boon\n\nCame back" },
+    ]);
+  });
+
+  it("leaves a copy when the player leaves the chronicle, and it outlives their account", async () => {
+    await played();
+    await as(ANA, "select remove_member($1, $2)", [chronicle, ANA]);
+    expect(await seen()).toEqual([COPY]);
+    await db.query("delete from auth.users where id = $1", [ANA]);
+    expect(await seen()).toEqual([{ ...COPY, left: "account" }]);
+  });
+
+  it("leaves nothing when the Storyteller sends it back or removes the player", async () => {
+    await release(ST, await played());
+    expect(await seen()).toEqual([]);
+    await played();
+    await as(ST, "select remove_member($1, $2)", [chronicle, ANA]);
+    expect(await seen()).toEqual([]);
+  });
+
+  it("leaves nothing when it was the Storyteller's own", async () => {
+    const id = await createCharacter(ST, "Own");
+    await as(ST, "select submit_character($1, $2)", [id, chronicle]);
+    await as(ST, "select approve_character($1, (select version from characters where id = $1))", [id]);
+    await release(ST, id);
+    expect(await seen()).toMatchObject([{ id, status: "draft" }]);
+  });
+});
+
 describe("deleting an account", () => {
   const remove = (user: string) => db.query("delete from auth.users where id = $1", [user]);
   const addRoll = (character: string, roller: string) =>
@@ -223,17 +302,44 @@ describe("deleting an account", () => {
     const id = await approvedCharacter();
     await addRoll(id, ANA);
     await addRoll(id, ST); // The Storyteller can roll for a player's character.
+    await createCharacter(ANA, "Draft");
     await remove(ANA);
     expect(await as(null, "select username from profiles order by 1")).toEqual([
       { username: "Ben" },
       { username: "Story" },
     ]);
-    expect(await as(null, "select id from characters")).toEqual([]);
+    expect(await as(null, "select name from characters")).toEqual([{ name: "Mara" }]); // It is in Story's chronicle.
     expect(await as(null, "select user_id from chronicle_members")).toEqual([]);
     expect(await as(ST, "select character_name as name, roller_id as roller from rolls order by 1, 2")).toEqual([
       { name: "Mara", roller: ST },
       { name: "Mara", roller: null },
     ]);
+  });
+
+  it("leaves a character in its chronicle with its sheet, but without its player", async () => {
+    const id = await approvedCharacter();
+    const waiting = await createCharacter(ANA, "Waiting");
+    await as(ANA, "select submit_character($1, $2)", [waiting, chronicle]);
+    // Sent back and approved again, so there is an older version of the sheet.
+    await as(ST, "select release_character($1)", [id]);
+    await as(ANA, "select submit_character($1, $2)", [id, chronicle]);
+    await as(ST, "select approve_character($1, (select version from characters where id = $1))", [id]);
+    await remove(ANA);
+    expect(
+      await as(ST, "select name, status, owner_id, traits, approved_traits as old from characters order by name"),
+    ).toEqual([
+      { name: "Mara", status: "approved", owner_id: null, traits: TRAITS, old: null },
+      { name: "Waiting", status: "pending", owner_id: null, traits: TRAITS, old: null },
+    ]);
+    await as(BEN, "select join_chronicle($1)", [code]);
+    expect(await as(BEN, "select id from characters")).toEqual([]);
+    await expect(as(BEN, "select release_character($1)", [id])).rejects.toThrow("not_allowed");
+
+    await as(ST, "update characters set trackers = $2 where id = $1", [id, { ...TRACKERS, hunger: 2 }]);
+    await as(ST, "select release_character($1)", [id]); // Removes it, as it has no player to go back to.
+    expect(await as(null, "select name from characters")).toEqual([{ name: "Waiting" }]);
+    await as(ST, "delete from chronicles where id = $1", [chronicle]);
+    expect(await as(null, "select name from characters")).toEqual([]);
   });
 
   it("removes a Storyteller's chronicles, and returns the players' characters as drafts", async () => {
@@ -297,6 +403,33 @@ it("lets only the server count contact messages, up to 10 an hour", async () => 
   expect(await take(null)).toBe(false);
   await db.exec("update private.contact_messages set sent_at = now() - interval '61 minutes'");
   expect(await take(null)).toBe(true);
+});
+
+it("keeps a Storyteller's notes from the player, and from the character's next Storyteller", async () => {
+  const id = await approvedCharacter();
+  const save = (user: string, body: string) => as(user, "select save_storyteller_note($1, $2)", [id, body]);
+  const read = (user: string) => as(user, "select body from storyteller_notes");
+  await save(ST, "First");
+  await save(ST, "Second");
+  expect(await read(ST)).toEqual([{ body: "Second" }]);
+  expect(await read(ANA)).toEqual([]);
+  for (const user of [ANA, BEN]) await expect(save(user, "Mine")).rejects.toThrow("not_allowed");
+  await expect(save("anon", "Mine")).rejects.toThrow("permission denied");
+  await expect(as(ST, "update storyteller_notes set body = 'x'")).rejects.toThrow("permission denied");
+
+  await as(ANA, "select release_character($1)", [id]);
+  await expect(save(ST, "Later")).rejects.toThrow("not_allowed");
+  const [other] = await as<{ id: string }>(BEN, "insert into chronicles (name) values ('Day') returning id");
+  const [invite] = await as<{ code: string }>(BEN, "select code from chronicle_invites");
+  await as(ANA, "select join_chronicle($1)", [invite!.code]);
+  await as(ANA, "select submit_character($1, $2)", [id, other!.id]);
+  expect(await read(BEN)).toEqual([]);
+
+  await as(ANA, "select release_character($1)", [id]);
+  // The copy that the first Storyteller kept holds their note.
+  expect(await read(ST)).toEqual([{ body: "Second" }]);
+  await as(ST, "select save_storyteller_note(character_id, '  ') from storyteller_notes");
+  expect(await read(ST)).toEqual([]);
 });
 
 it("has an index for every foreign key, so deleting a row does not scan whole tables", async () => {

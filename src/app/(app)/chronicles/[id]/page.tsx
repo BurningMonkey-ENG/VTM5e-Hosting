@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { dismissNoticeAction } from "@/actions/characters";
 import { removeMemberAction, resetInviteAction } from "@/actions/chronicles";
+import { PLAYER_LEFT } from "@/character/player-left";
 import { InviteLink } from "@/components/chronicle/invite-link";
 import { RollLog } from "@/components/chronicle/roll-log";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -33,6 +35,18 @@ export default async function Page({ params }: PageProps<"/chronicles/[id]">) {
             {chronicle.ruleset === "homebrew" ? "Homebrew dice" : "Default V5 dice"}
           </p>
         </header>
+
+        {characters
+          .filter((character) => character.notice)
+          .map((character) => (
+            <section key={character.id} aria-label="Notice" className="grid gap-3 border-2 border-bone p-4">
+              <p className="break-words">
+                <strong>{character.name}:</strong> {character.playerLeft && PLAYER_LEFT[character.playerLeft]} You keep
+                the sheet as it last was. Open it to use or remove it.
+              </p>
+              <ActionForm action={dismissNoticeAction} submit="Got it" secondary hidden={{ character: character.id }} />
+            </section>
+          ))}
 
         {chronicle.inviteCode && (
           <section className="grid gap-3">
@@ -68,7 +82,8 @@ export default async function Page({ params }: PageProps<"/chronicles/[id]">) {
                     <span className="block truncate text-xl font-bold">{character.name}</span>
                     {storyteller && (
                       <span className="text-ash">
-                        {people.find((person) => person.id === character.ownerId)?.username}
+                        {people.find((person) => person.id === character.ownerId)?.username ??
+                          (character.playerLeft === "taken_back" ? "Copy, taken back by the player" : "Former player")}
                       </span>
                     )}
                   </span>
@@ -98,7 +113,7 @@ export default async function Page({ params }: PageProps<"/chronicles/[id]">) {
                       secondary
                       confirm={
                         member.id === user.id
-                          ? "Leave this chronicle? Your characters here become drafts."
+                          ? "Leave this chronicle? Your characters here become drafts. The Storyteller keeps a copy of the approved ones."
                           : `Remove ${member.username}? Their characters here become drafts.`
                       }
                       hidden={{ chronicle: id, member: member.id }}

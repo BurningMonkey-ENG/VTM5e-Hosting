@@ -73,7 +73,7 @@ export default function Page() {
           </li>
           <li>
             <strong>Your Storyteller:</strong> also the full sheet of every character you send to their chronicle,
-            including its story.
+            including its story. They can write notes on that sheet, which only they can see in the app.
           </li>
           <li>
             <strong>Us:</strong> we can open the database to fix problems or answer your request. We cannot see
@@ -95,6 +95,7 @@ export default function Page() {
         <ul>
           <li>Your account and what you make: until you delete it. We don’t delete accounts for being unused.</li>
           <li>The IP address and browser of a login: until that login ends.</li>
+          <li>Characters left in someone else’s chronicle: until its Storyteller removes them or the chronicle.</li>
           <li>Contact messages: for as long as we need them to deal with your question.</li>
           <li>Technical logs at Supabase and Vercel, which can hold IP addresses: about a day.</li>
         </ul>
@@ -102,13 +103,18 @@ export default function Page() {
 
       <LegalSection title="When you delete your account">
         <p>
-          Ask for it on the <Link href="/account">account page</Link>. We email you a link, and you
-          confirm with your username and password. Then it happens right away and cannot be undone. It removes your email, username, password, logins, characters, and
-          the chronicles you run with all their rolls.
+          Ask for it on the <Link href="/account">account page</Link>. We email you a link, and you confirm with your
+          username and password. Then it happens right away and cannot be undone. It removes your email, username,
+          password, logins and drafts, and the chronicles you run with all their rolls.
         </p>
         <p>
-          Your rolls in other people’s chronicles stay in their log, because they are part of that table’s game. They
-          keep the character’s name, the dice and the traits used, but no longer say who the player was.
+          A character in someone else’s chronicle stays there, because it is part of that table’s game. Its sheet, with
+          its story, and its rolls stay with the Storyteller, but no longer say who the player was. The same goes when
+          you take an approved character back to draft or leave the chronicle: the Storyteller keeps a copy of the sheet
+          as it was at that moment, also if you delete your own. Nothing you write later is in that copy.
+        </p>
+        <p>
+          The Storyteller can remove these characters. If a sheet holds something personal that has to go, write to us.
         </p>
       </LegalSection>
 
@@ -122,13 +128,12 @@ export default function Page() {
 
       <LegalSection title="Your rights">
         <p>
-          You can see and change your characters in the app at any time. Under laws such as Israel’s Privacy Protection
-          Law and the GDPR in Europe, you can also ask us which data we hold about you, get a copy of it, have it
-          corrected or deleted, or object to how we use it. Write to us and we will answer within a month.
+          You can see and change your characters in the app at any time. Under privacy laws such as the GDPR, you can also
+          ask us which data we hold about you, get a copy of it, have it corrected or deleted, or object to how we use
+          it. Write to us and we will answer within a month.
         </p>
         <p>
-          If you are not happy with our answer, you can complain to the privacy authority of your country. In Israel that
-          is the Privacy Protection Authority.
+          If you are not happy with our answer, you can complain to the privacy authority of your country.
         </p>
       </LegalSection>
 
