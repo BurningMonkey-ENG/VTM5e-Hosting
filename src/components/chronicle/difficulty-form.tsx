@@ -7,6 +7,7 @@ import type { SavedRoll } from "@/roller/saved-roll";
 import { Stepper } from "@/components/ui/stepper";
 import { buttonClass, ErrorNote, primaryClass } from "@/components/ui/forms";
 import { useKeepFocus } from "@/components/ui/use-keep-focus";
+import { isolate } from "@/text/plain-text";
 
 /** Lets the Storyteller set, hide, reveal or remove the difficulty of a roll that was already made. */
 export function DifficultyForm({ roll, onSaved }: { roll: SavedRoll; onSaved: (roll: SavedRoll) => void }) {
@@ -37,7 +38,7 @@ export function DifficultyForm({ roll, onSaved }: { roll: SavedRoll; onSaved: (r
   const { difficulty, difficultyHidden } = roll;
   const area = useKeepFocus<HTMLDivElement>(open);
   return (
-    <div ref={area} tabIndex={-1} role="group" aria-label={`Difficulty for ${roll.characterName}`} className="grid gap-3">
+    <div ref={area} tabIndex={-1} role="group" aria-label={`Difficulty for ${isolate(roll.characterName)}`} className="grid gap-3">
       {open ? (
         <form
           className="grid gap-3 border-2 border-line p-3"

@@ -67,6 +67,23 @@ describe("parsing a sheet", () => {
   });
 });
 
+describe("text on a sheet", () => {
+  it("becomes plain, in every part", () => {
+    const traits = parseTraits({
+      skills: { brawl: { dots: 1, specialties: "𝕶𝖓𝖎𝖛𝖊𝖘" } },
+      disciplines: [{ name: "Ａｕｓｐｅｘ", dots: 1, powers: "a\0b" }],
+      advantages: [{ name: "ʜᴀᴠᴇɴ", when: "\u202ein the city" }],
+    });
+    expect(traits.skills.brawl.specialties).toBe("Knives");
+    expect(traits.disciplines[0]).toMatchObject({ name: "Auspex", powers: "ab" });
+    expect(traits.advantages[0]).toMatchObject({ name: "haven", when: "in the city" });
+    expect(parseStory({ sire: "מארה", convictions: [{ touchstone: "ⓛⓔⓞ" }] })).toMatchObject({
+      sire: "מארה",
+      convictions: [{ touchstone: "leo" }],
+    });
+  });
+});
+
 describe("building a pool", () => {
   const choice = { attribute: "dexterity", skill: "stealth", other: null, specialty: false, advantages: [], modifier: 0 } as const;
 

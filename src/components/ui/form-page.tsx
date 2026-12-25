@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export function FormPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mx-auto grid max-w-md gap-6">
-      <h1 className="font-display text-5xl leading-none font-bold">{title}</h1>
+      <h1 dir="auto" className="font-display text-5xl leading-none font-bold">{title}</h1>
       {children}
     </div>
   );

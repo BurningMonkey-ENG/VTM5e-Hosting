@@ -103,7 +103,7 @@ export function ImportCharacter() {
           )}
           <label className="grid gap-1.5">
             <span className="font-bold">Name</span>
-            <input className={inputClass} value={name} required maxLength={60} onChange={(event) => setName(event.target.value)} />
+            <input dir="auto" className={inputClass} value={name} required maxLength={60} onChange={(event) => setName(event.target.value)} />
           </label>
           <button type="submit" className={primaryClass} disabled={busy}>
             Import as a draft

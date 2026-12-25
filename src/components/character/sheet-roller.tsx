@@ -11,6 +11,7 @@ import { watchRolls } from "@/db/live-rolls";
 import { newestRoll, scoreSaved, type SavedRoll } from "@/roller/saved-roll";
 import { PoolBreakdown } from "@/components/dice/pool-breakdown";
 import { Actions, Counts, Dice, Outcome, outcomeText, toggleDie } from "@/components/dice/roll-view";
+import { isolate } from "@/text/plain-text";
 import { Stepper } from "@/components/ui/stepper";
 import { ErrorNote, primaryClass } from "@/components/ui/forms";
 import { practiceRoll, practiceStep } from "./practice-roll";
@@ -105,7 +106,7 @@ export function SheetRoller(props: {
   const second = choice.skill
     ? traitName(choice.skill)
     : choice.other && (traits[choice.other.list][choice.other.index]?.name || "this");
-  const text = pool?.parts.map((part) => `${part.label} ${String(part.dots).replace("-", "−")}`).join(" + ");
+  const text = pool?.parts.map((part) => `${isolate(part.label)} ${String(part.dots).replace("-", "−")}`).join(" + ");
   const advantages = traits.advantages
     .map((advantage, index) => ({ ...advantage, index }))
     .filter(({ dice, index }) => dice !== 0 && !isRolled(choice, "advantages", index));
@@ -204,10 +205,10 @@ export function SheetRoller(props: {
                       }
                     />
                     <span className="min-w-0 break-words">
-                      {name || "Unnamed"} {diceText(dice)}{" "}
+                      <bdi>{name || "Unnamed"}</bdi> {diceText(dice)}{" "}
                       <span className="text-ash">
                         {traitName(kind)}
-                        {when && `, ${when}`}
+                        {when && `, ${isolate(when)}`}
                       </span>
                     </span>
                   </label>
@@ -230,7 +231,7 @@ export function SheetRoller(props: {
             {pool
               ? `${pool.size} ${pool.size === 1 ? "die" : "dice"}, ${Math.min(pool.size, trackers.hunger)} from Hunger`
               : second
-                ? `To roll with ${second}`
+                ? `To roll with ${isolate(second)}`
                 : "Then add a skill, Discipline or merit"}
           </span>
           {specialty && (
@@ -242,7 +243,7 @@ export function SheetRoller(props: {
                 onChange={(event) => onChoice({ ...choice, specialty: event.target.checked })}
               />
               <span className="min-w-0">
-                {specialty} +1 <span className="text-ash">Specialty</span>
+                <bdi>{specialty}</bdi> +1 <span className="text-ash">Specialty</span>
               </span>
             </label>
           )}

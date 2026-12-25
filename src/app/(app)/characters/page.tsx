@@ -28,8 +28,8 @@ export default async function Page() {
           <li key={character.id}>
             <Link href={`/characters/${character.id}`} className={rowClass}>
               <span className="min-w-0">
-                <span className="block truncate text-xl font-bold">{character.name}</span>
-                <span className="text-ash">{chronicleName(character.chronicleId) ?? "No chronicle"}</span>
+                <span className="block truncate text-xl font-bold"><bdi>{character.name}</bdi></span>
+                <span className="text-ash"><bdi>{chronicleName(character.chronicleId) ?? "No chronicle"}</bdi></span>
               </span>
               <StatusBadge status={character.status} />
             </Link>

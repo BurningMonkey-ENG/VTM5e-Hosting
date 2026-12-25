@@ -22,7 +22,7 @@ export default async function Page({ params }: PageProps<"/join/[code]">) {
   return (
     <FormPage title={invite.chronicle}>
       <p className="text-lg break-words">
-        You&apos;re invited to a table in this chronicle: <strong>{invite.table.name}</strong>. Its Storyteller sees the sheets you bring to it.
+        You&apos;re invited to a table in this chronicle: <strong><bdi>{invite.table.name}</bdi></strong>. Its Storyteller sees the sheets you bring to it.
       </p>
       <ActionForm action={joinAction} submit="Join" hidden={{ code }} />
     </FormPage>

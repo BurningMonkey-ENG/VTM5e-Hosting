@@ -27,7 +27,7 @@ export function DisciplinePicker(props: {
       <div key={canRaise ? name : index} className="grid gap-2 border-b-2 border-line py-2">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-lg font-bold break-words">{name}</p>
+            <p className="text-lg font-bold break-words"><bdi>{name}</bdi></p>
             <p className="text-sm text-ash">{note}</p>
           </div>
           <Dots
@@ -40,14 +40,14 @@ export function DisciplinePicker(props: {
         {index >= 0 && canRaise && (
           <PowerPicker discipline={current} all={disciplines} onChange={(powers) => onChange(put({ ...current, powers }))} />
         )}
-        {!canRaise && current.powers && <p className="whitespace-pre-line text-ash">{current.powers}</p>}
+        {!canRaise && current.powers && <p dir="auto" className="whitespace-pre-line text-ash">{current.powers}</p>}
         {!canRaise && (
           <button
             type="button"
             className="min-h-11 cursor-pointer justify-self-start underline"
             onClick={() => onChange(disciplines.filter((_, place) => place !== index))}
           >
-            Remove {name}
+            Remove <bdi>{name}</bdi>
           </button>
         )}
       </div>
