@@ -11,7 +11,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Instructions that mattered:** the owner deleted a real account on the live site, which worked, and wanted to use the email address there as well.
 - **What went wrong:** nothing.
 - **Decisions:** the agent kept the username as an option and added the email, because login takes both.
-- **Pull requests:** the one that adds this entry.
+- **Pull requests:** [#37](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/37)
 
 ## 2026-12-25: A map of the code for agents
 
