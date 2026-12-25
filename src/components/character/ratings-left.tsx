@@ -11,7 +11,7 @@ export function RatingsLeft(props: {
 }) {
   const { kind, ratings, canClear, onClear } = props;
   return (
-    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-line bg-night py-2">
+    <div data-bar="top" className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-line bg-night py-2">
       <div>
         <p className="text-sm text-ash">{ratings.length > 0 ? "Left to place" : "Pick a build first"}</p>
         <ul aria-label={`Left to place, ${kind}s`} className="flex flex-wrap gap-x-4">

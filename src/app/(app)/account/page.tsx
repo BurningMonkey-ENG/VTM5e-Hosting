@@ -44,7 +44,7 @@ export default async function Page() {
               <ul className="mt-2 ml-5 grid list-disc gap-1">
                 {run.map((chronicle) => (
                   <li key={chronicle.id} className="font-bold break-words">
-                    {chronicle.name}
+                    <bdi>{chronicle.name}</bdi>
                   </li>
                 ))}
               </ul>

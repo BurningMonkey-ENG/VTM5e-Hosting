@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- An approved character has two modes, Play and Spend XP. Play has the trackers and rolls. Spend XP shows what the next dot of each trait costs, and buys it, or a specialty, Discipline, ritual, merit or background.
+- The Storyteller awards XP with a reason, to one character or to a whole table. A log on the sheet keeps every award and spend, and the Storyteller can undo each.
+- A chronicle can make players' XP spends wait until the Storyteller accepts them.
+- The front page says what the app is, next to the login form.
+- An icon for the browser tab, and a preview picture for shared links.
+- An accessibility statement, linked at the bottom of every page. It says what works, what we know is missing and how to report a problem.
+- A "Skip to content" link for the keyboard, past the menu.
 - Download a character as an .xlsx spreadsheet from its sheet. It opens in any spreadsheet app, and importing it gives the same sheet as a new draft.
 - Download everything the app stores about you from the account page, as one .zip file. It leaves out what others keep private, such as the text of a Storyteller's notes. The privacy policy lists what is in it.
 - A notice after login when the privacy policy or terms changed. It says what is new, and stays until closed.
@@ -48,6 +55,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The repository has a code map for the AI agents that work on it, and its project rules are grouped by subject. Nothing changes in the app.
+- The sheet lists everything that Blood Potency sets: also bane severity, feeding and which Rouse checks can be rolled again. Blood Surge follows the rulebook, which is 1 die less than the sheet said before.
+- The XP left on an approved character no longer goes down when the Storyteller changes dots by hand.
+- On phones, a roll from the sheet opens right above the Roll button. The page no longer jumps to the bottom, and the result folds away to one line.
+- On laptops, the Roll button on the sheet stays on screen after a roll.
+- On phones, the rolls come first on a chronicle's page: the last 5, with a button for the rest. The invite link moves below the players once someone has joined, and shows its full address.
+- "Take back to draft", "Delete" and "Download spreadsheet" moved from above the character's name to below the sheet.
+- Names, sheets, notes and messages take every language, also ones written from right to left, such as Arabic and Hebrew. Letters that imitate a font, such as 𝕸𝖆𝖗𝖆 or Ｍａｒａ, become plain letters on saving and importing. Piled-up accents and hidden characters are taken out. The database refuses them too.
 - One press on a Health or Willpower box marks superficial damage up to that box, and one press on a Hunger box sets Hunger to that number.
 - A sheet starts with nothing picked for a roll. Pick an attribute to roll, or pick it again to leave it out.
 - Characters and chronicles have their own pages, `/characters` and `/chronicles`. Logging in opens the characters, and the old `/dashboard` address leads there.
@@ -77,6 +91,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The list for choosing where to send a character looked like plain text. It is a normal field again.
+- Fields, small plus and minus buttons and table tabs have a border that is easier to see.
+- With a keyboard, the bar with the Roll button no longer covers what has the focus, and the focus no longer gets lost after editing, rolling, changing step or sending a form.
+- On very narrow screens and at strong zoom, sheets no longer scroll sideways and the dice tray shows its numbers in full.
+- Screen readers hear new rolls in the log one at a time, tell the "Remove" buttons of players apart, and find a title and headings on every sheet. Browser tabs show the name of the character or chronicle.
 - A login link could send people to another website after they logged in.
 - Leaving a sheet, sending it for approval or approving it asks first when there are unsaved changes.
 - The player and the Storyteller can change different parts of the same sheet at the same time. Before, one of them had to reload, and a Hunger click just after approval was lost.

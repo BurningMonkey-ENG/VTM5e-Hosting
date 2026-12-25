@@ -90,8 +90,8 @@ export default function Page() {
         <LegalItem title="Characters">
           <p>
             A draft is yours alone. Once you send a character to a chronicle, its Storyteller sees the full sheet,
-            including the story and every later change. They can write notes on that sheet, which only they can read in
-            the app.
+            including the story, the log of its XP and every later change. They can write notes on that sheet, which only
+            they can read in the app.
           </p>
           <p>
             When you import a sheet, your browser reads the file. We get only the character in it, not the file.
@@ -140,10 +140,10 @@ export default function Page() {
 
       <LegalSection title="Downloading your data" id="download">
         <p>
-          The <Link href="/account">account page</Link> gives you a .zip file with your account, logins, characters and
-          rolls, the tables you joined, and the chronicles you run with your notes. Other programs can read it, and
-          each character is also in it as a spreadsheet. You can download one character from its own page, and import
-          it here again.
+          The <Link href="/account">account page</Link> gives you a .zip file with your account, logins, characters with
+          their XP log, rolls, the tables you joined, and the chronicles you run with your notes. Other programs can
+          read it, and each character is also in it as a spreadsheet. You can download one character from its own page,
+          and import it here again.
         </p>
         <p>
           <strong>What is not in it:</strong>
@@ -155,7 +155,7 @@ export default function Page() {
             The text of notes a Storyteller wrote about your characters, and difficulties they hid. They are private to
             that Storyteller. The file does say which of your characters have notes.
           </li>
-          <li>The sheet in a copy that a Storyteller kept. The file only says that there is a copy.</li>
+          <li>The sheet and XP log in a copy that a Storyteller kept. The file only says that there is a copy.</li>
           <li>Your messages to us, and the technical logs of the companies that run the app.</li>
         </ul>
         <p>You can still ask us about any of these. We then weigh your request against the privacy of the others.</p>

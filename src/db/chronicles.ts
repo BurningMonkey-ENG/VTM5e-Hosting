@@ -14,6 +14,8 @@ export interface ChronicleSummary {
   id: string;
   name: string;
   storytellerId: string;
+  /** Players' XP spends wait until the Storyteller accepts them. */
+  approveSpends: boolean;
   /** Oldest first. The Storyteller gets every table, a player only their own. */
   tables: Table[];
 }
@@ -32,11 +34,11 @@ export async function listChronicles(): Promise<ChronicleSummary[]> {
   const rows = check(
     await db
       .from("chronicles")
-      .select("id, name, storyteller_id, chronicle_tables (id, name)")
+      .select("id, name, approve_spends, storyteller_id, chronicle_tables (id, name)")
       .order("created_at")
       .order("created_at", { referencedTable: "chronicle_tables" })
       .overrideTypes<
-        { id: string; name: string; storyteller_id: string; chronicle_tables: Table[] }[],
+        { id: string; name: string; approve_spends: boolean; storyteller_id: string; chronicle_tables: Table[] }[],
         { merge: false }
       >(),
   );
@@ -44,6 +46,7 @@ export async function listChronicles(): Promise<ChronicleSummary[]> {
     id: row.id,
     name: row.name,
     storytellerId: row.storyteller_id,
+    approveSpends: row.approve_spends,
     tables: row.chronicle_tables,
   }));
 }
@@ -58,7 +61,7 @@ export async function getChronicle(id: string, tableId?: string): Promise<Chroni
   const found = await db
     .from("chronicles")
     .select(
-      "id, name, ruleset, storyteller_id, storyteller:profiles!storyteller_id (username), chronicle_tables (id, name)",
+      "id, name, ruleset, approve_spends, storyteller_id, storyteller:profiles!storyteller_id (username), chronicle_tables (id, name)",
     )
     .eq("id", id)
     .order("created_at", { referencedTable: "chronicle_tables" })
@@ -66,6 +69,7 @@ export async function getChronicle(id: string, tableId?: string): Promise<Chroni
       id: string;
       name: string;
       ruleset: Ruleset;
+      approve_spends: boolean;
       storyteller_id: string;
       storyteller: { username: string };
       chronicle_tables: Table[];
@@ -86,6 +90,7 @@ export async function getChronicle(id: string, tableId?: string): Promise<Chroni
     id: row.id,
     name: row.name,
     ruleset: row.ruleset,
+    approveSpends: row.approve_spends,
     storytellerId: row.storyteller_id,
     storyteller: row.storyteller.username,
     tables: row.chronicle_tables,
@@ -98,6 +103,11 @@ export async function getChronicle(id: string, tableId?: string): Promise<Chroni
 export async function createChronicle(name: string, ruleset: Ruleset): Promise<string> {
   const db = await userDb();
   return check(await db.from("chronicles").insert({ name, ruleset }).select("id").single()).id;
+}
+
+/** Whether players' XP spends wait for the Storyteller. */
+export async function setApproveSpends(id: string, approve: boolean): Promise<void> {
+  check(await (await userDb()).from("chronicles").update({ approve_spends: approve }).eq("id", id));
 }
 
 export async function addTable(chronicleId: string, name: string): Promise<string> {

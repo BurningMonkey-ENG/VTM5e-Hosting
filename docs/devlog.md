@@ -10,8 +10,35 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **What the agent did:** read all source files and migrations, and wrote a [code map](code-map.md): how a task runs through the app, what has to change together, a line for every file, and the database as it is after all migrations. `CLAUDE.md` starts with it and now has its rules under headings. A test fails when a file is missing from the map.
 - **Instructions that mattered:** make it readable for agents, with a code graph. The graph took its links from the code itself, and every description comes from reading the file.
 - **What went wrong:** nothing recorded.
-- **Decisions:** the agent chose not to move or rename any code, because three other pull requests were open on the same files.
+- **Decisions:** the agent chose not to move or rename any code, because three other pull requests were open on the same files. Those were merged first, and the map covers them.
 - **Pull requests:** [#36](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/36)
+
+## 2026-12-25: Play mode and spending XP
+
+- **Goal:** give the sheet one mode for playing and one for spending XP, like another character app that the owner knows.
+- **What the agent did:** added a switch to approved sheets. Play keeps the trackers and rolls. Spend XP shows prices next to each trait, and has the log. The Storyteller awards XP, undoes spends, and can ask to accept each spend first. The database checks the price and the XP left, and changes the dots and the log together. The log is also in the download of account data. The sheet also lists what Blood Potency sets.
+- **Instructions that mattered:** two separate modes. The specification from the start of the project already had the prices, awards with a reason, the log, the undo and the optional approval. The owner sent the Blood Potency tables of their rulebook.
+- **What went wrong:** the Blood Surge dice on the sheet matched the publisher's online table and were 1 higher than in the owner's book. They now follow the book.
+- **Decisions:** the agent made its own design instead of copying the other app. It also chose that only the Storyteller undoes spends, that dots they change by hand cost no XP, that generation limits how much Blood Potency XP can buy, and that a character that comes back with other dots starts a new log. The specification also wants house prices for each chronicle. Those are not built yet.
+- **Pull requests:** [#33](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/33)
+
+## 2026-12-25: Fixing what the design review found
+
+- **Goal:** fix the seven design problems from the review that were not about accessibility.
+- **What the agent did:** on phones, a roll opens above the Roll button and the sheet stays where it was. On laptops, the Roll button stays on screen. The front page says what the app is. Rolls come first on a chronicle's page on phones. The invite link shows its full address. The buttons that take back or delete a character moved below the sheet. The app has an icon and a preview picture.
+- **Instructions that mattered:** fix all of the findings on the list.
+- **What went wrong:** the page still jumped when the panel opened. The space kept free for the Roll bar was set on the whole page, so the browser also scrolled for buttons inside the bar. It is now set on the other controls.
+- **Decisions:** the agent chose the sentence on the front page, the icon and the preview picture, all from the app's own die drawings. It also chose to show only the last 5 rolls at first on phones, so that the characters stay in reach.
+- **Pull requests:** [#34](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/34)
+
+## 2026-12-25: Every language, but no fancy fonts
+
+- **Goal:** keep strange letters out of names and sheets, without limiting anyone to English.
+- **What the agent did:** typed and imported text now goes through one rule. Letters that imitate a font become plain letters, piled-up accents are cut to three, and hidden characters are taken out. The database refuses the same characters from anyone who writes to it without the app. Arabic and Hebrew now read from right to left, also inside an English sentence.
+- **Instructions that mattered:** do not limit text to English, avoid oddly fonted English, and accept scripts that are written backwards.
+- **What went wrong:** nothing recorded.
+- **Decisions:** the agent chose to change fancy letters into plain ones instead of showing an error, and to leave text from before this rule alone until someone edits it. Letters that only look alike in another alphabet, such as a Cyrillic "а", stay, because real languages use them. Usernames keep their own, stricter rule.
+- **Pull requests:** [#35](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/35)
 
 ## 2026-12-25: Downloading characters and account data
 
@@ -48,6 +75,17 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **What went wrong:** the first version would have refused this sheet, because its fields have short names such as "AniKen-3". Humanity is not stored in the form at all: the ticks are drawn on the page, so the import looks at where those pictures are. The test with other layouts showed that spreadsheets were read too strictly: dots written as `3/5`, ⚫⚪ or `Strength: 3`, dots below their label, and any workbook with tick boxes were all refused. A specialty in brackets after a skill lost that skill's dots. On the official sheet, only the attributes and skills were found at first, and a trait with just its fourth dot ticked counted as 1.
 - **Decisions:** the agent chose to leave out the summaries after merit and power names, and to let the player fill in earlier XP, because the sheet only has a total. The owner's sheet is not in this repository. The tests use a made-up one with the same fields.
 - **Pull requests:** [#29](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/29)
+
+## 2026-12-25: Design review and accessibility
+
+- **Goal:** review the design again, and make the app accessible even where no law asks for it.
+- **What the agent did:** went through every page on three screen sizes with an automatic checker, a keyboard and a narrow screen, against WCAG 2.2 level AA. Fixed what that found, added an accessibility statement and a test for the colours. The other design findings went to the owner as a list, and were fixed afterwards.
+- **Instructions that mattered:** meet the guidelines even if they are not required, and add a short statement.
+- **What went wrong:**
+  - The list for choosing a chronicle had no styling at all, because the page read the style from a file that only works in the browser. The automatic checker did not notice. It came up while looking at the screenshots.
+  - The first fix for the focus after "Edit sheet" did nothing. React reused that button as the save button, which starts switched off.
+- **Decisions:** the agent chose level AA of version 2.2, and to say in the statement that nobody has tested the app with a screen reader yet.
+- **Pull requests:** [#34](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/34)
 
 ## 2026-12-25: Several tables in one chronicle
 

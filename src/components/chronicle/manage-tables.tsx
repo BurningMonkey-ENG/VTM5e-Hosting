@@ -2,6 +2,7 @@
 
 import { addTableAction, deleteTableAction, renameTableAction } from "@/actions/chronicles";
 import { ActionForm, Field } from "@/components/ui/forms";
+import { isolate } from "@/text/plain-text";
 import type { Table } from "@/db/chronicles";
 
 /** For the Storyteller: rename the open table, add another, or delete one that was never used. */
@@ -24,7 +25,7 @@ export function ManageTables({ chronicleId, table, unused }: { chronicleId: stri
           action={deleteTableAction}
           submit="Delete this table"
           secondary
-          confirm={`Delete ${table.name}? Its invite link stops working.`}
+          confirm={`Delete ${isolate(table.name)}? Its invite link stops working.`}
           hidden={{ chronicle: chronicleId, table: table.id }}
         />
       )}

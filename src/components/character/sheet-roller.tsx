@@ -10,7 +10,8 @@ import type { RollStep, StepResult } from "@/db/rolls";
 import { watchRolls } from "@/db/live-rolls";
 import { newestRoll, scoreSaved, type SavedRoll } from "@/roller/saved-roll";
 import { PoolBreakdown } from "@/components/dice/pool-breakdown";
-import { Actions, Counts, Dice, Outcome, toggleDie } from "@/components/dice/roll-view";
+import { Actions, Counts, Dice, Outcome, outcomeText, toggleDie } from "@/components/dice/roll-view";
+import { isolate } from "@/text/plain-text";
 import { Stepper } from "@/components/ui/stepper";
 import { ErrorNote, primaryClass } from "@/components/ui/forms";
 import { practiceRoll, practiceStep } from "./practice-roll";
@@ -39,6 +40,8 @@ export function SheetRoller(props: {
   const [chosen, setChosen] = useState<readonly number[] | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Only matters below the xl width, where the panel folds away. */
+  const [open, setOpen] = useState(false);
   const panel = useRef<HTMLElement>(null);
 
   // The Storyteller can set a difficulty after the roll.
@@ -61,10 +64,13 @@ export function SheetRoller(props: {
       }
       onDone(result.value);
       setChosen(null);
-      panel.current?.scrollIntoView({ block: "nearest" });
+      // The panel scrolls on small screens, and the box around it on wide ones.
+      panel.current?.scrollTo({ top: 0 });
+      panel.current?.parentElement?.scrollTo({ top: 0 });
     } catch {
       setError("The roll did not reach the server. Check your connection and try again.");
     } finally {
+      setOpen(true); // Also for an error, which shows in the panel.
       setPending(false);
     }
   }
@@ -72,7 +78,7 @@ export function SheetRoller(props: {
   const missing = missingPick(choice);
   const pool = missing ? null : buildPool(traits, choice);
   const roll = () => {
-    if (!pool) return;
+    if (!pool || pending) return;
     void run(
       () =>
         practice
@@ -100,51 +106,73 @@ export function SheetRoller(props: {
   const second = choice.skill
     ? traitName(choice.skill)
     : choice.other && (traits[choice.other.list][choice.other.index]?.name || "this");
-  const text = pool?.parts.map((part) => `${part.label} ${String(part.dots).replace("-", "−")}`).join(" + ");
+  const text = pool?.parts.map((part) => `${isolate(part.label)} ${String(part.dots).replace("-", "−")}`).join(" + ");
   const advantages = traits.advantages
     .map((advantage, index) => ({ ...advantage, index }))
     .filter(({ dice, index }) => dice !== 0 && !isRolled(choice, "advantages", index));
   const score = saved && scoreSaved(saved);
+  const result = score && outcomeText(score);
+  const red = score?.bestial || score?.crit === "messy";
 
   return (
-    <div className="contents xl:sticky xl:top-4 xl:block xl:max-h-[calc(100dvh-2rem)] xl:self-start xl:overflow-y-auto">
-      <aside ref={panel} aria-label="Roll" className="min-w-0">
-        <div className="border-2 border-line">
+    // On wide screens the height leaves room for the menu and status above it, so the Roll button is on screen before any scrolling.
+    <div
+      data-bar="bottom"
+      className="sticky bottom-0 z-10 -mx-4 [overflow-anchor:none] max-xl:[@media(height<22rem)]:static border-t-2 border-line bg-night md:-mx-8 xl:top-4 xl:bottom-auto xl:mx-0 xl:max-h-[calc(100dvh-13rem)] xl:scroll-pb-36 xl:self-start xl:overflow-y-auto xl:border-t-0"
+    >
+      <p role="status" className="sr-only">
+        {result && `${result.headline}${result.detail ? `, ${result.detail}` : ""}, net score ${score?.net}`}
+      </p>
+      {/* On small screens the panel opens above the Roll button, so the sheet stays where it was. */}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="roll-panel"
+        onClick={() => setOpen(!open)}
+        className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 text-left font-bold md:px-8 xl:hidden ${open || !red ? "bg-panel" : "bg-blood"}`}
+      >
+        <span className="min-w-0 truncate">
+          {!result ? "Modifier and difficulty" : open ? "Roll result" : `${result.headline} ${String(score?.net).replace("-", "−")}`}
+        </span>
+        <span className="shrink-0 underline">{open ? "Close" : result ? "Show roll" : "Open"}</span>
+      </button>
+      <aside
+        id="roll-panel"
+        ref={panel}
+        aria-label="Roll"
+        className={`min-w-0 max-xl:max-h-[55dvh] max-xl:overflow-y-auto ${open ? "" : "max-xl:hidden"}`}
+      >
+        <div className="xl:border-2 xl:border-line">
           <Outcome score={score} compact />
-          <div className="grid gap-4 p-4">
+          <div className="grid gap-4 p-4 md:px-8 xl:px-4 2xl:grid-cols-[minmax(0,1fr)_15rem] 2xl:gap-x-6 2xl:*:col-span-2">
             {error && <ErrorNote>{error}</ErrorNote>}
             {saved && (
               <>
                 <Counts roll={saved.roll} />
-                <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_15rem] 2xl:gap-x-6">
+                <div className="2xl:col-span-1!">
                   <Dice
                     key={saved.id}
                     roll={saved.roll}
                     chosen={chosen}
                     onToggle={(dieId) => setChosen((ids) => toggleDie(ids, dieId))}
                   />
-                  {saved.rollerId === userId && (
-                    <div className="2xl:col-span-2">
-                      <Actions
-                        roll={saved.roll}
-                        chosen={chosen}
-                        pending={pending || disabled}
-                        willpowerLeft={Math.max(
-                          0,
-                          // The sheet does not mark what a practice roll spends.
-                          undamaged(willpowerMax(traits), trackers.willpower) - (practice ? saved.roll.willpower.length : 0),
-                        )}
-                        onChoose={setChosen}
-                        onBonus={(dieId) => step({ kind: "bonus", dieId })}
-                        onAllBonus={() => step({ kind: "all-bonus" })}
-                        onWillpower={(dieIds) => step({ kind: "willpower", dieIds })}
-                      />
-                    </div>
-                  )}
-                  <div className="min-w-0 2xl:col-start-2 2xl:row-start-1">
-                    <PoolBreakdown pool={saved.pool} roll={saved.roll} />
-                  </div>
                 </div>
+                {saved.rollerId === userId && (
+                  <Actions
+                    roll={saved.roll}
+                    chosen={chosen}
+                    pending={pending || disabled}
+                    willpowerLeft={Math.max(
+                      0,
+                      // The sheet does not mark what a practice roll spends.
+                      undamaged(willpowerMax(traits), trackers.willpower) - (practice ? saved.roll.willpower.length : 0),
+                    )}
+                    onChoose={setChosen}
+                    onBonus={(dieId) => step({ kind: "bonus", dieId })}
+                    onAllBonus={() => step({ kind: "all-bonus" })}
+                    onWillpower={(dieIds) => step({ kind: "willpower", dieIds })}
+                  />
+                )}
               </>
             )}
             {practice && <p className="text-ash">Practice rolls are not saved, and nobody else sees them.</p>}
@@ -177,28 +205,33 @@ export function SheetRoller(props: {
                       }
                     />
                     <span className="min-w-0 break-words">
-                      {name || "Unnamed"} {diceText(dice)}{" "}
+                      <bdi>{name || "Unnamed"}</bdi> {diceText(dice)}{" "}
                       <span className="text-ash">
                         {traitName(kind)}
-                        {when && `, ${when}`}
+                        {when && `, ${isolate(when)}`}
                       </span>
                     </span>
                   </label>
                 ))}
               </fieldset>
             )}
+            {/* Next to the dice when there is room. Otherwise last, because it asks for nothing. */}
+            {saved && (
+              <div className="min-w-0 2xl:col-start-2! 2xl:row-start-2 2xl:col-span-1!">
+                <PoolBreakdown pool={saved.pool} roll={saved.roll} />
+              </div>
+            )}
           </div>
         </div>
       </aside>
-      {/* Stays in reach, so a pool can be picked and rolled from anywhere on the sheet. */}
-      <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t-2 border-line bg-night px-4 py-3 md:-mx-8 md:px-8 xl:mx-0 xl:border-2 xl:border-t-0 xl:px-4">
+      <div className="flex items-center justify-between gap-3 border-line bg-night px-4 py-3 max-xl:border-t-2 md:px-8 xl:sticky xl:bottom-0 xl:border-2 xl:px-4">
         <div className="min-w-0 break-words">
           <span className="block font-bold">{text ?? missing}</span>
           <span className="text-ash">
             {pool
               ? `${pool.size} ${pool.size === 1 ? "die" : "dice"}, ${Math.min(pool.size, trackers.hunger)} from Hunger`
               : second
-                ? `To roll with ${second}`
+                ? `To roll with ${isolate(second)}`
                 : "Then add a skill, Discipline or merit"}
           </span>
           {specialty && (
@@ -210,7 +243,7 @@ export function SheetRoller(props: {
                 onChange={(event) => onChoice({ ...choice, specialty: event.target.checked })}
               />
               <span className="min-w-0">
-                {specialty} +1 <span className="text-ash">Specialty</span>
+                <bdi>{specialty}</bdi> +1 <span className="text-ash">Specialty</span>
               </span>
             </label>
           )}
@@ -218,7 +251,8 @@ export function SheetRoller(props: {
         <button
           type="button"
           className={`${primaryClass} shrink-0 font-display text-2xl`}
-          disabled={pending || disabled || !pool}
+          disabled={disabled || !pool}
+          aria-disabled={pending}
           onClick={roll}
         >
           {saved ? "Roll again" : "Roll"}

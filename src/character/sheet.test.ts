@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildPool, parsePoolChoice } from "./pool";
-import { ALL_SKILLS, healthMax, parseStory, parseTrackers, parseTraits, traitName, willpowerMax } from "./sheet";
+import { ALL_SKILLS, bloodValues, healthMax, parseStory, parseTrackers, parseTraits, traitName, willpowerMax } from "./sheet";
 
 const traits = parseTraits({
   attributes: { dexterity: 3, stamina: 2, composure: 3, resolve: 2 },
@@ -67,6 +67,23 @@ describe("parsing a sheet", () => {
   });
 });
 
+describe("text on a sheet", () => {
+  it("becomes plain, in every part", () => {
+    const traits = parseTraits({
+      skills: { brawl: { dots: 1, specialties: "𝕶𝖓𝖎𝖛𝖊𝖘" } },
+      disciplines: [{ name: "Ａｕｓｐｅｘ", dots: 1, powers: "a\0b" }],
+      advantages: [{ name: "ʜᴀᴠᴇɴ", when: "\u202ein the city" }],
+    });
+    expect(traits.skills.brawl.specialties).toBe("Knives");
+    expect(traits.disciplines[0]).toMatchObject({ name: "Auspex", powers: "ab" });
+    expect(traits.advantages[0]).toMatchObject({ name: "haven", when: "in the city" });
+    expect(parseStory({ sire: "מארה", convictions: [{ touchstone: "ⓛⓔⓞ" }] })).toMatchObject({
+      sire: "מארה",
+      convictions: [{ touchstone: "leo" }],
+    });
+  });
+});
+
 describe("building a pool", () => {
   const choice = { attribute: "dexterity", skill: "stealth", other: null, specialty: false, advantages: [], modifier: 0 } as const;
 
@@ -106,6 +123,19 @@ describe("building a pool", () => {
   it("ignores a ticked specialty that the skill does not have (P7)", () => {
     expect(buildPool(traits, { ...choice, advantages: [], skill: "brawl", specialty: true }).size).toBe(3);
     expect(buildPool(traits, { ...choice, advantages: [], skill: null, specialty: true }).size).toBe(3);
+  });
+
+  it("knows what each Blood Potency does", () => {
+    const all = Array.from({ length: 11 }, (_, potency) => bloodValues(potency));
+    expect(all.map(({ surge }) => surge)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+    expect(all.map(({ mend }) => mend)).toEqual([1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 5]);
+    expect(all.map(({ bonus }) => bonus)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5]);
+    expect(all.map(({ reroll }) => reroll)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+    expect(all.map(({ bane }) => bane)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+    expect(all.map(({ feeding }) => [feeding.bagged, feeding.less, feeding.killBelow])).toEqual([
+      ["full", 0, 0], ["full", 0, 0], ["half", 0, 0], ["nothing", 0, 0], ["nothing", 1, 0], ["nothing", 1, 2],
+      ["nothing", 2, 2], ["nothing", 2, 2], ["nothing", 2, 3], ["nothing", 2, 3], ["nothing", 3, 3],
+    ]);
   });
 
   it("rolls an attribute with a Discipline, and adds the Blood Potency bonus (P8, P9)", () => {

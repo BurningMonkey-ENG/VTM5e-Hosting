@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { healAction, remorseAction, saveSheetAction } from "@/actions/characters";
+import { settleXpAction, spendXpAction, undoXpAction } from "@/actions/xp";
 import type { Sheet } from "@/character/changes";
-import { checkCreation, highestDots, ratingsLeft, savedXp, type CreationArea } from "@/character/creation";
+import { checkCreation, highestDots, ratingsLeft, type CreationArea } from "@/character/creation";
 import { disciplineChoices } from "@/character/discipline-choices";
 import { AGES, DISCIPLINES, readOrigin } from "@/character/origins";
 import { isRolled, type PoolChoice } from "@/character/pool";
@@ -23,9 +24,12 @@ import {
   type Traits,
 } from "@/character/sheet";
 import { specialtyPlaces } from "@/character/specialties";
+import type { Xp, XpItem } from "@/character/xp";
 import type { Result } from "@/actions/result";
 import type { Character } from "@/db/characters";
 import type { SavedRoll } from "@/roller/saved-roll";
+import { useKeepFocus } from "@/components/ui/use-keep-focus";
+import { isolate } from "@/text/plain-text";
 import { buttonClass, ErrorNote, inputClass, primaryClass } from "@/components/ui/forms";
 import { AdvantageFields } from "./advantage-fields";
 import { LimitNote, LimitSummary } from "./creation-limits";
@@ -38,8 +42,14 @@ import { PowerPicker } from "./power-picker";
 import { RatingsLeft } from "./ratings-left";
 import { SkillBuildPicker } from "./skill-build-picker";
 import { SpecialtyPicker } from "./specialty-picker";
+import { SectionTitle, TraitRow } from "./trait-row";
 import { TrackerPanel, type TrackerRollKind } from "./trackers";
 import { useUnsavedWarning } from "./use-unsaved-warning";
+import { XpPanel } from "./xp-panel";
+import { XpTraits } from "./xp-traits";
+
+/** Play has the trackers and rolls. XP has prices in their place, and the log. */
+export type SheetMode = "play" | "xp";
 
 type Draft = Pick<Character, "name" | "traits" | "story">;
 
@@ -50,16 +60,33 @@ export function CharacterSheet(props: {
   limited: boolean;
   userId: string;
   initialRoll: SavedRoll | null;
+  /** Null until the character is approved. */
+  xp: Xp | null;
+  storyteller: boolean;
+  /** The player's spends wait for the Storyteller. */
+  spendsWait: boolean;
+  initialMode: SheetMode;
 }) {
-  const { character, dotsLocked, limited, userId, initialRoll } = props;
+  const { character, dotsLocked, limited, userId, initialRoll, xp, storyteller, spendsWait } = props;
   // One state for both, so a save can tell whether anything was typed since.
   const [{ saved, draft }, setSheet] = useState<{ saved: Draft; draft: Draft }>({ saved: character, draft: character });
   const setDraft = (next: Draft) => setSheet((sheet) => ({ ...sheet, draft: next }));
   const [trackers, setTrackers] = useState(character.trackers);
   const [editing, setEditing] = useState(character.status === "draft" && character.version === 1); // Never saved.
+  const [mode, setMode] = useState<SheetMode>(xp ? props.initialMode : "play");
+  const [buying, setBuying] = useState<XpItem | null>(null);
   const [freeSkill, setFreeSkill] = useState<Skill | null>(null);
   const [step, setStep] = useState<CreationStep>("origin");
   const stepList = useRef<HTMLElement>(null);
+  const lastStep = useRef(step);
+  const heading = useKeepFocus<HTMLHeadingElement>(editing);
+  // The button that led here is gone or below, so the keyboard goes on from the new step.
+  useEffect(() => {
+    if (lastStep.current === step) return;
+    lastStep.current = step;
+    stepList.current?.querySelector<HTMLElement>("[aria-current]")?.focus({ preventScroll: true });
+    stepList.current?.scrollIntoView();
+  }, [step]);
   const [saving, setSaving] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [rollNote, setRollNote] = useState<{ kind: TrackerRollKind; text: string } | null>(null);
@@ -143,6 +170,16 @@ export function CharacterSheet(props: {
     setRolling(false);
   }
 
+  /** Spends, settles or undoes XP. The log and what is left come with the page. */
+  async function changeXp(work: () => Promise<Result<Sheet>>) {
+    setSaving(true);
+    await change(work, (sheet) => {
+      showSaved(sheet);
+      setBuying(null);
+    });
+    setSaving(false);
+  }
+
   async function saveDraft(): Promise<boolean> {
     if (!dirty) return true;
     const { name, traits, story } = draft;
@@ -159,7 +196,6 @@ export function CharacterSheet(props: {
   async function goToStep(next: CreationStep) {
     if (saving || !(await saveDraft())) return;
     setStep(next);
-    stepList.current?.scrollIntoView();
   }
 
   const { traits, story } = draft;
@@ -169,7 +205,8 @@ export function CharacterSheet(props: {
   const isNew = character.status !== "approved";
   // A player makes a new character one step at a time. The finished sheet shows everything.
   const stepping = editDots && limited;
-  const shows = (part: CreationStep) => !stepping || step === part;
+  const spending = xp !== null && mode === "xp" && !editing;
+  const shows = (part: CreationStep) => !spending && (!stepping || step === part);
   const creation = checkCreation(traits, story);
   const specialties = specialtyPlaces(traits, story, freeSkill);
   /** While reading, only what has to be fixed shows. */
@@ -190,26 +227,31 @@ export function CharacterSheet(props: {
   /** Picks a Discipline, merit or background to roll in place of a skill, or leaves it out again. */
   const pickOther = (list: "disciplines" | "advantages", index: number) =>
     setChoice({ ...choice, skill: null, specialty: false, other: isRolled(choice, list, index) ? null : { list, index } });
-  const unspent = savedXp(saved.traits, saved.story);
-  const blood = bloodValues(traits.bloodPotency);
 
   return (
     <div className={`grid gap-10 ${canRoll ? "xl:grid-cols-[minmax(0,1fr)_27rem] 2xl:grid-cols-[minmax(0,1fr)_42rem]" : ""}`}>
       <div className="grid min-w-0 content-start gap-10">
         <header className="grid gap-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            {editing ? (
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              dir="auto"
+              className={editing ? "sr-only" : "font-display text-5xl leading-none font-bold break-words md:text-6xl"}
+            >
+              {editing ? `Edit ${isolate(saved.name)}` : draft.name}
+            </h1>
+            {editing && (
               <label className="grid min-w-0 flex-1 gap-1.5">
                 <span className="font-bold">Name</span>
                 <input
+                  dir="auto"
                   className={`${inputClass} text-2xl font-bold`}
                   value={draft.name}
                   maxLength={60}
                   onChange={(event) => setDraft({ ...draft, name: event.target.value })}
                 />
               </label>
-            ) : (
-              <h1 className="font-display text-5xl leading-none font-bold break-words md:text-6xl">{draft.name}</h1>
             )}
             <div className="flex gap-2">
               {editing ? (
@@ -230,7 +272,8 @@ export function CharacterSheet(props: {
                   </button>
                 </>
               ) : (
-                <button type="button" className={buttonClass} onClick={() => setEditing(true)}>
+                // The key keeps React from turning it into the save button, which is off at first and would drop the focus.
+                <button key="edit" type="button" className={buttonClass} onClick={() => setEditing(true)}>
                   Edit sheet
                 </button>
               )}
@@ -239,7 +282,7 @@ export function CharacterSheet(props: {
           {editing && dotsLocked && (
             <p className="text-ash">Dots are locked because this character is approved. Your Storyteller can change them.</p>
           )}
-          {error && <ErrorNote>{error}</ErrorNote>}
+          {error && !spending && <ErrorNote>{error}</ErrorNote>}
         </header>
 
         {stepping && (
@@ -261,16 +304,18 @@ export function CharacterSheet(props: {
             }}
           />
         )}
-        {isNew ? (
+        {isNew && (
           <div className="grid gap-3">
             {(shows("origin") || creation.xp.start > 0 || creation.xp.spent > 0) && limitNote("Experience")}
             <LimitSummary checks={creation.checks} />
           </div>
-        ) : (
-          unspent > 0 && <p className="text-lg">{unspent} XP not spent yet.</p>
+        )}
+        {xp && !editing && <ModeSwitch mode={mode} left={xp.left} onChange={setMode} />}
+        {spending && (
+          <XpTraits traits={saved.traits} story={saved.story} xp={xp} picked={buying} onPick={setBuying} />
         )}
 
-        {!stepping && (
+        {!stepping && !spending && (
           <div className="grid gap-4">
             <TrackerPanel
               traits={saved.traits}
@@ -389,6 +434,7 @@ export function CharacterSheet(props: {
                           skill.dots > 0 &&
                           (!limited || story.extraXp > 0 || specialties.shown.includes(key)) && (
                             <input
+                              dir="auto"
                               className={inputClass}
                               aria-label={`${traitName(key)} specialties`}
                               placeholder="Specialties"
@@ -457,7 +503,7 @@ export function CharacterSheet(props: {
                       name={discipline.name || "Unnamed"}
                       selected={picking && isRolled(choice, "disciplines", index)}
                       onPick={picking ? () => pickOther("disciplines", index) : undefined}
-                      below={discipline.powers && <p className="px-2 whitespace-pre-line text-ash">{discipline.powers}</p>}
+                      below={discipline.powers && <p dir="auto" className="px-2 whitespace-pre-line text-ash">{discipline.powers}</p>}
                     >
                       <Dots label={discipline.name || "Discipline"} value={discipline.dots} />
                     </TraitRow>
@@ -481,7 +527,7 @@ export function CharacterSheet(props: {
                     Add discipline
                   </button>
                 )}
-                <div className="mt-2 flex items-center justify-between gap-3">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
                   <h3 className="text-xl font-bold">Blood Potency</h3>
                   <Dots
                     label="Blood Potency"
@@ -492,10 +538,7 @@ export function CharacterSheet(props: {
                   />
                 </div>
                 {limitNote("Blood Potency")}
-                <p className="text-ash">
-                  Blood Surge adds {blood.surge} {blood.surge === 1 ? "die" : "dice"}. Mending heals {blood.mend} superficial.
-                  Discipline bonus is {blood.bonus}.
-                </p>
+                <BloodEffects potency={traits.bloodPotency} />
               </section>
             )}
 
@@ -528,7 +571,7 @@ export function CharacterSheet(props: {
                       note={[
                         traitName(advantage.kind),
                         advantage.dice !== 0 && `${diceText(advantage.dice)} ${Math.abs(advantage.dice) === 1 ? "die" : "dice"}`,
-                        advantage.dice !== 0 && advantage.when,
+                        advantage.dice !== 0 && advantage.when && isolate(advantage.when),
                       ]
                         .filter(Boolean)
                         .join(", ")}
@@ -582,7 +625,7 @@ export function CharacterSheet(props: {
                 ) : (
                   <div key={key}>
                     <h3 className="font-bold text-ash">{label}</h3>
-                    <p className="text-lg break-words whitespace-pre-line">{(key === "age" && story.age ? AGES[story.age].label : story[key]) || "–"}</p>
+                    <p dir="auto" className="text-lg break-words whitespace-pre-line">{(key === "age" && story.age ? AGES[story.age].label : story[key]) || "–"}</p>
                   </div>
                 ),
               )}
@@ -603,7 +646,7 @@ export function CharacterSheet(props: {
                 </div>
               ) : (
                 <p key={index} className="text-lg">
-                  {pair.conviction || "–"} <span className="text-ash">Touchstone: {pair.touchstone || "–"}</span>
+                  <bdi>{pair.conviction || "–"}</bdi> <span className="text-ash">Touchstone: <bdi>{pair.touchstone || "–"}</bdi></span>
                 </p>
               );
             })}
@@ -629,26 +672,92 @@ export function CharacterSheet(props: {
         )}
       </div>
 
-      {canRoll && (
-        <SheetRoller
-          characterId={character.id}
-          tableId={character.tableId}
+      {spending && (
+        <XpPanel
+          character={{ id: character.id, name: saved.name }}
           traits={saved.traits}
-          trackers={trackers}
-          choice={choice}
-          onChoice={setChoice}
-          initialRoll={initialRoll}
-          userId={userId}
-          disabled={editing}
-          practice={!approved}
-          // Hunger must be saved before the server reads it for the roll.
-          settled={async () => !approved || waiting.current === 0 || queue.current}
-          onStep={(result) => {
-            savedTrackers.current = result.trackers;
-            setTrackers(result.trackers);
-          }}
+          story={saved.story}
+          xp={xp}
+          storyteller={storyteller}
+          waits={spendsWait && !storyteller}
+          item={buying}
+          saving={saving}
+          error={error}
+          onItem={setBuying}
+          onSpend={(item, cost) => void changeXp(() => spendXpAction(character.id, item, cost))}
+          onSettle={(entry, accept) => void changeXp(() => settleXpAction(character.id, entry, accept))}
+          onUndo={(entry) => void changeXp(() => undoXpAction(character.id, entry))}
         />
       )}
+      {/* Stays while spending XP, so the last roll is still there afterwards. */}
+      {canRoll && (
+        <div className={spending ? "hidden" : "contents"}>
+          <SheetRoller
+            characterId={character.id}
+            tableId={character.tableId}
+            traits={saved.traits}
+            trackers={trackers}
+            choice={choice}
+            onChoice={setChoice}
+            initialRoll={initialRoll}
+            userId={userId}
+            disabled={editing}
+            practice={!approved}
+            // Hunger must be saved before the server reads it for the roll.
+            settled={async () => !approved || waiting.current === 0 || queue.current}
+            onStep={(result) => {
+              savedTrackers.current = result.trackers;
+              setTrackers(result.trackers);
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** What Blood Potency does, for the rules that the app leaves to the table too. */
+function BloodEffects({ potency }: { potency: number }) {
+  const { surge, mend, bonus, reroll, bane, feeding } = bloodValues(potency);
+  const feedingText = [
+    feeding.bagged !== "full" && `Animal and bagged blood ${feeding.bagged === "half" ? "counts for half" : "does nothing"}.`,
+    feeding.less > 0 && `Each human takes away ${feeding.less} less Hunger.`,
+    feeding.killBelow > 0 && `Hunger goes below ${feeding.killBelow} only with a kill.`,
+  ].filter(Boolean);
+  const rows = [
+    ["Blood Surge", surge === 0 ? "No extra dice" : `+${surge} ${surge === 1 ? "die" : "dice"}`],
+    ["Mending", `${mend} superficial damage per Rouse check`],
+    ["Discipline rolls", bonus === 0 ? "No extra dice" : `+${bonus} ${bonus === 1 ? "die" : "dice"}, added for you`],
+    ["Rouse re-roll", reroll === 0 ? "None" : `Powers of level ${reroll === 1 ? "1" : `1 to ${reroll}`}`],
+    ["Bane severity", String(bane)],
+    ["Feeding", feedingText.join(" ") || "No penalty"],
+  ];
+  return (
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1">
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-ash">{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function ModeSwitch({ mode, left, onChange }: { mode: SheetMode; left: number; onChange: (mode: SheetMode) => void }) {
+  return (
+    <div role="group" aria-label="Sheet mode" className="grid max-w-md grid-cols-2 border-2 border-bone">
+      {(["play", "xp"] as const).map((entry) => (
+        <button
+          key={entry}
+          type="button"
+          aria-pressed={mode === entry}
+          onClick={() => onChange(entry)}
+          className={`min-h-12 cursor-pointer px-3 text-lg font-bold ${mode === entry ? "bg-bone text-night" : "hover:bg-panel"}`}
+        >
+          {entry === "play" ? "Play" : `Spend XP (${left})`}
+        </button>
+      ))}
     </div>
   );
 }
@@ -680,54 +789,6 @@ function rollText(kind: TrackerRollKind, faces: number[], before: Trackers, afte
 const replaceAt = <T,>(items: readonly T[], index: number, item: T) => items.map((old, i) => (i === index ? item : old));
 const removeAt = <T,>(items: readonly T[], index: number) => items.filter((_, i) => i !== index);
 
-function SectionTitle({ children, hint }: { children: string; hint?: string | undefined }) {
-  return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-b-2 border-bone pb-1">
-      <h2 className="font-display text-3xl leading-none font-bold">{children}</h2>
-      {hint && <span className="text-ash">{hint}</span>}
-    </div>
-  );
-}
-
-function TraitRow(props: {
-  name: string;
-  note?: string | undefined;
-  selected: boolean;
-  onPick?: (() => void) | undefined;
-  below?: ReactNode;
-  children: ReactNode;
-}) {
-  const { name, note, selected, onPick, below, children } = props;
-  const label = (
-    <span className="min-w-0 text-left">
-      <span className="block text-lg">{name}</span>
-      {note && <span className="block text-sm break-words opacity-75">{note}</span>}
-    </span>
-  );
-  const row = "flex min-h-11 w-full items-center justify-between gap-2";
-  return (
-    <div className="border-b-2 border-line">
-      {onPick ? (
-        <button
-          type="button"
-          aria-pressed={selected}
-          onClick={onPick}
-          className={`${row} cursor-pointer px-2 ${selected ? "bg-blood" : "hover:bg-panel"}`}
-        >
-          {label}
-          {children}
-        </button>
-      ) : (
-        <div className={row}>
-          {label}
-          {children}
-        </div>
-      )}
-      {below && <div className="pb-2">{below}</div>}
-    </div>
-  );
-}
-
 function TextInput(props: {
   label: string;
   value: string;
@@ -742,13 +803,14 @@ function TextInput(props: {
       <span className="font-bold">{label}</span>
       {long ? (
         <textarea
+          dir="auto"
           className={`${inputClass} min-h-24 py-2`}
           maxLength={600}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
       ) : (
-        <input className={inputClass} list={options} maxLength={120} value={value} onChange={(event) => onChange(event.target.value)} />
+        <input dir="auto" className={inputClass} list={options} maxLength={120} value={value} onChange={(event) => onChange(event.target.value)} />
       )}
     </label>
   );

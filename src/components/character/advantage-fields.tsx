@@ -114,7 +114,7 @@ function Field(props: { label: string; value: string; max?: number; onChange: (v
   return (
     <label className="grid gap-1.5">
       <span className="font-bold">{label}</span>
-      <input className={inputClass} maxLength={max} value={value} onChange={(event) => onChange(event.target.value)} />
+      <input dir="auto" className={inputClass} maxLength={max} value={value} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
 }

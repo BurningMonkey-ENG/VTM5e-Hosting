@@ -13,7 +13,8 @@ export function Stepper(props: {
 }) {
   const { label, value, min, max, zero, onChange } = props;
   const button =
-    "h-11 w-9 shrink-0 cursor-pointer border-2 border-bone text-xl leading-none font-bold hover:bg-panel disabled:cursor-default disabled:opacity-35 md:size-12";
+    "h-11 w-9 shrink-0 max-[22rem]:w-7 cursor-pointer border-2 border-bone text-xl leading-none font-bold hover:bg-panel aria-disabled:cursor-default aria-disabled:opacity-35 md:size-12";
+  // At a limit the buttons are not `disabled`, which would take the keyboard focus away.
   // What is being typed, which can be unfinished ("" or "−"). Null when not typing.
   const [typed, setTyped] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -36,8 +37,8 @@ export function Stepper(props: {
           type="button"
           className={button}
           aria-label={`Lower ${label}`}
-          disabled={value <= min}
-          onClick={() => onChange(value - 1)}
+          aria-disabled={value <= min}
+          onClick={() => value > min && onChange(value - 1)}
         >
           −
         </button>
@@ -73,8 +74,8 @@ export function Stepper(props: {
           type="button"
           className={button}
           aria-label={`Raise ${label}`}
-          disabled={value >= max}
-          onClick={() => onChange(value + 1)}
+          aria-disabled={value >= max}
+          onClick={() => value < max && onChange(value + 1)}
         >
           +
         </button>

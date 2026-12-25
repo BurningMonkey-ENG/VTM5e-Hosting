@@ -138,12 +138,55 @@ The skills step only offers these, unless the character has XP from earlier play
 
 [`src/character/creation.ts`](../src/character/creation.ts) shows the limits on the sheet, and the database enforces them. A test runs the same sheets through both.
 
+## XP after approval
+
+An approved character opens in play mode, with the trackers and rolls. The "Spend XP" mode shows the price of the next dot of every trait, and a log.
+
+| Bought | Cost |
+| --- | --- |
+| Attribute, skill, Discipline, merit, background, Blood Potency | As [above](#spending-starting-xp) |
+| Specialty | 3 |
+| Ritual, ceremony or thin-blood formula | 3 × its level |
+
+- **Earning:** the Storyteller awards 1 to 500 XP with a reason, to one character or to several at a table. What was left of the starting XP at approval is there too.
+- **Spending:** the player picks, sees the price and confirms. Attributes, skills, Disciplines and Blood Potency go up 1 dot at a time.
+- **Asking first:** the Storyteller can make players' spends in a chronicle wait until they accept them. The XP is held meanwhile. A player can take back a spend that waits.
+- **Undo:** only the Storyteller undoes a spend or an award. What was bought on top has to be undone first, and an award has to be unspent. Undone entries stay in the log.
+- **Disciplines:** a new dot comes with a power, picked right away or later with the Storyteller. A character can learn any Discipline out of clan, and the Storyteller judges whether that fits the story. Thin-bloods learn only their alchemy, and only Caitiff can learn it besides them.
+- **Rituals:** the level is at most the dots in the Discipline.
+- **Specialties:** the first dot in Academics, Craft, Performance or Science gives one for free.
+- **Blood Potency:** XP raises it to 4 at most for the 10th and 11th generation, and to 3 for the 12th and 13th. It stays at 0 from the 14th. The app only offers the 10th to 16th generation, but it knows the limits of older ones too: 10, 9, 8, 7, 6 and 5 for the 4th to 9th. Farmers stay below 3.
+- **By hand:** dots that the Storyteller changes with Edit sheet cost no XP. When they change the age or the XP from earlier play, the XP left changes with it.
+- **Leaving and coming back:** a character that returns to the same chronicle with the same dots and origin keeps its XP and log. With changes, or in another chronicle, it starts over within the creation limits, so its awards go into "XP from earlier play".
+
+[`src/character/xp.ts`](../src/character/xp.ts) shows the prices, and the database checks and applies every spend.
+
+## Blood Potency
+
+The sheet shows what the current Blood Potency does. The values follow the owner's rulebook (pages 214 to 216). The table on the publisher's website has 1 more for every Blood Surge, and for bane severity from Blood Potency 1.
+
+| Blood Potency | Blood Surge | Mending | Discipline bonus | Rouse re-roll up to level | Bane severity | Animal and bagged blood | Less Hunger per human | Kill needed below Hunger |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 1 | 0 | – | 0 | Full | 0 | – |
+| 1 | 1 | 1 | 0 | 1 | 1 | Full | 0 | – |
+| 2 | 1 | 2 | 1 | 1 | 1 | Half | 0 | – |
+| 3 | 2 | 2 | 1 | 2 | 2 | Nothing | 0 | – |
+| 4 | 2 | 3 | 2 | 2 | 2 | Nothing | 1 | – |
+| 5 | 3 | 3 | 2 | 3 | 3 | Nothing | 1 | 2 |
+| 6 | 3 | 3 | 3 | 3 | 3 | Nothing | 2 | 2 |
+| 7 | 4 | 3 | 3 | 4 | 4 | Nothing | 2 | 2 |
+| 8 | 4 | 4 | 4 | 4 | 4 | Nothing | 2 | 3 |
+| 9 | 5 | 4 | 4 | 5 | 5 | Nothing | 2 | 3 |
+| 10 | 5 | 5 | 5 | 5 | 5 | Nothing | 3 | 3 |
+
+The app adds the Discipline bonus to rolls and uses the mending value for Heal. The others are for the table to apply: Blood Surge dice go in as a modifier.
+
 ## Trackers
 
 - Clicking a Health or Willpower box marks superficial damage in it and in every empty box before it. A second click makes that one box aggravated, and a third clears it.
 - Clicking a Hunger box sets Hunger to that number, up to 5. Clicking the current number takes 1 off.
 - After a day's sleep, the player or the Storyteller resets Willpower. This clears all superficial damage and leaves aggravated damage (homebrew).
-- Heal rolls a Rouse check, which can raise Hunger by 1. Either way it clears superficial Health damage: 1, 1, 2, 2, 3, 3, 3, 3, 4, 4 or 5 at Blood Potency 0 to 10. At Hunger 5 a vampire cannot heal this way. Aggravated damage is changed by hand.
+- Heal rolls a Rouse check, which can raise Hunger by 1. Either way it clears superficial Health damage by [Blood Potency](#blood-potency). At Hunger 5 a vampire cannot heal this way. Aggravated damage is changed by hand.
 - Stains fill the empty Humanity boxes from the right.
 - Remorse, at the end of a session, rolls to keep Humanity: see [dice-rules.md](dice-rules.md#remorse-rolls). The stains go either way.
 - Accept the loss gives up 1 Humanity and clears the stains without a roll. Official V5 allows this when there are more stains than empty boxes. The app leaves it to the table, so it works with any stain.

@@ -23,6 +23,7 @@ export function StorytellerNotes({ characterId, note }: { characterId: string; n
         <textarea
           id={id}
           name="note"
+          dir="auto"
           rows={5}
           maxLength={MAX_NOTE}
           defaultValue={state.values?.note ?? note}
