@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 
 import { dismissNoticeAction } from "@/actions/characters";
 import { removeMemberAction, resetInviteAction } from "@/actions/chronicles";
+import { setApproveSpendsAction } from "@/actions/xp";
 import { PLAYER_LEFT } from "@/character/player-left";
+import { AwardForm } from "@/components/character/award-form";
 import { InviteLink } from "@/components/chronicle/invite-link";
 import { RollLog } from "@/components/chronicle/roll-log";
 import { ManageTables } from "@/components/chronicle/manage-tables";
@@ -14,6 +16,7 @@ import { ActionForm } from "@/components/ui/forms";
 import { currentUser, requireUser } from "@/db/auth";
 import { getChronicle, listChronicleCharacters } from "@/db/chronicles";
 import { listRolls } from "@/db/rolls";
+import { countWaitingSpends } from "@/db/xp";
 import { isolate } from "@/text/plain-text";
 
 export async function generateMetadata({ params }: PageProps<"/chronicles/[id]">): Promise<Metadata> {
@@ -34,6 +37,11 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
   const waiting = new Map<string, number>();
   for (const { status, tableId } of storyteller ? everyone : []) {
     if (status === "pending") waiting.set(tableId, (waiting.get(tableId) ?? 0) + 1);
+  }
+  const approved = characters.filter((character) => character.status === "approved");
+  const spends = storyteller ? await countWaitingSpends(everyone.map((character) => character.id)) : new Map<string, number>();
+  for (const { id: characterId, tableId } of everyone) {
+    if (spends.has(characterId)) waiting.set(tableId, (waiting.get(tableId) ?? 0) + spends.get(characterId)!);
   }
   const unused = tables.length > 1 && chronicle.members.length + characters.length + rolls.length === 0;
   const people = [{ id: chronicle.storytellerId, username: chronicle.storyteller }, ...chronicle.members];
@@ -101,7 +109,7 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
             {characters.map((character) => (
               <li key={character.id}>
                 <Link
-                  href={`/characters/${character.id}`}
+                  href={`/characters/${character.id}${spends.has(character.id) ? "?mode=xp" : ""}`}
                   className="flex min-h-14 items-center justify-between gap-3 border-b-2 border-line py-2 hover:bg-panel"
                 >
                   <span className="min-w-0">
@@ -112,6 +120,11 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
                           (character.playerLeft === "taken_back" ? "Copy, taken back by the player" : "Former player")}
                       </span>
                     )}
+                    {spends.has(character.id) && (
+                      <span className="block font-bold">
+                        {spends.get(character.id) === 1 ? "1 XP spend waits" : `${spends.get(character.id)} XP spends wait`} for you
+                      </span>
+                    )}
                   </span>
                   <StatusBadge status={character.status} />
                 </Link>
@@ -119,6 +132,31 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
             ))}
           </ul>
         </section>
+
+        {storyteller && (
+          <section className="grid gap-4">
+            <h2 className="text-2xl font-bold">XP</h2>
+            {approved.length > 0 ? (
+              // The key ticks a character that was approved in the meantime.
+              <AwardForm key={approved.map((character) => character.id).join()} characters={approved} />
+            ) : (
+              <p>Once you approve a character, you can award it XP here.</p>
+            )}
+            <div className="grid gap-2">
+              <p>
+                {chronicle.approveSpends
+                  ? "Players’ spends wait until you accept them."
+                  : "Players spend their XP right away. You can undo a spend on their sheet."}
+              </p>
+              <ActionForm
+                action={setApproveSpendsAction}
+                submit={chronicle.approveSpends ? "Let players spend right away" : "Ask me before each spend"}
+                secondary
+                hidden={{ chronicle: id, approve: chronicle.approveSpends ? "no" : "yes" }}
+              />
+            </div>
+          </section>
+        )}
 
         <section className="grid gap-2">
           <h2 className="text-2xl font-bold">Players</h2>

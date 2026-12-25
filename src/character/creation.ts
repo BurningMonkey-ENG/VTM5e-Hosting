@@ -120,12 +120,6 @@ export function checkCreation(traits: Traits, story: Story): Creation {
   return { checks, xp: { start: origin.xp, spent }, over: checks.some((check) => check.over) };
 }
 
-/** Starting XP and XP from earlier play that is not spent yet, or 0. */
-export function savedXp(traits: Traits, story: Story): number {
-  const { xp } = checkCreation(traits, story);
-  return Math.max(0, xp.start - xp.spent);
-}
-
 /**
  * How far a player can raise one trait: up to what the free dots and starting XP pay for.
  * `change` gives the sheet with that trait at a rating. The current rating is always allowed.

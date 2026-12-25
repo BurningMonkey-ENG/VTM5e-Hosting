@@ -14,6 +14,7 @@ import { currentUser, requireUser } from "@/db/auth";
 import { getCharacter, getStorytellerNote } from "@/db/characters";
 import { listChronicles } from "@/db/chronicles";
 import { latestRoll } from "@/db/rolls";
+import { getXp } from "@/db/xp";
 import { isolate } from "@/text/plain-text";
 
 export async function generateMetadata({ params }: PageProps<"/characters/[id]">): Promise<Metadata> {
@@ -21,20 +22,25 @@ export async function generateMetadata({ params }: PageProps<"/characters/[id]">
   return { title: character ? isolate(character.name) : "Character" };
 }
 
-export default async function Page({ params }: PageProps<"/characters/[id]">) {
-  const { id } = await params;
+export default async function Page({ params, searchParams }: PageProps<"/characters/[id]">) {
+  const [{ id }, search] = await Promise.all([params, searchParams]);
   const user = await requireUser(`/characters/${id}`);
   const character = await getCharacter(id);
   if (!character) notFound();
-  const [chronicles, roll] = await Promise.all([
+  const [chronicles, roll, xp] = await Promise.all([
     listChronicles(),
     character.status === "approved" ? latestRoll(id) : null,
+    character.status === "approved" || character.approvedBefore ? getXp(id) : null,
   ]);
   const chronicle = chronicles.find((entry) => entry.id === character.chronicleId);
   const table = chronicle?.tables.find((entry) => entry.id === character.tableId);
   const owner = character.ownerId === user.id;
   const playerLeft = character.playerLeft !== null;
   const storyteller = chronicle?.storytellerId === user.id;
+  const awarded = (xp?.log ?? []).reduce(
+    (sum, entry) => sum + (entry.kind === "award" && entry.status === "applied" ? entry.amount : 0),
+    0,
+  );
   const note = chronicle && storyteller ? await getStorytellerNote(id, chronicle.id) : null;
   // The Storyteller answers a waiting character at the top. Every other step back sits below the sheet.
   const reviewing = storyteller && !owner && character.status === "pending";
@@ -116,6 +122,13 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
           table’s log.
         </p>
       )}
+      {owner && character.status === "draft" && awarded > 0 && (
+        <p className="text-ash">
+          This character was awarded {awarded} XP in play. If you leave its dots and origin as they are and return to the same
+          chronicle, it keeps that XP and its log. If you change them or go to another chronicle, add the {awarded} XP to “XP from
+          earlier play” in the origin step.
+        </p>
+      )}
       {/* The key starts the sheet afresh when its status changes, so it never holds stale rights. */}
       <CharacterSheet
         key={character.status}
@@ -124,6 +137,10 @@ export default async function Page({ params }: PageProps<"/characters/[id]">) {
         limited={character.status !== "approved" && !storyteller}
         userId={user.id}
         initialRoll={roll}
+        xp={character.status === "approved" ? xp : null}
+        storyteller={storyteller}
+        spendsWait={chronicle?.approveSpends ?? false}
+        initialMode={search.mode === "xp" ? "xp" : "play"}
       />
       {note !== null && <StorytellerNotes characterId={id} note={note} />}
       {(owner || (release && !reviewing)) && (

@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- An approved character has two modes, Play and Spend XP. Play has the trackers and rolls. Spend XP shows what the next dot of each trait costs, and buys it, or a specialty, Discipline, ritual, merit or background.
+- The Storyteller awards XP with a reason, to one character or to a whole table. A log on the sheet keeps every award and spend, and the Storyteller can undo each.
+- A chronicle can make players' XP spends wait until the Storyteller accepts them.
 - The front page says what the app is, next to the login form.
 - An icon for the browser tab, and a preview picture for shared links.
 - An accessibility statement, linked at the bottom of every page. It says what works, what we know is missing and how to report a problem.
@@ -51,6 +54,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The sheet lists everything that Blood Potency sets: also bane severity, feeding and which Rouse checks can be rolled again. Blood Surge follows the rulebook, which is 1 die less than the sheet said before.
+- The XP left on an approved character no longer goes down when the Storyteller changes dots by hand.
 - On phones, a roll from the sheet opens right above the Roll button. The page no longer jumps to the bottom, and the result folds away to one line.
 - On laptops, the Roll button on the sheet stays on screen after a roll.
 - On phones, the rolls come first on a chronicle's page: the last 5, with a button for the rest. The invite link moves below the players once someone has joined, and shows its full address.

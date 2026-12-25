@@ -5,6 +5,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { checkCreation } from "@/character/creation";
 import { AGES, CLAN_DISCIPLINES, DISCIPLINES, GENERATIONS, PREDATOR_TYPES } from "@/character/origins";
 import { ALL_ATTRIBUTES, ALL_SKILLS, parseStory, parseTraits, SKILL_BUILDS } from "@/character/sheet";
+import { newDisciplines, nextDot, parseXpItem, potencyCap, xpItemName, xpPrice, type XpItem } from "@/character/xp";
 import { cleanText } from "@/text/plain-text";
 
 /** Runs the real migrations in an in-memory Postgres, with stand-ins for what Supabase provides. */
@@ -1078,5 +1079,288 @@ describe("rolls", () => {
     await expect(step(roll, 2, false, BEN)).rejects.toThrow("not_allowed");
     await saveRoll(character);
     await expect(step(roll, 2, false)).rejects.toThrow("roll_finished");
+  });
+});
+
+describe("XP", () => {
+  const STORY = { clan: "Brujah", generation: "12th", age: "neonate" }; // Starts with 15 XP.
+  interface Row {
+    id: number;
+    kind: string;
+    amount: number;
+    status: string;
+  }
+  type Item = Partial<XpItem>;
+  const item = (kind: XpItem["kind"], key: string, from: number, to: number, text = ""): XpItem => ({ kind, key, from, to, text });
+
+  /** Approved, with 15 XP saved: the sheet has no dots beyond the free ones. */
+  async function character(traits: object = {}, story: object = STORY): Promise<string> {
+    const [row] = await as<{ id: string }>(
+      ANA,
+      "insert into characters (name, traits, trackers, story) values ('Mara', $1, $2, $3) returning id",
+      [parseTraits(traits), TRACKERS, story],
+    );
+    await as(ANA, "select submit_character($1, $2)", [row!.id, chronicle]);
+    await as(ST, "select approve_character($1, (select version from characters where id = $1))", [row!.id]);
+    return row!.id;
+  }
+  const award = (user: string, id: string, amount: number, reason = "Session 1") =>
+    as(user, "select award_xp($1, $2, $3)", [[id], amount, reason]);
+  const spend = (user: string, id: string, bought: Item, cost: number) =>
+    as(user, "select spend_xp($1, $2, $3)", [id, bought, cost]);
+  const left = async (id: string, user = ANA) =>
+    (await as<{ xp: number | null }>(user, "select xp_balance($1) as xp", [id]))[0]!.xp;
+  const log = (id: string) => as<Row>(ST, "select id, kind, amount, status from xp_log where character_id = $1 order by id", [id]);
+  const last = async (id: string) => (await log(id)).at(-1)!.id;
+  const traits = async (id: string) =>
+    parseTraits((await as<{ traits: unknown }>(ST, "select traits from characters where id = $1", [id]))[0]!.traits);
+  const undo = (user: string, entry: number) => as(user, "select undo_xp($1)", [entry]);
+
+  it("takes any language, but no letters that imitate a font", async () => {
+    const id = await character();
+    await expect(award(ST, id, 5, "𝕸𝖆𝖗𝖆")).rejects.toThrow("text_not_plain");
+    await award(ST, id, 5, "ערב ראשון");
+    await as(ST, "update chronicles set approve_spends = true where id = $1", [chronicle]);
+    await expect(spend(ANA, id, item("merit", "𝕸𝖆𝖗𝖆", 0, 1), 3)).rejects.toThrow("text_not_plain");
+    await spend(ANA, id, item("merit", "صديق", 0, 1), 3);
+    expect(await log(id)).toMatchObject([{ kind: "award" }, { kind: "spend", status: "pending" }]);
+    expect(parseXpItem(item("merit", " 𝕸𝖆𝖗𝖆\u200b ", 0, 1))).toEqual(item("merit", "Mara", 0, 1));
+  });
+
+  it("is in the player's own data download, without what happens to a copy that the Storyteller kept", async () => {
+    const id = await character();
+    await award(ST, id, 5);
+    await spend(ANA, id, item("attribute", "strength", 1, 2), 10);
+    const exported = async (user: string) => (await as<{ data: any }>(user, "select export_my_data() as data"))[0]!.data;
+    const entries = [
+      { kind: "award", amount: 5, reason: "Session 1", item: null, status: "applied" },
+      { kind: "spend", amount: 10, reason: "", item: { kind: "attribute", key: "strength", from: 1, to: 2 }, status: "applied" },
+    ];
+    expect((await exported(ANA)).characters).toMatchObject([{ id, xpSaved: 15, xpLog: entries }]);
+
+    await as(ANA, "select release_character($1)", [id]);
+    const [copy] = await as<{ id: string }>(ST, "select id from characters where copy_of = $1", [id]);
+    await award(ST, copy!.id, 3, "SECRET");
+    const data = await exported(ANA);
+    expect(data.characters[0].xpLog).toHaveLength(2);
+    expect(JSON.stringify(data)).not.toContain("SECRET");
+    const own = await exported(ST);
+    expect([own.characters, own.chroniclesRun[0].approveSpends]).toEqual([[], false]);
+  });
+
+  it("is awarded by the Storyteller only, with a reason, to approved characters", async () => {
+    const id = await character();
+    await award(ST, id, 5);
+    expect(await left(id)).toBe(20);
+    expect(await left(id, BEN)).toBeNull();
+    await expect(award(ANA, id, 5)).rejects.toThrow("not_allowed");
+    for (const [amount, reason] of [[0, "x"], [501, "x"], [5, " "]] as const) {
+      await expect(award(ST, id, amount, reason)).rejects.toThrow("xp_bad_award");
+    }
+    const draft = await createCharacter(ST, "Draft");
+    await expect(as(ST, "select award_xp($1, 5, 'x')", [[id, draft]])).rejects.toThrow("not_allowed");
+    expect(await log(id)).toHaveLength(1);
+  });
+
+  it("is spent by the player, which raises the sheet and logs it", async () => {
+    const id = await character({ attributes: { strength: 2 } });
+    await spend(ANA, id, item("attribute", "strength", 2, 3), 15);
+    expect((await traits(id)).attributes.strength).toBe(3);
+    expect(await left(id)).toBe(0);
+    expect(await log(id)).toMatchObject([{ kind: "spend", amount: 15, status: "applied" }]);
+    await expect(spend(ANA, id, item("skill", "brawl", 0, 1), 3)).rejects.toThrow("xp_not_enough");
+    // Dots stay locked in every other way.
+    await expect(as(ANA, "update characters set traits = '{}' where id = $1", [id])).rejects.toThrow("dots_locked");
+  });
+
+  it("cannot be spent by others, before approval, at another price or past one dot", async () => {
+    const id = await character();
+    const draft = await createCharacter(ANA, "Draft");
+    const brawl = item("skill", "brawl", 0, 1);
+    await as(BEN, "select join_chronicle($1)", [code]);
+    await expect(spend(BEN, id, brawl, 3)).rejects.toThrow("not_allowed");
+    await expect(spend("anon", id, brawl, 3)).rejects.toThrow("permission denied");
+    await expect(spend(ANA, draft, brawl, 3)).rejects.toThrow("not_allowed");
+    await expect(spend(ANA, id, brawl, 1)).rejects.toThrow("xp_outdated");
+    await expect(spend(ANA, id, item("skill", "brawl", 0, 2), 6)).rejects.toThrow("xp_outdated");
+    await expect(spend(ANA, id, item("skill", "flying", 0, 1), 3)).rejects.toThrow("xp_refused");
+    await expect(as(ANA, "insert into xp_log (character_id, kind, amount) values ($1, 'award', 9)", [id])).rejects.toThrow("permission denied");
+    await expect(as(ANA, "update characters set xp_saved = 99 where id = $1", [id])).rejects.toThrow("permission denied");
+    expect(await as(BEN, "select id from xp_log")).toEqual([]);
+  });
+
+  it("buys every kind of trait, and an undo takes exactly that out again", async () => {
+    const start = {
+      skills: { brawl: { dots: 1, specialties: "Grappling" } },
+      disciplines: [{ name: "Blood Sorcery", dots: 1, powers: "A Taste for Blood" }],
+      advantages: [{ name: "Resources", kind: "background", dots: 1, dice: 0 }, { name: "Resources", kind: "background", dots: 3, dice: 0 }],
+      bloodPotency: 1,
+    };
+    const id = await character(start, { ...STORY, clan: "Tremere" });
+    await award(ST, id, 200);
+    const before = await traits(id);
+    const xp = await left(id);
+    const items: [XpItem, (sheet: Awaited<ReturnType<typeof traits>>) => unknown, unknown][] = [
+      [item("attribute", "wits", 1, 2), (sheet) => sheet.attributes.wits, 2],
+      [item("skill", "brawl", 1, 2), (sheet) => sheet.skills.brawl, { dots: 2, specialties: "Grappling" }],
+      [item("skill", "science", 0, 1, "Physics"), (sheet) => sheet.skills.science, { dots: 1, specialties: "Physics" }],
+      [item("specialty", "brawl", 0, 0, "Claws"), (sheet) => sheet.skills.brawl.specialties, "Grappling, Claws"],
+      [item("discipline", "Blood Sorcery", 1, 2, "Extinguish Vitae"), (sheet) => sheet.disciplines[0], { name: "Blood Sorcery", dots: 2, powers: "A Taste for Blood\nExtinguish Vitae" }],
+      [item("discipline", "Potence", 0, 1, "Lethal Body"), (sheet) => sheet.disciplines[1], { name: "Potence", dots: 1, powers: "Lethal Body" }],
+      [item("ritual", "Blood Sorcery", 0, 1, "Wake"), (sheet) => sheet.disciplines[0]?.powers, "A Taste for Blood\nWake, level 1"],
+      [item("background", "Resources", 1, 2), (sheet) => sheet.advantages.map((entry) => entry.dots), [2, 3]],
+      [item("merit", "Beautiful", 0, 2), (sheet) => sheet.advantages[2], { name: "Beautiful", kind: "merit", dots: 2, dice: 0, when: "" }],
+      [item("bloodPotency", "", 1, 2), (sheet) => sheet.bloodPotency, 2],
+    ];
+    for (const [bought, read, expected] of items) {
+      const price = xpPrice(bought, parseStory({ ...STORY, clan: "Tremere" }));
+      await spend(ANA, id, bought, price);
+      expect(read(await traits(id)), xpItemName(bought)).toEqual(expected);
+      expect(await left(id)).toBe(xp! - price);
+      await undo(ST, await last(id));
+      expect(await traits(id), xpItemName(bought)).toEqual(before);
+      expect(await left(id)).toBe(xp);
+    }
+  });
+
+  it("has the same prices and limits on the sheet and in the database", async () => {
+    const stories = Object.keys(CLAN_DISCIPLINES).flatMap((clan) =>
+      ["", ...GENERATIONS].map((generation) => ({ clan, generation, predatorType: generation === "10th" ? "Farmer" : "" })),
+    );
+    for (const story of stories) {
+      const none = parseTraits({});
+      const cost = async (bought: XpItem, sheet: object = none) =>
+        (await db.query<{ cost: number }>("select cost from private.xp_buy($1, $2, $3)", [sheet, story, bought])).rows[0]!.cost;
+      const known = newDisciplines(none, parseStory(story));
+      for (const name of DISCIPLINES) {
+        const bought = item("discipline", name, 0, 1);
+        if (known.includes(name)) expect(await cost(bought), `${story.clan} ${name}`).toBe(xpPrice(bought, parseStory(story)));
+        else await expect(cost(bought), `${story.clan} ${name}`).rejects.toThrow("xp_refused");
+      }
+      for (let potency = 0; potency < 6; potency++) {
+        const next = nextDot("bloodPotency", "", potency, parseStory(story));
+        const bought = item("bloodPotency", "", potency, potency + 1);
+        const attempt = cost(bought, { bloodPotency: potency });
+        if (next) expect(await attempt).toBe(10 * (potency + 1));
+        else await expect(attempt).rejects.toThrow("xp_refused");
+      }
+    }
+  }, 20_000);
+
+  it("limits the Blood Potency that each generation can buy", async () => {
+    const limits = { "4th": 10, "5th": 9, "6th": 8, "7th": 7, "8th": 6, "9th": 5, "10th": 4, "11th": 4, "12th": 3, "13th": 3, "14th": 0, "15th": 0, "16th": 0 };
+    for (const [generation, limit] of Object.entries(limits)) {
+      const story = { clan: "Brujah", generation };
+      expect(potencyCap(parseStory(story)), generation).toBe(limit);
+      expect((await db.query("select private.potency_cap($1) as cap", [story])).rows, generation).toEqual([{ cap: limit }]);
+    }
+  });
+
+  it("refuses rituals above the Discipline, dots above 5 and Disciplines without a clan", async () => {
+    const buy = (sheet: object, story: object, bought: XpItem) => db.query("select private.xp_buy($1, $2, $3)", [sheet, story, bought]);
+    const sorcery = { disciplines: [{ name: "Blood Sorcery", dots: 1 }] };
+    await expect(buy(sorcery, STORY, item("ritual", "Blood Sorcery", 0, 2, "Ward"))).rejects.toThrow("xp_refused");
+    await expect(buy({ disciplines: [{ name: "Auspex", dots: 3 }] }, STORY, item("ritual", "Auspex", 0, 1, "Ward"))).rejects.toThrow("xp_refused");
+    await expect(buy({ attributes: { wits: 5 } }, STORY, item("attribute", "wits", 5, 6))).rejects.toThrow("xp_refused");
+    await expect(buy(sorcery, {}, item("discipline", "Blood Sorcery", 1, 2))).rejects.toThrow("xp_no_clan");
+    await expect(buy({}, STORY, item("specialty", "brawl", 0, 0, "Claws"))).rejects.toThrow("xp_refused");
+    await expect(buy({ skills: { brawl: { dots: 1 } } }, STORY, item("specialty", "brawl", 0, 0, "A, B"))).rejects.toThrow("xp_one_specialty");
+  });
+
+  it("is undone by the Storyteller only, latest first, and an award only while it is not spent", async () => {
+    const id = await character();
+    await award(ST, id, 5);
+    const awarded = await last(id);
+    await spend(ANA, id, item("skill", "brawl", 0, 1), 3);
+    const first = await last(id);
+    await spend(ANA, id, item("specialty", "brawl", 0, 0, "Claws"), 3);
+    const specialty = await last(id);
+    await spend(ANA, id, item("skill", "brawl", 1, 2), 6);
+    const second = await last(id);
+    await expect(undo(ANA, second)).rejects.toThrow("not_allowed");
+    await expect(undo(ST, first)).rejects.toThrow("xp_undo_later_first");
+    await expect(spend(ANA, id, item("attribute", "wits", 1, 2), 10)).rejects.toThrow("xp_not_enough"); // 8 XP left.
+    await spend(ANA, id, item("skill", "melee", 0, 1), 3);
+    await spend(ANA, id, item("skill", "stealth", 0, 1), 3);
+    await expect(undo(ST, awarded)).rejects.toThrow("xp_already_spent");
+    for (const entry of [second, specialty, first, awarded]) await undo(ST, entry);
+    await expect(undo(ST, first)).rejects.toThrow("xp_settled");
+    expect((await traits(id)).skills.brawl).toEqual({ dots: 0, specialties: "" });
+    expect(await left(id)).toBe(9);
+
+    // The Storyteller changed the dots by hand, so there is nothing left to take back.
+    await as(ST, "update characters set traits = '{}' where id = $1", [id]);
+    await expect(undo(ST, await last(id))).rejects.toThrow("xp_undo_outdated");
+  });
+
+  it("waits for the Storyteller when the chronicle says so, and holds the XP meanwhile", async () => {
+    const id = await character();
+    await as(ANA, "update chronicles set approve_spends = true");
+    expect(await as(ST, "select approve_spends as on from chronicles")).toEqual([{ on: false }]);
+    await as(ST, "update chronicles set approve_spends = true");
+    const settle = (user: string, entry: number, accept: boolean) => as(user, "select settle_xp($1, $2)", [entry, accept]);
+
+    await spend(ANA, id, item("skill", "brawl", 0, 1), 3);
+    const brawl = await last(id);
+    expect((await traits(id)).skills.brawl.dots).toBe(0);
+    expect(await left(id)).toBe(12);
+    await expect(spend(ANA, id, item("skill", "brawl", 0, 1), 3)).rejects.toThrow("xp_waiting");
+    await expect(settle(ANA, brawl, true)).rejects.toThrow("not_allowed");
+    await expect(settle(BEN, brawl, false)).rejects.toThrow("not_allowed");
+    await settle(ST, brawl, true);
+    expect((await traits(id)).skills.brawl.dots).toBe(1);
+    await expect(settle(ST, brawl, true)).rejects.toThrow("xp_settled");
+
+    await spend(ANA, id, item("skill", "melee", 0, 1), 3);
+    await settle(ANA, await last(id), false);
+    await spend(ANA, id, item("skill", "melee", 0, 1), 3);
+    await settle(ST, await last(id), false);
+    expect(await left(id)).toBe(12);
+    expect((await traits(id)).skills.melee.dots).toBe(0);
+
+    await spend(ST, id, item("skill", "melee", 0, 1), 3); // The Storyteller's own spends do not wait.
+    expect((await traits(id)).skills.melee.dots).toBe(1);
+  });
+
+  it("stays when a character returns as it was, and starts over when its dots changed", async () => {
+    const id = await character();
+    await award(ST, id, 20);
+    await spend(ANA, id, item("skill", "brawl", 0, 1), 3);
+    const back = async () => {
+      await as(ANA, "select submit_character($1, $2)", [id, chronicle]);
+      await as(ST, "select approve_character($1, (select version from characters where id = $1))", [id]);
+    };
+    await as(ANA, "select release_character($1)", [id]);
+    // The Storyteller's copy has the XP and its log too.
+    const [copy] = await as<{ id: string }>(ST, "select id from characters where copy_of = $1", [id]);
+    expect(await left(copy!.id, ST)).toBe(32);
+    expect(await log(copy!.id)).toHaveLength(2);
+    await expect(spend(ANA, id, item("skill", "melee", 0, 1), 3)).rejects.toThrow("not_allowed");
+    await back();
+    expect(await left(id)).toBe(32);
+
+    await as(ANA, "select release_character($1)", [id]);
+    await as(ANA, "update characters set story = $2 where id = $1", [id, { ...STORY, extraXp: 20 }]);
+    await back();
+    expect(await log(id)).toEqual([]);
+    expect(await left(id)).toBe(35); // One dot in Brawl fits the free ones, so nothing of the 15 + 20 is spent.
+  });
+
+  it("follows the Storyteller's changes to starting XP, but dots they set by hand are free", async () => {
+    const id = await character();
+    await as(ST, "update characters set traits = $2 where id = $1", [id, parseTraits({ attributes: { wits: 5 } })]);
+    expect(await left(id)).toBe(15);
+    await as(ST, "update characters set story = $2 where id = $1", [id, { ...STORY, extraXp: 10 }]);
+    expect(await left(id)).toBe(25);
+  });
+
+  it("goes with the character", async () => {
+    const id = await character();
+    await award(ST, id, 5);
+    await as(ANA, "select release_character($1)", [id]);
+    await as(ANA, "delete from characters where id = $1", [id]);
+    const [copy] = await as<{ id: string }>(ST, "select id from characters");
+    await as(ST, "select release_character($1)", [copy!.id]);
+    expect(await as(null, "select id from xp_log")).toEqual([]);
   });
 });
