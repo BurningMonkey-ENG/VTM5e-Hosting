@@ -11,8 +11,18 @@ import { newDisciplines, nextDot, xpItemName, xpPrice, type XpItem } from "@/cha
 const SUPABASE = `
   create role anon; create role authenticated; create role service_role bypassrls;
   create schema auth;
-  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
-  create table auth.audit_log_entries (id uuid primary key default gen_random_uuid(), payload json);
+  create table auth.users (
+    id uuid primary key, email text, raw_user_meta_data jsonb, encrypted_password text default 'scrambled',
+    created_at timestamptz default now(), email_confirmed_at timestamptz, last_sign_in_at timestamptz
+  );
+  create table auth.sessions (
+    id uuid primary key default gen_random_uuid(), user_id uuid references auth.users (id) on delete cascade,
+    created_at timestamptz default now(), updated_at timestamptz default now(), user_agent text, ip inet
+  );
+  create table auth.audit_log_entries (
+    id uuid primary key default gen_random_uuid(), payload json, created_at timestamptz default now(),
+    ip_address varchar(64) not null default ''
+  );
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
   grant usage on schema public, auth to anon, authenticated, service_role;
@@ -576,6 +586,88 @@ describe("deleting an account", () => {
   });
 });
 
+describe("downloading account data", () => {
+  // The shape is the one in the migration.
+  const exported = async (user: string) => (await as<{ data: any }>(user, "select export_my_data() as data"))[0]!.data;
+  const roll = async (character: string, roller: string, difficulty: number | null, hidden: boolean) => {
+    const [row] = await as<{ id: string }>(
+      null,
+      `insert into rolls (chronicle_id, character_id, roller_id, character_name, pool, roll)
+       values ($1, $2, $3, 'Mara', '{"size": 3}', '{"dice": []}') returning id`,
+      [chronicle, character, roller],
+    );
+    await as(ST, "select set_roll_difficulty($1, $2, $3)", [row!.id, difficulty, hidden]);
+    return row!.id;
+  };
+
+  it("gives a player what is theirs, and nothing that others keep private", async () => {
+    await db.exec("delete from auth.audit_log_entries");
+    for (const [user, ip] of [[ANA, "192.0.2.1"], [ST, "192.0.2.2"]]) {
+      await db.query("insert into auth.sessions (user_id, user_agent, ip) values ($1, 'Browser', $2)", [user, ip]);
+      await db.query("insert into auth.audit_log_entries (payload, ip_address) values ($1, $2)", [{ actor_id: user, action: "login" }, ip]);
+    }
+    const mara = await approvedCharacter();
+    await as(ST, "select save_storyteller_note($1, 'SECRET note')", [mara]);
+    const open = await roll(mara, ANA, 3, false);
+    const hidden = await roll(mara, ANA, 17, true);
+    await roll(mara, ST, 4, false);
+    await as(BEN, "select join_chronicle($1)", [code]);
+    await createCharacter(BEN, "SECRET draft");
+    // The Storyteller changes the copy, which is theirs from then on.
+    await as(ANA, "select release_character($1)", [mara]);
+    await as(ST, "update characters set name = 'SECRET name', story = '{\"sire\": \"SECRET\"}' where owner_id is null");
+
+    await as(ANA, "select read_policies(2)");
+    const data = await exported(ANA);
+    expect(data.account).toMatchObject({ id: ANA, username: "Ana", email: "Ana@example.com", policyVersionSeen: 2 });
+    expect(data.openLogins).toMatchObject([{ ipAddress: "192.0.2.1", browser: "Browser" }]);
+    expect(data.loginHistory).toMatchObject([{ action: "login", ipAddress: "192.0.2.1" }]);
+    expect(data.characters).toMatchObject([{ id: mara, name: "Mara", status: "draft", traits: TRAITS, lastApproved: { traits: TRAITS } }]);
+    expect(data.keptCopies).toMatchObject([{ characterId: mara, name: "Mara", chronicleId: chronicle, storytellerHasNotes: true }]);
+    expect(data.tablesJoined).toMatchObject([{ chronicle: "Night", table: "Table 1" }]);
+    expect(data.chroniclesRun).toEqual([]);
+    const rolls = data.rolls.map((entry: any) => [entry.id, entry.difficulty, entry.difficultyHidden]);
+    expect(rolls).toHaveLength(2);
+    expect(rolls).toEqual(expect.arrayContaining([[open, 3, false], [hidden, null, true]]));
+    const text = JSON.stringify(data);
+    for (const secret of ["SECRET", "17", "scrambled", code, "Story", "Ben", "192.0.2.2"]) {
+      // Ids and times can hold any number, so only whole values count for the hidden difficulty.
+      expect(text).not.toContain(secret === "17" ? '"difficulty": 17' : secret);
+    }
+  });
+
+  it("gives a Storyteller their chronicles and own notes, but not their players", async () => {
+    const mara = await approvedCharacter();
+    await as(ST, "select save_storyteller_note($1, 'Owes a favour')", [mara]);
+    await roll(mara, ANA, 3, false);
+    const data = await exported(ST);
+    expect(data.chroniclesRun).toMatchObject([
+      { id: chronicle, name: "Night", tables: [{ name: "Table 1", inviteCode: code }], myNotes: [{ characterId: mara, text: "Owes a favour" }] },
+    ]);
+    expect([data.characters, data.rolls, data.keptCopies, data.tablesJoined]).toEqual([[], [], [], []]);
+    expect(JSON.stringify(data)).not.toMatch(/Ana|Mara/);
+  });
+
+  it("says which characters have notes by another Storyteller, also after they are sent back", async () => {
+    const mara = await approvedCharacter();
+    const own = await createCharacter(ST, "Own");
+    await as(ST, "select submit_character($1, $2)", [own, chronicle]);
+    const hasNotes = async (user: string) => (await exported(user)).characters.map((entry: any) => entry.storytellerHasNotes);
+    expect(await hasNotes(ANA)).toEqual([false]);
+    for (const id of [mara, own]) await as(ST, "select save_storyteller_note($1, 'SECRET')", [id]);
+    expect(await hasNotes(ANA)).toEqual([true]);
+    expect(await hasNotes(ST)).toEqual([false]);
+    await as(ST, "select release_character($1)", [mara]);
+    expect(await hasNotes(ANA)).toEqual([true]);
+    expect(JSON.stringify(await exported(ANA))).not.toContain("SECRET");
+    await expect(as(ANA, "select private.others_have_notes($1)", [own])).rejects.toThrow("permission denied");
+  });
+
+  it("needs a login", async () => {
+    await expect(exported("anon")).rejects.toThrow("permission denied");
+  });
+});
+
 it("lets only the server count contact messages, up to 10 an hour", async () => {
   const take = async (user: string | null) => (await as<{ ok: boolean }>(user, "select take_contact_slot() as ok"))[0]!.ok;
   await expect(take("anon")).rejects.toThrow("permission denied");
@@ -954,6 +1046,27 @@ describe("XP", () => {
   const traits = async (id: string) =>
     parseTraits((await as<{ traits: unknown }>(ST, "select traits from characters where id = $1", [id]))[0]!.traits);
   const undo = (user: string, entry: number) => as(user, "select undo_xp($1)", [entry]);
+
+  it("is in the player's own data download, without what happens to a copy that the Storyteller kept", async () => {
+    const id = await character();
+    await award(ST, id, 5);
+    await spend(ANA, id, item("attribute", "strength", 1, 2), 10);
+    const exported = async (user: string) => (await as<{ data: any }>(user, "select export_my_data() as data"))[0]!.data;
+    const entries = [
+      { kind: "award", amount: 5, reason: "Session 1", item: null, status: "applied" },
+      { kind: "spend", amount: 10, reason: "", item: { kind: "attribute", key: "strength", from: 1, to: 2 }, status: "applied" },
+    ];
+    expect((await exported(ANA)).characters).toMatchObject([{ id, xpSaved: 15, xpLog: entries }]);
+
+    await as(ANA, "select release_character($1)", [id]);
+    const [copy] = await as<{ id: string }>(ST, "select id from characters where copy_of = $1", [id]);
+    await award(ST, copy!.id, 3, "SECRET");
+    const data = await exported(ANA);
+    expect(data.characters[0].xpLog).toHaveLength(2);
+    expect(JSON.stringify(data)).not.toContain("SECRET");
+    const own = await exported(ST);
+    expect([own.characters, own.chroniclesRun[0].approveSpends]).toEqual([[], false]);
+  });
 
   it("is awarded by the Storyteller only, with a reason, to approved characters", async () => {
     const id = await character();

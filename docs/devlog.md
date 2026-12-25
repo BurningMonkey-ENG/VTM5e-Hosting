@@ -7,11 +7,20 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 ## 2026-12-25: Play mode and spending XP
 
 - **Goal:** give the sheet one mode for playing and one for spending XP, like another character app that the owner knows.
-- **What the agent did:** added a switch to approved sheets. Play keeps the trackers and rolls. Spend XP shows prices next to each trait, and has the log. The Storyteller awards XP, undoes spends, and can ask to accept each spend first. The database checks the price and the XP left, and changes the dots and the log together.
+- **What the agent did:** added a switch to approved sheets. Play keeps the trackers and rolls. Spend XP shows prices next to each trait, and has the log. The Storyteller awards XP, undoes spends, and can ask to accept each spend first. The database checks the price and the XP left, and changes the dots and the log together. The log is also in the download of account data.
 - **Instructions that mattered:** two separate modes. The specification from the start of the project already had the prices, awards with a reason, the log, the undo and the optional approval.
 - **What went wrong:** nothing recorded.
 - **Decisions:** the agent made its own design instead of copying the other app. It also chose that only the Storyteller undoes spends, that dots they change by hand cost no XP, that generation limits how much Blood Potency XP can buy, and that a character that comes back with other dots starts a new log. The specification also wants house prices for each chronicle. Those are not built yet.
 - **Pull requests:** [#33](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/33)
+
+## 2026-12-25: Downloading characters and account data
+
+- **Goal:** let players take their characters and their data out of the app.
+- **What the agent did:** every character has a "Download spreadsheet" button, and importing that file gives the same sheet again. The account page has "Download my data": one .zip with everything stored about that person, and a spreadsheet for each character. The privacy policy says what is in it and what is not.
+- **Instructions that mattered:** the spreadsheet has to import back cleanly. Do not hand out what others keep private without asking the owner first.
+- **What went wrong:** nothing recorded.
+- **Decisions:** the owner decided that the download says which characters have Storyteller notes, but not what the notes say. The agent left out hidden difficulties and the sheets in copies that a Storyteller kept. It also chose that only a character's player can download it, not the Storyteller.
+- **Pull requests:** [#32](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/32)
 
 ## 2026-12-25: Notice when the policies change
 

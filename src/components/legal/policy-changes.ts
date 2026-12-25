@@ -18,6 +18,11 @@ export const POLICY_CHANGES: readonly PolicyChange[] = [
     policies: ["privacy", "terms"],
     text: "The app now has a privacy policy and terms. They say what we store, who sees it, what your Storyteller keeps, and how to delete your account.",
   },
+  {
+    date: "25 December 2026",
+    policies: ["privacy"],
+    text: "You can now download your data from your account page. The file says which of your characters have Storyteller notes, but not what the notes say.",
+  },
 ];
 
 export const POLICY_VERSION = POLICY_CHANGES.length;

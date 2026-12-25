@@ -14,7 +14,7 @@ A web app for playing Vampire: The Masquerade 5th Edition, with online character
 - **Chronicles:** a Storyteller creates a chronicle and invites players with a link. One chronicle can have several tables, each with its own players, invite and roll log.
 - **Shared roll log:** every roll from a sheet is made and stored by the server. Nobody can edit it.
 - **Dice tray:** [roll without an account](https://vtm-5e-hosting.vercel.app/roller).
-- **Little personal data:** an account needs a username, a password and an email. The email is only for logging in, verification and password resets. You can [delete your account](https://vtm-5e-hosting.vercel.app/account) yourself, and the [privacy policy](https://vtm-5e-hosting.vercel.app/privacy) says what is stored.
+- **Little personal data:** an account needs a username, a password and an email. The email is only for logging in, verification and password resets. You can [download your data or delete your account](https://vtm-5e-hosting.vercel.app/account) yourself, and the [privacy policy](https://vtm-5e-hosting.vercel.app/privacy) says what is stored.
 
 It works in the browser on phones, tablets and computers.
 
