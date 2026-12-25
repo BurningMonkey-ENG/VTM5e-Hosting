@@ -30,6 +30,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Merits, backgrounds, flaws and Discipline powers are picked by name from a list, which shows no rules text. Homebrew ones can still be typed.
+- Health and Willpower boxes can be clicked: once for superficial damage, twice for aggravated, three times to clear.
+- A Heal button on the sheet rolls a Rouse check and clears superficial Health damage by Blood Potency.
+- A button on the sheet clears superficial Willpower damage after a day's sleep.
+- Stains show on the Humanity a character has, instead of on the empty boxes.
 - The Disciplines step lists the ones from the character's clan and predator type, instead of a name to type.
 - While creating a character, players write specialties only where the rules give one: Academics, Craft, Performance, Science, the predator type and one free pick.
 - Components are grouped in folders by feature, and imports from other folders start with `@/`. The development guide has a map of the code. The app itself works as before.

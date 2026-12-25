@@ -6,6 +6,7 @@ import {
   DiceRuleError,
   rollBonusDie,
   rollPool,
+  rouseCheck,
   scoreForPlayer,
   scoreRoll,
   spendWillpower,
@@ -353,6 +354,17 @@ describe("edge cases", () => {
     expect(
       scoreForPlayer(roll, { ...difficulty, hidden: false }).bestial,
     ).toBe(true);
+  });
+});
+
+describe("Rouse checks", () => {
+  test.each([
+    { id: "R1", face: 1, hungrier: true },
+    { id: "R2", face: 5, hungrier: true },
+    { id: "R3", face: 6, hungrier: false },
+    { id: "R4", face: 10, hungrier: false },
+  ])("$id: $face", ({ face, hungrier }) => {
+    expect(rouseCheck(scripted(face))).toEqual({ face, hungrier });
   });
 });
 

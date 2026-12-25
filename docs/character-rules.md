@@ -92,6 +92,8 @@ The skills step only offers these. The Storyteller can write one in any skill.
 - The app finds the cheapest way to reach the dots on the sheet, so players only set the dots they want.
 - A Discipline can be listed only once.
 - While creating a character, players are only offered the Disciplines of their clan and predator type. The Storyteller can add others.
+- Merits, backgrounds, flaws and Discipline powers are picked by name. The lists hold only names, dots and the second Discipline a power needs, from the [official wiki](https://vtm.paradoxwikis.com). Homebrew ones, rituals and ceremonies are typed.
+- Each Discipline dot gives one power of its level or lower.
 - Nobody has to spend it. What is left stays saved on the character.
 - With these starting amounts, only an ancilla can afford more Blood Potency: from 2 to 3, for 30 XP. Farmers stay below 3.
 
@@ -107,3 +109,10 @@ The skills step only offers these. The Storyteller can write one in any skill.
 - The Storyteller checks what the app cannot: specialties, Humanity, the dice a merit adds to rolls, and that predator type dots went to the right merits.
 
 [`src/character/creation.ts`](../src/character/creation.ts) shows the limits on the sheet, and the database enforces them. A test runs the same sheets through both.
+
+## Trackers
+
+- Clicking a Health or Willpower box marks superficial damage. A second click makes it aggravated, and a third clears it.
+- After a day's sleep, the player or the Storyteller resets Willpower. This clears all superficial damage and leaves aggravated damage (homebrew).
+- Heal rolls a Rouse check, which can raise Hunger by 1. Either way it clears superficial Health damage: 1, 1, 2, 2, 3, 3, 3, 3, 4, 4 or 5 at Blood Potency 0 to 10. At Hunger 5 a vampire cannot heal this way. Aggravated damage is changed by hand.
+- Stains mark the Humanity a character still has (homebrew). Official V5 puts them on the empty boxes.

@@ -29,6 +29,11 @@ describe("parsing a sheet", () => {
     expect(parseStory("nonsense").convictions).toEqual([]);
   });
 
+  it("puts stains on the Humanity that is left", () => {
+    expect(parseTrackers({ humanity: 8, stains: 5 }, traits).stains).toBe(5);
+    expect(parseTrackers({ humanity: 3, stains: 5 }, traits).stains).toBe(3);
+  });
+
   it("clamps numbers and drops unknown fields", () => {
     const parsed = parseTraits({ attributes: { strength: 99, wits: -4, luck: 5 }, bloodPotency: 2.9 });
     expect(parsed.attributes.strength).toBe(5);

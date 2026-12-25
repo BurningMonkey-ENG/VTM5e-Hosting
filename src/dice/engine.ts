@@ -193,6 +193,12 @@ export function scoreForPlayer(
   return { ...scoreRoll(roll), success: null };
 }
 
+/** One die for using the Blood. On 1 to 5 Hunger goes up. Not part of any pool, so skulls and crits do not count. */
+export function rouseCheck(d10: D10): { face: number; hungrier: boolean } {
+  const face = rollFace(d10);
+  return { face, hungrier: face <= 5 };
+}
+
 function rollFace(d10: D10): number {
   const face = d10();
   if (!Number.isInteger(face) || face < 1 || face > 10) {

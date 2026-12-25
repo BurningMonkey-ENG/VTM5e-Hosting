@@ -1,7 +1,8 @@
 import type { DisciplineChoice } from "@/character/discipline-choices";
+import { keepFitting, readPowers, writePowers } from "@/character/discipline-powers";
 import type { Discipline } from "@/character/sheet";
-import { inputClass } from "@/components/ui/forms";
 import { Dots } from "./dots";
+import { PowerPicker } from "./power-picker";
 
 /** The Disciplines a player can pick for a new character. Setting dots adds one to the sheet, and 0 dots removes it. */
 export function DisciplinePicker(props: {
@@ -18,7 +19,10 @@ export function DisciplinePicker(props: {
     const current = disciplines[index] ?? { name, dots: 0, powers: "" };
     const put = (next: Discipline) =>
       index < 0 ? [...disciplines, next] : disciplines.map((entry, place) => (place === index ? next : entry));
-    const withDots = (dots: number) => put({ ...current, dots });
+    const withDots = (dots: number) => {
+      const { picked, other } = readPowers(name, current.powers);
+      return put({ ...current, dots, powers: writePowers(keepFitting(picked, dots), other) });
+    };
     return (
       <div key={canRaise ? name : index} className="grid gap-2 border-b-2 border-line py-2">
         <div className="flex items-center justify-between gap-3">
@@ -34,14 +38,7 @@ export function DisciplinePicker(props: {
           />
         </div>
         {index >= 0 && canRaise && (
-          <textarea
-            className={`${inputClass} min-h-24 py-2`}
-            aria-label={`${name} powers`}
-            placeholder="Powers"
-            maxLength={600}
-            value={current.powers}
-            onChange={(event) => onChange(put({ ...current, powers: event.target.value }))}
-          />
+          <PowerPicker discipline={current} all={disciplines} onChange={(powers) => onChange(put({ ...current, powers }))} />
         )}
         {!canRaise && current.powers && <p className="whitespace-pre-line text-ash">{current.powers}</p>}
         {!canRaise && (

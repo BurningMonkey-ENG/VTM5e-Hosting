@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 
-import { saveSheetAction } from "@/actions/characters";
+import { healAction, saveSheetAction } from "@/actions/characters";
 import type { Sheet } from "@/character/changes";
 import { checkCreation, highestDots, ratingsLeft, savedXp, type CreationArea } from "@/character/creation";
 import { disciplineChoices } from "@/character/discipline-choices";
@@ -13,27 +13,28 @@ import {
   bloodValues,
   diceText,
   GROUPS,
-  MAX_ADVANTAGE_DICE,
   MAX_LIST,
   parseTraits,
   SKILLS,
   traitName,
   type Advantage,
-  type AdvantageKind,
   type Skill,
   type Trackers,
   type Traits,
 } from "@/character/sheet";
 import { specialtyPlaces } from "@/character/specialties";
+import type { Result } from "@/actions/result";
 import type { Character } from "@/db/characters";
 import type { SavedRoll } from "@/roller/saved-roll";
 import { buttonClass, ErrorNote, inputClass, primaryClass } from "@/components/ui/forms";
+import { AdvantageFields } from "./advantage-fields";
 import { LimitNote, LimitSummary } from "./creation-limits";
 import { StepButtons, StepList, type CreationStep } from "./creation-steps";
 import { DisciplinePicker } from "./discipline-picker";
 import { Dots } from "./dots";
 import { OriginFields } from "./origin-fields";
 import { SheetRoller } from "./sheet-roller";
+import { PowerPicker } from "./power-picker";
 import { RatingsLeft } from "./ratings-left";
 import { SkillBuildPicker } from "./skill-build-picker";
 import { SpecialtyPicker } from "./specialty-picker";
@@ -60,6 +61,8 @@ export function CharacterSheet(props: {
   const [step, setStep] = useState<CreationStep>("origin");
   const stepList = useRef<HTMLElement>(null);
   const [saving, setSaving] = useState(false);
+  const [healing, setHealing] = useState(false);
+  const [healNote, setHealNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [choice, setChoice] = useState<PoolChoice>({
     attribute: "strength",
@@ -76,11 +79,14 @@ export function CharacterSheet(props: {
   const waiting = useRef(0);
   const savedTrackers = useRef(character.trackers);
   function save(base: Partial<Sheet>, edited: Partial<Sheet>, onSaved: (sheet: Sheet) => void): Promise<boolean> {
+    return change(() => saveSheetAction(character.id, base, edited), onSaved);
+  }
+  function change(work: () => Promise<Result<Sheet>>, onSaved: (sheet: Sheet) => void): Promise<boolean> {
     waiting.current += 1;
     queue.current = queue.current.then(async () => {
       let ok = false;
       try {
-        const result = await saveSheetAction(character.id, base, edited);
+        const result = await work();
         ok = result.ok;
         setError(result.ok ? null : result.error);
         if (result.ok) {
@@ -113,6 +119,27 @@ export function CharacterSheet(props: {
   function saveTrackers(next: Trackers) {
     setTrackers(next);
     void save({ trackers }, { trackers: next }, (sheet) => showSaved(sheet));
+  }
+
+  async function healHealth() {
+    setHealing(true);
+    let face = 0;
+    const before = trackers;
+    await change(
+      async () => {
+        const result = await healAction(character.id);
+        if (!result.ok) return result;
+        face = result.value.face;
+        return { ok: true, value: result.value.sheet };
+      },
+      (sheet) => {
+        showSaved(sheet);
+        const healed = before.health.superficial - sheet.trackers.health.superficial;
+        const hunger = face <= 5 ? `Hunger goes up to ${sheet.trackers.hunger}` : "Hunger stays the same";
+        setHealNote(`Rouse check: ${face}. ${hunger}. Healed ${healed} superficial.`);
+      },
+    );
+    setHealing(false);
   }
 
   async function saveDraft(): Promise<boolean> {
@@ -243,6 +270,9 @@ export function CharacterSheet(props: {
               traits={saved.traits}
               trackers={trackers}
               onChange={saveTrackers}
+              healing={healing}
+              healNote={healNote}
+              onHeal={() => void healHealth()}
             />
             {limitNote("Humanity")}
           </div>
@@ -403,7 +433,7 @@ export function CharacterSheet(props: {
                           onClick={() => setTraits({ disciplines: removeAt(traits.disciplines, index) })}
                         />
                       </div>
-                      <TextInput label="Powers" long value={discipline.powers} onChange={(powers) => set({ powers })} />
+                      <PowerPicker discipline={discipline} all={traits.disciplines} onChange={(powers) => set({ powers })} />
                     </div>
                   ) : (
                     <div key={index}>
@@ -461,50 +491,16 @@ export function CharacterSheet(props: {
                   const changed = (change: Partial<Advantage>) => ({
                     advantages: replaceAt(traits.advantages, index, { ...advantage, ...change }),
                   });
-                  const set = (change: Partial<Advantage>) => setTraits(changed(change));
                   return editDots ? (
-                    <div key={index} className="grid gap-2 border-l-2 border-line pl-3">
-                      <TextInput label="Name" value={advantage.name} onChange={(name) => set({ name })} />
-                      <select
-                        aria-label="Type"
-                        className={inputClass}
-                        value={advantage.kind}
-                        onChange={(event) => set({ kind: event.target.value as AdvantageKind })}
-                      >
-                        <option value="merit">Merit</option>
-                        <option value="background">Background</option>
-                        <option value="flaw">Flaw</option>
-                      </select>
-                      <div className="flex items-center justify-between">
-                        <Dots
-                          label={advantage.name || "Advantage"}
-                          value={advantage.dots}
-                          limit={limit(advantage.dots, (dots) => changed({ dots }))}
-                          onChange={(dots) => set({ dots })}
-                        />
-                        <RemoveButton
-                          name={advantage.name || "entry"}
-                          onClick={() => setTraits({ advantages: removeAt(traits.advantages, index) })}
-                        />
-                      </div>
-                      <label className="grid gap-1.5">
-                        <span className="font-bold">Effect on rolls</span>
-                        <select
-                          className={inputClass}
-                          value={advantage.dice}
-                          onChange={(event) => set({ dice: Number(event.target.value) })}
-                        >
-                          {DICE_EFFECTS.map((dice) => (
-                            <option key={dice} value={dice}>
-                              {dice === 0 ? "None" : `${diceText(dice)} ${Math.abs(dice) === 1 ? "die" : "dice"}`}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      {advantage.dice !== 0 && (
-                        <TextInput label="Applies when" value={advantage.when} onChange={(when) => set({ when })} />
-                      )}
-                    </div>
+                    <AdvantageFields
+                      // Removing one starts the rest over, because they are told apart by position.
+                      key={`${traits.advantages.length} ${index}`}
+                      advantage={advantage}
+                      clan={story.clan}
+                      limit={limit(advantage.dots, (dots) => changed({ dots }))}
+                      onChange={(change) => setTraits(changed(change))}
+                      onRemove={() => setTraits({ advantages: removeAt(traits.advantages, index) })}
+                    />
                   ) : (
                     <div key={index} className="flex items-center justify-between gap-3">
                       <span className="min-w-0">
@@ -522,19 +518,24 @@ export function CharacterSheet(props: {
                   );
                 })}
                 {editDots && (
-                  <button
-                    type="button"
-                    className={buttonClass}
-                    disabled={traits.advantages.length >= MAX_LIST}
-                    onClick={() => {
-                      const added = (dots: number): Partial<Traits> => ({
-                        advantages: [...traits.advantages, { name: "", kind: "merit", dots, dice: 0, when: "" }],
-                      });
-                      setTraits(added(firstDot(added)));
-                    }}
-                  >
-                    Add merit, background or flaw
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    {(["merit", "background", "flaw"] as const).map((kind) => (
+                      <button
+                        key={kind}
+                        type="button"
+                        className={buttonClass}
+                        disabled={traits.advantages.length >= MAX_LIST}
+                        onClick={() => {
+                          const added = (dots: number): Partial<Traits> => ({
+                            advantages: [...traits.advantages, { name: "", kind, dots, dice: 0, when: "" }],
+                          });
+                          setTraits(added(firstDot(added)));
+                        }}
+                      >
+                        Add {kind}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </section>
             )}
@@ -642,7 +643,6 @@ const STORY_FIELDS = [
   { key: "desire", label: "Desire", long: true },
 ] as const;
 
-const DICE_EFFECTS = Array.from({ length: 2 * MAX_ADVANTAGE_DICE + 1 }, (_, index) => MAX_ADVANTAGE_DICE - index);
 
 const replaceAt = <T,>(items: readonly T[], index: number, item: T) => items.map((old, i) => (i === index ? item : old));
 const removeAt = <T,>(items: readonly T[], index: number) => items.filter((_, i) => i !== index);

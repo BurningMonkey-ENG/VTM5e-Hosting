@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { mergeChanges, type Sheet } from "@/character/changes";
+import { heal, healProblem } from "@/character/healing";
 import { requireUser } from "@/db/auth";
 import {
   approveCharacter,
@@ -15,6 +16,8 @@ import {
   submitCharacter,
 } from "@/db/characters";
 import { UserError } from "@/db/server";
+import { rouseCheck } from "@/dice/engine";
+import { secureD10 } from "@/dice/secure-d10";
 import type { FormState } from "./auth";
 import { attempt, field, type Result } from "./result";
 
@@ -37,6 +40,28 @@ export async function saveSheetAction(id: string, base: unknown, edited: unknown
   const result = await attempt(() => saveSheet(String(id), base, edited));
   revalidatePath(`/characters/${id}`);
   return result;
+}
+
+/** Rolls a Rouse check and heals superficial Health. `face` is what the die showed. */
+export async function healAction(id: string): Promise<Result<{ sheet: Sheet; face: number }>> {
+  await requireUser("/dashboard");
+  const result = await attempt(() => healCharacter(String(id)));
+  revalidatePath(`/characters/${id}`);
+  return result;
+}
+
+async function healCharacter(id: string): Promise<{ sheet: Sheet; face: number }> {
+  const { face, hungrier } = rouseCheck(secureD10);
+  for (let tries = 0; tries < 4; tries++) {
+    const character = await getCharacter(id);
+    if (!character) throw new UserError("This character is not available to you.");
+    const { name, traits, story, version } = character;
+    const problem = healProblem(character.trackers);
+    if (problem) throw new UserError(problem);
+    const trackers = heal(character.trackers, traits, hungrier);
+    if (await saveCharacter(id, version, { trackers })) return { sheet: { name, traits, trackers, story }, face };
+  }
+  throw new UserError("The sheet is busy. Try again.");
 }
 
 async function saveSheet(id: string, base: unknown, edited: unknown): Promise<Sheet> {

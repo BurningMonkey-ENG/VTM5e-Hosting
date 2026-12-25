@@ -101,6 +101,19 @@ When a skull is rerolled, the count above the dice also shows, in square bracket
 | W8 | N7 N1 | N1 becomes N8 | 0, then 1 | The new face of a rerolled skull also counts |
 | W9 | N7 N1 | N1 becomes N1 | 0, then −1 | A second skull subtracts again |
 
+## Rouse checks
+
+A Rouse check is one die, rolled when a vampire uses the Blood. It is not part of a pool, so skulls, crits and rerolls do not apply.
+
+| Case | Die | Hunger | What it checks |
+| --- | --- | --- | --- |
+| R1 | 1 | +1 | A skull does nothing more than any other low face |
+| R2 | 5 | +1 | 5 is the highest face that raises Hunger |
+| R3 | 6 | Same | 6 is a success |
+| R4 | 10 | Same | A 10 does nothing more than any other high face |
+
+The Heal button on a sheet rolls one: see [character-rules.md](character-rules.md#trackers).
+
 ## Difficulty and flags
 
 The Storyteller may set a difficulty before or after the roll. It never changes the net score. While it is hidden, a player sees that there is one, but not its number or whether the roll passed. The crit, messy crit and bestial flags go to both the player and the Storyteller, and nothing happens automatically.
