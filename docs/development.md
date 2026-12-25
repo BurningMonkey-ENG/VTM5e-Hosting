@@ -49,7 +49,7 @@ In the Supabase dashboard, under Authentication:
 | [`src/db`](../src/db) | The code that talks to Supabase, apart from the login refresh in `src/proxy.ts` |
 | [`supabase`](../supabase) | Database migrations (tables, and the rules for who may read or change what), email templates and local settings |
 | [`scripts`](../scripts) | Applies new migrations during a production build |
-| [`docs`](.) | Rules, decisions and this guide |
+| [`docs`](.) | Rules, decisions, the [devlog](devlog.md) and this guide |
 
 Components go in the folder of the feature they belong to:
 

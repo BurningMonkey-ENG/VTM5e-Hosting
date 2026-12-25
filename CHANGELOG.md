@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A devlog, `docs/devlog.md`, with entries back to the start of the project. Every pull request now adds one.
 - A menu with Characters, Chronicles and Dice tray: a bar at the top on wide screens, and a side menu behind a button on phones. The dice tray shows it too when you are logged in.
 - While placing attributes and skills, a bar shows how many dots of each level are left. It stays in view while scrolling, and a button clears the dots to start over.
 - Players create a character in steps: origin, attributes, skills, Disciplines, merits and story. Each step saves the sheet, and the last one shows all of it.
