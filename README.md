@@ -39,6 +39,7 @@ It works in the browser on phones, tablets and computers.
 - [Decisions](docs/decisions): the main technical choices and the reasons for them.
 - [Development guide](docs/development.md): how to run, test and deploy the app, and where everything is in the code.
 - [Devlog](docs/devlog.md): how the project was built with AI agents, what went wrong and what was decided.
+- [Code map](docs/code-map.md): what each file does and what depends on it, for the AI agents that work on the code.
 - [Changelog](CHANGELOG.md)
 
 ## Project status

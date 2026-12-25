@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-25: A map of the code for agents
+
+- **Goal:** order the repository so that agents can find their way in it more easily.
+- **What the agent did:** read all source files and migrations, and wrote a [code map](code-map.md): how a task runs through the app, what has to change together, a line for every file, and the database as it is after all migrations. `CLAUDE.md` starts with it and now has its rules under headings. A test fails when a file is missing from the map.
+- **Instructions that mattered:** make it readable for agents, with a code graph. The graph took its links from the code itself, and every description comes from reading the file.
+- **What went wrong:** nothing recorded.
+- **Decisions:** the agent chose not to move or rename any code, because three other pull requests were open on the same files.
+- **Pull requests:** PRLINK
+
 ## 2026-12-25: Downloading characters and account data
 
 - **Goal:** let players take their characters and their data out of the app.
