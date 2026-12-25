@@ -4,13 +4,13 @@ import Link from "next/link";
 import { NewChronicleForm } from "@/components/chronicle/new-chronicle-form";
 import { rowClass, SectionPage } from "@/components/ui/section-page";
 import { requireUser } from "@/db/auth";
-import { listChronicles } from "@/db/chronicles";
+import { listChronicles, listNotices } from "@/db/chronicles";
 
 export const metadata: Metadata = { title: "Chronicles" };
 
 export default async function Page() {
   const user = await requireUser("/chronicles");
-  const chronicles = await listChronicles();
+  const [chronicles, notices] = await Promise.all([listChronicles(), listNotices()]);
   return (
     <SectionPage title="Chronicles" form={<NewChronicleForm />}>
       {chronicles.length === 0 && (
@@ -20,7 +20,10 @@ export default async function Page() {
         {chronicles.map((chronicle) => (
           <li key={chronicle.id}>
             <Link href={`/chronicles/${chronicle.id}`} className={rowClass}>
-              <span className="truncate text-xl font-bold">{chronicle.name}</span>
+              <span className="min-w-0">
+                <span className="block truncate text-xl font-bold">{chronicle.name}</span>
+                {notices.includes(chronicle.id) && <span className="font-bold">A player left a character</span>}
+              </span>
               <span className="text-ash">{chronicle.storytellerId === user.id ? "Storyteller" : "Player"}</span>
             </Link>
           </li>

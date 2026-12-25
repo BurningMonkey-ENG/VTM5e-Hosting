@@ -5,15 +5,17 @@ import { redirect } from "next/navigation";
 
 import { mergeChanges, type Sheet } from "@/character/changes";
 import { cleanBoxes, clearStains, heal, healProblem } from "@/character/healing";
-import { parseStory, parseTrackers, parseTraits, type Trackers } from "@/character/sheet";
+import { MAX_NOTE, parseStory, parseTrackers, parseTraits, type Trackers } from "@/character/sheet";
 import { requireUser } from "@/db/auth";
 import {
   approveCharacter,
   createCharacter,
   deleteDraft,
+  dismissNotice,
   getCharacter,
   releaseCharacter,
   saveCharacter,
+  saveStorytellerNote,
   submitCharacter,
 } from "@/db/characters";
 import { UserError } from "@/db/server";
@@ -147,6 +149,28 @@ export async function releaseAction(_: FormState, form: FormData): Promise<FormS
   if (!(await getCharacter(id))) redirect("/chronicles");
   revalidatePath(`/characters/${id}`);
   return { done: true };
+}
+
+export async function dismissNoticeAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireUser("/chronicles");
+  const result = await attempt(() => dismissNotice(field(form, "character")));
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/chronicles", "layout");
+  return { done: true };
+}
+
+export async function saveNoteAction(_: FormState, form: FormData): Promise<FormState> {
+  const id = field(form, "character");
+  // Browsers send line breaks as two characters, which would count double.
+  const note = field(form, "note").replaceAll("\r\n", "\n").replaceAll("\0", "");
+  await requireUser("/characters");
+  const result = await attempt(async () => {
+    if (note.length > MAX_NOTE) throw new UserError(`Use at most ${MAX_NOTE} characters for the notes.`);
+    await saveStorytellerNote(id, note);
+  });
+  if (!result.ok) return { error: result.error, values: { note } };
+  revalidatePath(`/characters/${id}`);
+  return { done: true, values: { note } };
 }
 
 export async function deleteAction(_: FormState, form: FormData): Promise<FormState> {

@@ -13,9 +13,17 @@ import {
 import { isId } from "./chronicles";
 import { check, userDb } from "./server";
 
+/** The player took the character back, deleted it, or deleted their account. */
+export type PlayerLeft = "taken_back" | "character" | "account";
+
 export interface Character {
   id: string;
-  ownerId: string;
+  /** Null when there is no player. The Storyteller has the character then. */
+  ownerId: string | null;
+  /** Why there is no player. Null while there is one. */
+  playerLeft: PlayerLeft | null;
+  /** It was approved in a chronicle before, so a Storyteller can have a copy. */
+  approvedBefore: boolean;
   chronicleId: string | null;
   status: CharacterStatus;
   name: string;
@@ -56,6 +64,8 @@ export async function getCharacter(id: string): Promise<Character | null> {
   return {
     id: row.id,
     ownerId: row.owner_id,
+    playerLeft: row.player_left,
+    approvedBefore: row.approved_in !== null,
     chronicleId: row.chronicle_id,
     status: row.status,
     name: row.name,
@@ -100,4 +110,26 @@ export async function approveCharacter(id: string, version: number): Promise<voi
 
 export async function releaseCharacter(id: string): Promise<void> {
   check(await (await userDb()).rpc("release_character", { p_character: id }));
+}
+
+/** The Storyteller has read that the player is gone. */
+export async function dismissNotice(id: string): Promise<void> {
+  check(await (await userDb()).rpc("dismiss_notice", { p_character: id }));
+}
+
+/** The Storyteller's notes on a character. Empty for everyone else, and when there are none. */
+export async function getStorytellerNote(id: string, chronicleId: string): Promise<string> {
+  const db = await userDb();
+  const result = await db
+    .from("storyteller_notes")
+    .select("body")
+    .eq("character_id", id)
+    .eq("chronicle_id", chronicleId)
+    .maybeSingle();
+  const row = check(result) as typeof result.data;
+  return row?.body ?? "";
+}
+
+export async function saveStorytellerNote(id: string, note: string): Promise<void> {
+  check(await (await userDb()).rpc("save_storyteller_note", { p_character: id, p_body: note }));
 }

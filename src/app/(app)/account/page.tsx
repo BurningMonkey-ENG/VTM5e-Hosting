@@ -25,7 +25,7 @@ export default async function Page() {
         <p>We email you a link. On its page you confirm with your username and password. It cannot be undone, and deletes:</p>
         <ul className="ml-5 grid list-disc gap-2">
           <li>your login, email and username</li>
-          <li>all your characters</li>
+          <li>your characters, apart from those in other people’s chronicles</li>
           {run.length > 0 && (
             <li>
               the chronicles you run, with their roll logs. The players keep their characters, as drafts.
@@ -39,7 +39,10 @@ export default async function Page() {
             </li>
           )}
         </ul>
-        <p>Your rolls in other people’s chronicles stay in their log, with the character’s name but not yours.</p>
+        <p>
+          In other people’s chronicles, your characters and their rolls stay with the Storyteller, without your name. That
+          also goes for a character that you took out of a chronicle yourself.
+        </p>
         <RequestDeletionForm />
       </section>
     </FormPage>

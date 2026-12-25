@@ -10,7 +10,8 @@ export default async function Page({ searchParams }: PageProps<"/account/delete"
   return (
     <FormPage title="Delete account">
       <p className="text-lg">
-        This deletes your account, your characters and the chronicles you run. Nobody can bring them back.
+        This deletes your account, the chronicles you run, and your characters that are not in someone else’s
+        chronicle. Nobody can bring them back.
         Enter your username and password to confirm.
       </p>
       <DeleteAccountForm token={await queryValue(searchParams, "token_hash")} />

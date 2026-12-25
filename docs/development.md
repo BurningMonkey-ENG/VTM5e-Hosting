@@ -48,7 +48,9 @@ The form sends at most 10 messages an hour. Answering from Gmail shows the addre
 
 ## Personal data
 
-The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx>)) lists what the app stores, who can see it and how long it stays. Update it in the same pull request as a new kind of data, cookie, host or email service. A new table with personal data also has to be emptied by account deletion: the tests are under "deleting an account" in `src/db/schema.test.ts`.
+The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx>)) lists what the app stores, who can see it and how long it stays. Update it in the same pull request as a new kind of data, cookie, host or email service. A new table with personal data also has to be emptied by account deletion. The tests are under "deleting an account" in `src/db/schema.test.ts`.
+
+What stays after a deletion is the sheet and the rolls of a character in someone else's chronicle, without the player. Notes, once they exist, are not character data and have to go with the account.
 
 ## Devlog entries
 

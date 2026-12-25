@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Account deleted" };
 export default function Page() {
   return (
     <FormPage title="Account deleted">
-      <p className="text-lg">Your account and your characters are gone. Thank you for playing.</p>
+      <p className="text-lg">Your account is gone. Thank you for playing.</p>
       <Link href="/roller" className="font-bold underline">
         Go to the dice tray
       </Link>
