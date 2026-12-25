@@ -150,13 +150,23 @@ describe("spreadsheets", () => {
 });
 
 /** A PDF with these form fields. A box is [name, ticked], a line is [name, text], a button is [name, place from the left]. */
-function pdf(fields: [name: string, value: string | boolean | number][], root = "", drawn = "") {
-  const objects = fields.map(([name, value]) =>
-    typeof value === "number"
+type PdfInput = [name: string, value: string | boolean | number, rect?: string];
+/** The marks that a button can show, as characters of the symbol font. */
+const MARKS: Record<string, string> = { "✔": "4", "✕": "5" };
+function pdf(fields: PdfInput[], root = "", drawn = "") {
+  const look = (code: string) => {
+    const text = `BT /F 9 Tf 1 1 Td (${code}) Tj ET`;
+    return `<< /Type /XObject /Subtype /Form /BBox [0 0 9 9] /Resources << /Font << /F << /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >> >> >> /Length ${text.length} >>\nstream\n${text}\nendstream`;
+  };
+  const marks = Object.values(MARKS);
+  const objects = fields.map(([name, value, rect = "0 0 9 9"]) =>
+    typeof value === "string" && Object.hasOwn(MARKS, value)
+      ? `<< /Type /Annot /Subtype /Widget /FT /Btn /Ff 65536 /T (${name}) /AP << /N ${fields.length + 6 + marks.indexOf(MARKS[value]!)} 0 R >> /Rect [${rect}] /P 3 0 R >>`
+      : typeof value === "number"
       ? `<< /Type /Annot /Subtype /Widget /FT /Btn /Ff 65536 /T (${name}) /Rect [${value} 50 ${value + 9} 59] /P 3 0 R >>`
       : typeof value === "string"
-      ? `<< /Type /Annot /Subtype /Widget /FT /Tx /T (${name}) /V (${value}) /Rect [0 0 9 9] /P 3 0 R >>`
-      : `<< /Type /Annot /Subtype /Widget /FT /Btn /T (${name}) /V /${value ? "Yes" : "Off"} /AS /${value ? "Yes" : "Off"} /AP << /N << /Yes 4 0 R /Off 4 0 R >> >> /Rect [0 0 9 9] /P 3 0 R >>`,
+      ? `<< /Type /Annot /Subtype /Widget /FT /Tx /T (${name}) /V (${value}) /Rect [${rect}] /P 3 0 R >>`
+      : `<< /Type /Annot /Subtype /Widget /FT /Btn /T (${name}) /V /${value ? "Yes" : "Off"} /AS /${value ? "Yes" : "Off"} /AP << /N << /Yes 4 0 R /Off 4 0 R >> >> /Rect [${rect}] /P 3 0 R >>`,
   );
   const list = objects.map((_, index) => `${index + 5} 0 R`).join(" ");
   const all = [
@@ -166,6 +176,7 @@ function pdf(fields: [name: string, value: string | boolean | number][], root = 
     "<< /Type /XObject /Subtype /Form /BBox [0 0 9 9] /Length 0 >>\nstream\n\nendstream",
     ...objects,
     `<< /Length ${drawn.length} >>\nstream\n${drawn}\nendstream`,
+    ...marks.map(look),
   ];
   return `%PDF-1.7\n${all.map((body, index) => `${index + 1} 0 obj\n${body}\nendobj\n`).join("")}trailer\n<< /Root 1 0 R /Size ${all.length + 1} >>\n%%EOF`;
 }
@@ -233,6 +244,34 @@ describe("PDFs", () => {
     ]);
     const untouched = await read("fan.pdf", pdf(fan));
     expect(untouched.missing).toContain("Humanity");
+  });
+
+  it("read the official sheet", async () => {
+    const official: PdfInput[] = [
+      ...[...ALL_ATTRIBUTES, ...ALL_SKILLS].flatMap((name) => boxes(name.toLowerCase(), 2)).filter(([name]) => !/^(wits|brawl|stealth)/.test(name)),
+      // Only the last dot is ticked here.
+      ...boxes("wits", 0).map(([name]): PdfInput => [name, name === "wits4"]),
+      ...boxes("brawl", 3).map(([name, on], index): PdfInput => [name, on, `${20 + index * 9} 80 ${28 + index * 9} 88`]),
+      ...boxes("stealth", 1).map(([name, on], index): PdfInput => [name, on, `${20 + index * 9} 60 ${28 + index * 9} 68`]),
+      ["AT.1.1", "Grappling", "1 79 19 89"], ["AT.0.2", "Crowds", "1 59 19 69"],
+      ["Main1", "Presence"], ...boxes("main1-", 3), ["Row1", "Awe"], ["Main2", "Auspex"], ...boxes("main2-", 1), ["Row1_2", "Premonition"],
+      ["adflaw1", "Resources"], ...boxes("adflaw1-", 2), ["adflaw11", "Stigmata"], ...boxes("adflaw11-", 1),
+      ...boxes("potency", 2), ["Touchstones Convictions", "First one\\n\\nTalia"], ["totalxp", "60"],
+      // Buttons with a ✔ for Humanity, and a ✕ in the last one.
+      ...Array.from({ length: 10 }, (_, index): PdfInput => [`Button7.${index}`, index < 6 ? "✔" : index === 9 ? "✕" : index * 9, `${index * 9} 50 ${index * 9 + 9} 59`]),
+    ];
+    const { sheet, missing } = await read("official.pdf", pdf(official));
+    expect(sheet.traits.attributes).toMatchObject({ strength: 2, wits: 4 });
+    expect(sheet.traits.skills).toMatchObject({
+      animalKen: { dots: 2 }, brawl: { dots: 3, specialties: "Grappling" }, stealth: { dots: 1, specialties: "Crowds" },
+    });
+    expect(sheet.traits.disciplines).toEqual([{ name: "Auspex", dots: 1, powers: "Premonition" }, { name: "Presence", dots: 3, powers: "Awe" }]);
+    expect(sheet.traits.advantages.map((entry) => [entry.kind, entry.name, entry.dots])).toEqual([["background", "Resources", 2], ["flaw", "Stigmata", 1]]);
+    expect(sheet.traits.bloodPotency).toBe(2);
+    expect(sheet.trackers.humanity).toBe(6);
+    expect(sheet.story.convictions.map((entry) => entry.conviction)).toEqual(["First one", "Talia"]);
+    expect(missing.join()).toContain("one box for both");
+    expect(missing).not.toContain("Humanity");
   });
 
   it("ignore scripts, and refuse files packed inside", async () => {

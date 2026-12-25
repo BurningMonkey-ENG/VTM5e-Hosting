@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { POLICY_VERSION } from "@/components/legal/policy-changes";
 import {
   changePassword,
   confirmEmailLink,
@@ -44,7 +45,7 @@ export async function signUpAction(_: FormState, form: FormData): Promise<FormSt
     if (!email.includes("@")) throw new UserError("Enter your email address.");
     checkPassword(password);
     if (field(form, "age") !== "on") throw new UserError("You need to be 16 or older to sign up.");
-    await signUp({ username, email, password });
+    await signUp({ username, email, password, policies: POLICY_VERSION });
   });
   if (!result.ok) return { error: result.error, values: { username, email } };
   const next = safePath(field(form, "next"));

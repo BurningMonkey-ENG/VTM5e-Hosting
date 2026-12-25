@@ -21,7 +21,8 @@ language sql stable security definer set search_path = '' as $$
       select jsonb_build_object(
         'id', u.id, 'username', p.username, 'email', u.email, 'signedUpAt', u.created_at,
         'emailVerifiedAt', u.email_confirmed_at, 'lastLoginAt', u.last_sign_in_at,
-        'deletionRequestedAt', (select requested_at from private.deletion_requests where user_id = u.id)
+        'deletionRequestedAt', (select requested_at from private.deletion_requests where user_id = u.id),
+        'policyVersionSeen', (select version from public.policy_reads where user_id = u.id)
       )
       from auth.users as u join public.profiles as p on p.id = u.id where u.id = auth.uid()
     ),

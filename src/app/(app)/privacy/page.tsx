@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Contact, LegalItem, LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { lastChange } from "@/components/legal/policy-changes";
 
 export const metadata: Metadata = { title: "Privacy policy" };
 
-/** Says what the app really stores. A change to the stored data, the cookies or the hosts changes this page too. */
+/**
+ * Says what the app really stores. A change to the stored data, the cookies or the hosts changes this page too,
+ * and adds a line to policy-changes.ts, which tells everyone with an account.
+ */
 export default function Page() {
   return (
-    <LegalPage title="Privacy policy" updated="25 December 2026">
+    <LegalPage title="Privacy policy" updated={lastChange("privacy").date}>
       <LegalSection title="In short">
         <p>
           V5 table is a free, non-commercial fan project. “We” on this page means V5 table, which decides how your data
@@ -23,8 +27,7 @@ export default function Page() {
           </li>
         </ul>
         <p>
-          <strong>Last change:</strong> you can now download your data yourself. This page says what is in that file and
-          what is not.
+          <strong>Last change:</strong> {lastChange("privacy").text}
         </p>
       </LegalSection>
 
@@ -215,7 +218,10 @@ export default function Page() {
 
       <LegalSection title="Contact">
         <Contact />
-        <p>When this policy changes, the date at the top changes too, and the first section says what is new.</p>
+        <p>
+          When this policy changes in a way that matters to you, the app shows a notice with what is new after you log
+          in. To do that, we store which version you have seen.
+        </p>
       </LegalSection>
     </LegalPage>
   );
