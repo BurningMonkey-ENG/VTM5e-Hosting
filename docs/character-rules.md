@@ -91,6 +91,7 @@ The skills step only offers these. The Storyteller can write one in any skill.
 
 - The app finds the cheapest way to reach the dots on the sheet, so players only set the dots they want.
 - A Discipline can be listed only once.
+- While creating a character, players are only offered the Disciplines of their clan and predator type. The Storyteller can add others.
 - Nobody has to spend it. What is left stays saved on the character.
 - With these starting amounts, only an ancilla can afford more Blood Potency: from 2 to 3, for 30 XP. Farmers stay below 3.
 

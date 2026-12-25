@@ -5,6 +5,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { saveSheetAction } from "@/actions/characters";
 import type { Sheet } from "@/character/changes";
 import { checkCreation, highestDots, ratingsLeft, savedXp, type CreationArea } from "@/character/creation";
+import { disciplineChoices } from "@/character/discipline-choices";
 import { AGES, DISCIPLINES, readOrigin } from "@/character/origins";
 import type { PoolChoice } from "@/character/pool";
 import {
@@ -29,6 +30,7 @@ import type { SavedRoll } from "@/roller/saved-roll";
 import { buttonClass, ErrorNote, inputClass, primaryClass } from "@/components/ui/forms";
 import { LimitNote, LimitSummary } from "./creation-limits";
 import { StepButtons, StepList, type CreationStep } from "./creation-steps";
+import { DisciplinePicker } from "./discipline-picker";
 import { Dots } from "./dots";
 import { OriginFields } from "./origin-fields";
 import { SheetRoller } from "./sheet-roller";
@@ -373,7 +375,15 @@ export function CharacterSheet(props: {
                 <SectionTitle>Disciplines</SectionTitle>
                 {limitNote("Disciplines")}
                 {traits.disciplines.length === 0 && !editDots && <p className="text-ash">None yet</p>}
-                {traits.disciplines.map((discipline, index) => {
+                {stepping && (
+                  <DisciplinePicker
+                    disciplines={traits.disciplines}
+                    {...disciplineChoices(traits, story)}
+                    limit={(current, change) => limit(current, (dots) => ({ disciplines: change(dots) }))}
+                    onChange={(disciplines) => setTraits({ disciplines })}
+                  />
+                )}
+                {!stepping && traits.disciplines.map((discipline, index) => {
                   const changed = (change: Partial<typeof discipline>) => ({
                     disciplines: replaceAt(traits.disciplines, index, { ...discipline, ...change }),
                   });
@@ -410,7 +420,7 @@ export function CharacterSheet(props: {
                     <option key={name} value={name} />
                   ))}
                 </datalist>
-                {editDots && (
+                {editDots && !stepping && (
                   <button
                     type="button"
                     className={buttonClass}
