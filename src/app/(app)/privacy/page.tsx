@@ -172,8 +172,14 @@ export default function Page() {
         </p>
         <p>
           <strong>What stays:</strong> your characters in someone else’s chronicle, and the copies a Storyteller kept,
-          because they are part of that table’s game. The sheet, with its story, and its rolls no longer say who the
-          player was. The Storyteller can remove them. If a sheet holds something personal that has to go, write to us.
+          because they are part of that table’s game. We remove the link to you, so a sheet and its rolls are only about
+          the character, and the app can no longer tell whose it was. They are deleted with the chronicle, or earlier if the
+          Storyteller removes the character.
+        </p>
+        <p>
+          <strong>The risk:</strong> we cannot see whether you wrote something about yourself in a character’s name or
+          story. If you did, ask your Storyteller to send the character back to you before you delete your account, or
+          write to us with its name and chronicle.
         </p>
       </LegalSection>
 
