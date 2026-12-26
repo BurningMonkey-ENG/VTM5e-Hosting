@@ -8,12 +8,14 @@ import { requireUser } from "@/db/auth";
 import {
   addTable,
   createChronicle,
+  deleteChronicle,
   deleteTable,
   findInvite,
   joinTable,
   removeMember,
   renameTable,
   resetInvite,
+  setArchived,
 } from "@/db/chronicles";
 import { UserError } from "@/db/server";
 import { cleanName } from "@/text/plain-text";
@@ -29,6 +31,29 @@ export async function createChronicleAction(_: FormState, form: FormData): Promi
   });
   if (!result.ok) return { error: result.error, values: { name } };
   redirect(`/chronicles/${result.value}`);
+}
+
+/** With a table it archives only that one, otherwise the whole chronicle. */
+export async function archiveAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireUser("/chronicles");
+  const chronicle = field(form, "chronicle");
+  const table = field(form, "table");
+  const result = await attempt(() => setArchived(table ? { table } : { chronicle }, field(form, "archive") === "yes"));
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/chronicles", "layout");
+  return { done: true };
+}
+
+export async function deleteChronicleAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireUser("/chronicles");
+  const name = field(form, "name").trim();
+  const result = await attempt(async () => {
+    if (!(await deleteChronicle(field(form, "chronicle"), name))) {
+      throw new UserError("That is not the name of this chronicle, so nothing was deleted.");
+    }
+  });
+  if (!result.ok) return { error: result.error, values: { name } };
+  redirect("/chronicles");
 }
 
 export async function joinAction(_: FormState, form: FormData): Promise<FormState> {

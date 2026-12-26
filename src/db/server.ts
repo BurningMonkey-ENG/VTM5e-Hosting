@@ -40,6 +40,7 @@ export class UserError extends Error {
 
 const MESSAGES: Record<string, string> = {
   not_allowed: "You can't do that here.",
+  archived: "This table is archived, so nobody can play there. The Storyteller can restore it.",
   invite_not_found: "This invite link no longer works. Ask your Storyteller for a new one.",
   sheet_changed: "The sheet changed since you opened it. Reload the page and check it again.",
   dots_locked: "Dots are locked after approval. Ask your Storyteller to change them.",

@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A Storyteller can archive a chronicle or a table, and restore it. Everyone can still read it, but nobody can join, send characters, roll or use XP there. Archived chronicles have their own list.
+- A Storyteller can delete a chronicle from its page, after typing its name. Players keep their own characters as drafts. The rolls, notes and characters without a player are deleted with it.
 - Players can ask a Storyteller to remove a character that stayed with them, from the character's page or while deleting their account. The Storyteller sees the request until they keep or remove the character. After 30 days without an answer, the app removes it and tells both. Someone who deleted their account gets the answer by email, and their address is deleted after that.
 - The privacy policy is in the menu, and the "not found" page links to it too. When a page crashes, a page of our own with the same links offers to try again.
 - An approved character has two modes, Play and Spend XP. Play has the trackers and rolls. Spend XP shows what the next dot of each trait costs, and buys it, or a specialty, Discipline, ritual, merit or background.

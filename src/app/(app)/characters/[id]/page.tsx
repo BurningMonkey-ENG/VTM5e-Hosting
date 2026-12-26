@@ -13,7 +13,7 @@ import { buttonClass, inputClass } from "@/components/ui/classes";
 import { ActionForm } from "@/components/ui/forms";
 import { currentUser, requireUser } from "@/db/auth";
 import { getCharacter, getRemovalRequest, getStorytellerNote, listRemovalNotices } from "@/db/characters";
-import { listChronicles } from "@/db/chronicles";
+import { isArchived, listChronicles } from "@/db/chronicles";
 import { latestRoll } from "@/db/rolls";
 import { getXp } from "@/db/xp";
 import { isolate } from "@/text/plain-text";
@@ -35,6 +35,11 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
   ]);
   const chronicle = chronicles.find((entry) => entry.id === character.chronicleId);
   const table = chronicle?.tables.find((entry) => entry.id === character.tableId);
+  const archived = chronicle && table ? isArchived(chronicle, table) : false;
+  // Where this person can send the character.
+  const open = chronicles
+    .map((entry) => ({ ...entry, choices: entry.tables.filter((option) => !isArchived(entry, option)) }))
+    .filter((entry) => entry.choices.length > 0);
   const owner = character.ownerId === user.id;
   const playerLeft = character.playerLeft !== null;
   // Not only for a draft: it can be approved elsewhere while an earlier Storyteller has a copy.
@@ -78,7 +83,7 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
         )}
         {owner &&
           character.status === "draft" &&
-          (chronicles.length > 0 ? (
+          (open.length > 0 ? (
             <ActionForm
               action={submitAction}
               submit="Send for approval"
@@ -87,8 +92,8 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
             >
               <div className="w-60 max-w-full">
                 <select name="table" aria-label="Chronicle and table" className={inputClass}>
-                  {chronicles.flatMap((entry) =>
-                    entry.tables.map((option) => (
+                  {open.flatMap((entry) =>
+                    entry.choices.map((option) => (
                       <option key={option.id} value={option.id}>
                         {entry.tables.length > 1 ? `${isolate(entry.name)}, ${isolate(option.name)}` : entry.name}
                       </option>
@@ -100,7 +105,7 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
           ) : (
             <p>Join a chronicle with its invite link to play this character.</p>
           ))}
-        {storyteller && character.status === "pending" && (
+        {storyteller && !archived && character.status === "pending" && (
           <ActionForm
             action={approveAction}
             submit="Approve"
@@ -110,6 +115,11 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
         )}
         {reviewing && release}
       </div>
+      {archived && (
+        <p className="border-2 border-bone p-4">
+          <strong>This table is archived.</strong> Its characters can’t roll or use XP until the Storyteller restores it.
+        </p>
+      )}
       {storyteller && character.status === "pending" && character.story.extraXp > 0 && (
         <p className="border-2 border-bone p-4">
           <strong>{character.story.extraXp} XP from earlier play.</strong> The player added this for a character from before the app.

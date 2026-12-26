@@ -22,6 +22,7 @@ export function TableTabs(props: {
             className="inline-flex min-h-11 max-w-full items-center gap-2 border-2 border-edge px-4 font-bold hover:bg-panel aria-[current=page]:border-bone aria-[current=page]:bg-bone aria-[current=page]:text-night"
           >
             <span dir="auto" className="truncate">{table.name}</span>
+            {table.archived && <span className="shrink-0 text-sm font-normal">archived</span>}
             {count && <span className="shrink-0 text-sm font-normal">{count} to approve</span>}
           </Link>
         );
