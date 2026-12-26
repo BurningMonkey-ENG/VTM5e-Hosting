@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { RequestDeletionForm } from "@/components/auth/auth-forms";
 import { buttonClass } from "@/components/ui/classes";
@@ -15,11 +14,7 @@ export default async function Page() {
   return (
     <FormPage title="Account">
       <p className="text-lg break-words">
-        You are logged in as <strong>{user.username}</strong>. The{" "}
-        <Link href="/privacy" className="underline">
-          privacy policy
-        </Link>{" "}
-        says what we store about you.
+        You are logged in as <strong>{user.username}</strong>.
       </p>
       <section className="grid gap-4 border-t-2 border-line pt-6">
         <h2 className="text-2xl font-bold">Your data</h2>

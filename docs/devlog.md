@@ -7,8 +7,8 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 ## 2026-12-26: Privacy policy within reach on every page
 
 - **Goal:** let people open the privacy policy from any page.
-- **What the agent did:** checked every page. All had the link at the bottom, apart from "not found" and the page after a crash. Those two now have it, and the menu links to the policy as well. The page that confirms a deletion now opens only from the emailed link, and otherwise leads to the account page.
-- **Instructions that mattered:** the privacy policy should be reachable from any page, but account deletion only from the account page.
+- **What the agent did:** checked every page. All had the link at the bottom, apart from "not found" and the page after a crash. Those two now have it, and the menu links to the policy as well. The page that confirms a deletion now opens only from the emailed link, and otherwise leads to the account page. The policy only says what a deletion removes and what stays, without links or steps.
+- **Instructions that mattered:** the privacy policy should be reachable from any page, but account deletion only from the account page. Keep the two apart.
 - **What went wrong:** nothing in the app. A browser test of the "Try again" button clicked the sentence above it, so the button looked broken until the test was fixed.
 - **Decisions:** the agent added the link to the menu, because the bottom of a long character sheet is far away.
 - **Pull requests:** [#37](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/37)

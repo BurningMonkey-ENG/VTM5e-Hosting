@@ -23,7 +23,7 @@ export default function Page() {
           <li>We ask for a username, an email and a password. Nothing else about you.</li>
           <li>There are no ads, no tracking and no analytics, and we never sell data.</li>
           <li>
-            You can <a href="#download">download your data</a> and <a href="#delete">delete your account</a> yourself.
+            You can <a href="#download">download your data</a> and delete your account yourself.
           </li>
         </ul>
         <p>
@@ -165,11 +165,10 @@ export default function Page() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Deleting your account" id="delete">
+      <LegalSection title="What a deleted account leaves behind">
         <p>
-          Ask for it on the <Link href="/account">account page</Link>. We email you a link, and you confirm with your
-          username or email, and your password. Then it happens right away and cannot be undone. It removes your email, username,
-          password, logins and drafts, and the chronicles you run with all their rolls.
+          <strong>What goes, right away:</strong> your email, username, password, logins and drafts, and the chronicles
+          you run with all their rolls. Nobody can bring them back.
         </p>
         <p>
           <strong>What stays:</strong> your characters in someone else’s chronicle, and the copies a Storyteller kept,
