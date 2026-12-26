@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { RequestDeletionForm } from "@/components/auth/auth-forms";
 import { buttonClass } from "@/components/ui/classes";
@@ -15,11 +14,7 @@ export default async function Page() {
   return (
     <FormPage title="Account">
       <p className="text-lg break-words">
-        You are logged in as <strong>{user.username}</strong>. The{" "}
-        <Link href="/privacy" className="underline">
-          privacy policy
-        </Link>{" "}
-        says what we store about you.
+        You are logged in as <strong>{user.username}</strong>.
       </p>
       <section className="grid gap-4 border-t-2 border-line pt-6">
         <h2 className="text-2xl font-bold">Your data</h2>
@@ -34,7 +29,7 @@ export default async function Page() {
       </section>
       <section className="grid gap-4 border-t-2 border-line pt-6">
         <h2 className="text-2xl font-bold">Delete account</h2>
-        <p>We email you a link. On its page you confirm with your username and password. It cannot be undone, so download your data first if you want to keep it. It deletes:</p>
+        <p>We email you a link. On its page you confirm with your username or email, and your password. It cannot be undone, so download your data first if you want to keep it. It deletes:</p>
         <ul className="ml-5 grid list-disc gap-2">
           <li>your login, email and username</li>
           <li>your characters, apart from those in other people’s chronicles</li>
@@ -53,7 +48,8 @@ export default async function Page() {
         </ul>
         <p>
           In other people’s chronicles, your characters and their rolls stay with the Storyteller, without your name. That
-          also goes for a character that you took out of a chronicle yourself.
+          also goes for a character that you took out of a chronicle yourself. When you confirm, you can ask the
+          Storytellers to remove them.
         </p>
         <RequestDeletionForm />
       </section>

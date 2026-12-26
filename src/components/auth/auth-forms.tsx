@@ -161,8 +161,17 @@ export function DeleteAccountForm({ token }: { token: string }) {
     <ActionForm action={deleteAccountAction} submit="Delete my account" hidden={{ token }}>
       {(values) => (
         <>
-          <Field label="Username" name="username" autoComplete="username" defaultValue={values.username} />
+          <Field label="Username or email" name="login" autoComplete="username" defaultValue={values.login} />
           <Field label="Password" name="password" type="password" autoComplete="current-password" />
+          <label className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              name="removal"
+              defaultChecked={values.removal === "on"}
+              className="size-5 shrink-0 accent-blood"
+            />
+            Ask my Storytellers to remove the characters I leave with them
+          </label>
         </>
       )}
     </ActionForm>

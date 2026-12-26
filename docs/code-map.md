@@ -60,10 +60,11 @@ One line for every source file, apart from tests. Tests sit in the same folder a
 | --- | --- | --- |
 | `src/app/layout.tsx` | Root layout: fonts, page title template, global styles and the cookie notice, which sits above every page. | |
 | `src/app/globals.css` | Colour tokens (night, panel, line, edge, bone, ash, blood), fonts, animations, the `dice-box`/`dice-rows` grid that fits 5 to 8 dice in a row, and room around sticky bars so they do not cover what has the focus. | `contrast.test.ts` reads the colours from here. A sticky bar needs `data-bar`. |
+| `src/app/error.tsx` | What shows when a page crashes, with a button to try again. | |
 | `src/app/not-found.tsx` | The 404 page. Also shown for a character or chronicle the person may not see, so it does not reveal that one exists. | |
 | `src/app/roller/page.tsx` | The public dice tray page at `/roller`. Works without a login or a database. | Outside `(app)`, so it brings its own header and footer. The Dark Pack credits have to stay on it. |
 | `src/app/api/roll/route.ts` | `POST /api/roll`: rolls or changes a roll for the dice tray and practice rolls, and stores nothing. | The browser sends the whole roll back each step, so a result here proves nothing. |
-| `src/app/api/keep-alive/route.ts` | Reads four tables so that Supabase does not pause the free database. `vercel.json` calls it three times a day. | |
+| `src/app/api/keep-alive/route.ts` | Reads four tables so that Supabase does not pause the free database, and removes characters whose Storyteller did not answer a request in 30 days, and emails the answers to former players. `vercel.json` calls it three times a day. | Anyone can open it, so it may only do what is due anyway. |
 | `src/app/(app)/layout.tsx` | Shell of every page with a header: policy notice, menu, credits. | Does not check the login. Each page that needs one calls `requireUser` itself. |
 | `src/app/(app)/page.tsx` | `/`: the login form, or a redirect to `/characters` when logged in. | |
 | `src/app/(app)/login/page.tsx` | The login page. `?next=` says where to go afterwards. | |
@@ -110,6 +111,7 @@ One line for every source file, apart from tests. Tests sit in the same folder a
 | `src/components/character/ratings-left.tsx` | The sticky bar with ratings left to place at each level, and Clear dots. | |
 | `src/components/character/skill-build-picker.tsx` | Picks Jack of all trades, Balanced or Specialist. | |
 | `src/components/character/specialty-picker.tsx` | Explains which skills give a specialty, and picks the skill for the free one. | |
+| `src/components/character/removal-request.tsx` | The player asks a Storyteller to remove a character that stayed behind, and the Storyteller keeps or removes it. | The 30 days are also in `remove_unanswered`, the policy and the deletion page. |
 | `src/components/character/storyteller-notes.tsx` | The Storyteller's private notes on a character. | |
 | `src/components/character/import-character.tsx` | Reads a file in the browser, shows what was found, and saves it as a draft. | Loads `read-file.ts` only when needed, because the PDF and spreadsheet readers are large. |
 | `src/components/character/new-character-form.tsx` | The form that creates an empty character from a name. | |
@@ -145,7 +147,8 @@ One line for every source file, apart from tests. Tests sit in the same folder a
 | `src/components/ui/classes.ts` | `buttonClass`, `primaryClass` and `inputClass`, for server and client files. | |
 | `src/components/ui/stepper.tsx` | A number to raise, lower or type over. | |
 | `src/components/ui/site-header.tsx` | The top bar: the menu on wide screens, a button for the side menu on phones. | |
-| `src/components/ui/site-menu.tsx` | Menu links (`SECTIONS`), account link, logout and the phone side menu. | |
+| `src/components/ui/message-page.tsx` | A page with only a message, for "not found" and crashes. Has the legal links but no menu. | |
+| `src/components/ui/site-menu.tsx` | Menu links (`SECTIONS`), privacy link, account link, logout and the phone side menu. | |
 | `src/components/ui/credits.tsx` | The Dark Pack credit line, logo and legal links. | Required on every page by the Dark Pack terms. |
 | `src/components/ui/form-page.tsx` | Narrow page for one form, and `queryValue`, which reads one value from the address. | |
 | `src/components/ui/section-page.tsx` | List page with a form beside it. Used by characters and chronicles. | |
@@ -241,7 +244,8 @@ Pure code, with no database or page in it.
 | `src/db/export.ts` | Asks the database for everything stored about the signed-in person. | |
 | `src/db/contact.ts` | Counts contact messages, at most 10 an hour. | |
 | `src/contact/message.ts` | Checks a contact message and writes the email. | Allows one address only, so nobody can add others to the reply. |
-| `src/contact/send.ts` | Sends it through Gmail. | The mailbox address is a secret: never on a page, in the code or in a log. |
+| `src/contact/removal-email.ts` | Writes the email that tells a former player whether a character was removed. | |
+| `src/contact/send.ts` | Sends both through Gmail, and deletes the address of a former player afterwards. | The mailbox address is a secret: never on a page, in the code or in a log. |
 | `scripts/migrate.mjs` | Applies new migrations during a production build, all or none, before the site is built. | The old site runs on the new database until the build ends, so a migration must not break it. |
 
 ## Database
@@ -261,10 +265,12 @@ grep -l "function private.guard_character" supabase/migrations/*.sql | tail -1
 | `chronicle_tables` | The groups that play in a chronicle. Every chronicle has at least one |
 | `chronicle_members` | Who plays at which table |
 | `chronicle_invites` | The invite code of a table. Apart, because only the Storyteller may read it |
-| `characters` | The sheet (`traits`, `trackers`, `story` as JSON), status, version, what it was last approved with, and the XP left at approval (`xp_saved`) |
+| `characters` | The sheet (`traits`, `trackers`, `story` as JSON), status, version, what it was last approved with, the XP left at approval (`xp_saved`), and the player's request to remove it (`removal`) |
 | `rolls` | The roll log. Only the server writes here |
 | `xp_log` | Every award and spend: applied, pending, declined or undone. Only database functions write here |
 | `hidden_difficulties` | A hidden difficulty. Apart, because everyone at the table can read `rolls` |
+| `removal_notices` | Says that the app removed a character after 30 days without an answer. Deleted once read |
+| `removal_contacts` | The email of someone who deleted their account and asked to remove a character, until the answer is sent. Only the server may read it |
 | `storyteller_notes` | Private notes of a Storyteller on a character |
 | `policy_reads` | Which policy version a person has seen |
 | `private.deletion_requests`, `private.contact_messages` | Requests to delete an account, and the times of recent contact messages |
@@ -282,6 +288,7 @@ A character is `draft`, `pending` or `approved`. It has a chronicle and a table 
 | `private.keep_copy` | Leaves the Storyteller a copy when a player takes back an approved character, and removes it once that character is approved there again |
 | `private.copy_xp` | Gives that copy the XP and log of the original |
 | `private.original_deleted`, `private.leave_characters` | Keep characters with the Storyteller when the player deletes the character or the account |
+| `private.contact_removed` | Notes the answer for a former player when the Storyteller removes their character |
 | `private.release_characters` | Turns characters into drafts when their chronicle is deleted |
 | `private.place_character`, `private.place_roll` | Fill in the table when none is given |
 | `private.check_name`, `private.check_character_text` | Refuse text that is not plain in names and sheets. Text from before the rule may stay |
@@ -290,7 +297,7 @@ A character is `draft`, `pending` or `approved`. It has a chronicle and a table 
 
 | Function | Called from |
 | --- | --- |
-| `submit_to_table`, `approve_character`, `release_character`, `dismiss_notice`, `save_storyteller_note` | `src/db/characters.ts` |
+| `submit_to_table`, `approve_character`, `release_character`, `dismiss_notice`, `save_storyteller_note`, `removal_request`, `ask_removal`, `keep_character`, and for the server only `remove_unanswered`, `take_removal_contacts` | `src/db/characters.ts` |
 | `invite_info`, `join_chronicle`, `reset_table_invite`, `leave_table`, `delete_table` | `src/db/chronicles.ts` |
 | `set_roll_difficulty`, `save_roll_step` (server only) | `src/db/rolls.ts` |
 | `xp_balance`, `award_xp`, `spend_xp`, `settle_xp`, `undo_xp` | `src/db/xp.ts` |

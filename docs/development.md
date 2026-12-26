@@ -59,7 +59,7 @@ The app aims for WCAG 2.2 level AA. The [accessibility page](<../src/app/(app)/a
 
 The privacy policy ([`src/app/(app)/privacy`](<../src/app/(app)/privacy/page.tsx>)) lists what the app stores, who can see it and how long it stays. Update it in the same pull request as a new kind of data, cookie, host or email service. The cookie notice only informs. A cookie that the app can work without, such as one for statistics, needs a real choice in that notice before it is set. Add a line to [`policy-changes.ts`](../src/components/legal/policy-changes.ts) for every change that matters to people. That sets the date on the page, and shows a notice to everyone with an account until they close it. A new table or column with personal data also has to be added to the account download, which is `export_my_data` in the newest migration that has it, unless someone else keeps it private. Then the policy and `src/character/export/account-zip.ts` say that it is left out. It also has to be emptied by account deletion. The tests are under "deleting an account" in `src/db/schema.test.ts`.
 
-What stays after a deletion is the sheet and the rolls of a character in someone else's chronicle, without the player. Notes, once they exist, are not character data and have to go with the account.
+What stays after a deletion is the sheet and the rolls of a character in someone else's chronicle, without the player. When the person asked the Storyteller to remove it, their email also stays until they are told the answer, for 31 days at most. Notes, once they exist, are not character data and have to go with the account.
 
 ## Typed text
 

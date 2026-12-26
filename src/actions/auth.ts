@@ -104,10 +104,11 @@ export async function requestDeletionAction(): Promise<FormState> {
 }
 
 export async function deleteAccountAction(_: FormState, form: FormData): Promise<FormState> {
-  const username = field(form, "username").trim();
-  const input = { token: field(form, "token"), username, password: field(form, "password") };
+  const login = field(form, "login").trim();
+  const askRemoval = field(form, "removal") === "on";
+  const input = { token: field(form, "token"), login, password: field(form, "password"), askRemoval };
   const result = await attempt(() => deleteAccount(input));
-  if (!result.ok) return { error: result.error, values: { username } };
+  if (!result.ok) return { error: result.error, values: { login, removal: askRemoval ? "on" : "" } };
   redirect("/account/deleted");
 }
 

@@ -9,10 +9,13 @@ import { MAX_NOTE, parseStory, parseTrackers, parseTraits, type Trackers } from 
 import { requireUser } from "@/db/auth";
 import {
   approveCharacter,
+  askRemoval,
   createCharacter,
   deleteDraft,
   dismissNotice,
+  dismissRemovalNotice,
   getCharacter,
+  keepCharacter,
   releaseCharacter,
   saveCharacter,
   saveStorytellerNote,
@@ -157,6 +160,25 @@ export async function dismissNoticeAction(_: FormState, form: FormData): Promise
   const result = await attempt(() => dismissNotice(field(form, "character")));
   if (!result.ok) return { error: result.error };
   revalidatePath("/chronicles", "layout");
+  return { done: true };
+}
+
+/** The player asks to remove the copies of their character, or takes that back. */
+export async function askRemovalAction(_: FormState, form: FormData): Promise<FormState> {
+  return change(form, (id) => askRemoval(id, field(form, "ask") === "yes"));
+}
+
+export async function keepAction(_: FormState, form: FormData): Promise<FormState> {
+  const result = await change(form, keepCharacter);
+  revalidatePath("/chronicles", "layout");
+  return result;
+}
+
+export async function dismissRemovalAction(_: FormState, form: FormData): Promise<FormState> {
+  await requireUser("/characters");
+  const result = await attempt(() => dismissRemovalNotice(field(form, "notice")));
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/", "layout");
   return { done: true };
 }
 

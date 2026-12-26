@@ -1,13 +1,14 @@
 import Link from "next/link";
 
+import { MessagePage } from "@/components/ui/message-page";
+
 export default function NotFound() {
   return (
-    <main className="mx-auto grid min-h-dvh max-w-md content-center gap-4 px-4">
-      <h1 className="font-display text-5xl leading-none font-bold">Not found</h1>
+    <MessagePage title="Not found">
       <p className="text-lg">This page does not exist, or it belongs to someone else.</p>
       <Link href="/characters" className="font-bold underline">
         Go to characters
       </Link>
-    </main>
+    </MessagePage>
   );
 }

@@ -2,7 +2,7 @@ import "server-only";
 
 import type { CharacterStatus } from "@/character/sheet";
 import type { Ruleset } from "@/dice/engine";
-import type { PlayerLeft } from "./characters";
+import type { PlayerLeft, Removal } from "./characters";
 import { check, userDb } from "./server";
 
 /** A group that plays in a chronicle, with its own players, invite and roll log. */
@@ -165,6 +165,8 @@ export interface TableCharacter {
   playerLeft: PlayerLeft | null;
   /** The Storyteller has not read yet that the player is gone. */
   notice: boolean;
+  removal: Removal | null;
+  removalAskedAt: string | null;
 }
 
 /** From every table: the Storyteller gets all characters, a player only their own. */
@@ -173,7 +175,7 @@ export async function listChronicleCharacters(chronicleId: string): Promise<Tabl
   const rows = check(
     await db
       .from("characters")
-      .select("id, name, status, table_id, owner_id, player_left, notice")
+      .select("id, name, status, table_id, owner_id, player_left, notice, removal, removal_asked_at")
       .eq("chronicle_id", chronicleId)
       .order("created_at"),
   );
@@ -185,14 +187,19 @@ export async function listChronicleCharacters(chronicleId: string): Promise<Tabl
     ownerId: row.owner_id,
     playerLeft: row.player_left,
     notice: row.notice,
+    removal: row.removal,
+    removalAskedAt: row.removal_asked_at,
   }));
 }
 
-/** The chronicle of every unread notice. Only a Storyteller has any. */
+/** The chronicle of everything a Storyteller has to read or answer about characters that lost their player. */
 export async function listNotices(): Promise<string[]> {
   const db = await userDb();
-  const rows = check(await db.from("characters").select("chronicle_id").eq("notice", true));
-  return rows.map((row) => row.chronicle_id);
+  const [characters, removed] = await Promise.all([
+    db.from("characters").select("chronicle_id").or("notice.eq.true,removal.eq.asked"),
+    db.from("removal_notices").select("chronicle_id").not("chronicle_id", "is", null),
+  ]);
+  return [...check(characters), ...check(removed)].map((row) => row.chronicle_id);
 }
 
 /** Postgres refuses other text in an id column, and a mistyped address should be a 404. */

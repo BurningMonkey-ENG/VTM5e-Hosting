@@ -23,7 +23,7 @@ export default function Page() {
           <li>We ask for a username, an email and a password. Nothing else about you.</li>
           <li>There are no ads, no tracking and no analytics, and we never sell data.</li>
           <li>
-            You can <a href="#download">download your data</a> and <a href="#delete">delete your account</a> yourself.
+            You can <a href="#download">download your data</a> and delete your account yourself.
           </li>
         </ul>
         <p>
@@ -98,7 +98,9 @@ export default function Page() {
           </p>
           <p>
             When you take an approved character back to draft or leave its table, the Storyteller keeps a copy of
-            the sheet as it was at that moment, also if you delete your own. Nothing you write later is in that copy.
+            the sheet as it was at that moment, also if you delete your own. Nothing you write later is in that copy. You
+            can ask for the copy to be removed, on the page of your own character. The Storyteller decides, and after 30
+            days without an answer the app removes it.
           </p>
           <p>
             <strong>The risk:</strong> you cannot take back what your Storyteller has already seen. Keep real names,
@@ -165,16 +167,28 @@ export default function Page() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Deleting your account" id="delete">
+      <LegalSection title="What a deleted account leaves behind">
         <p>
-          Ask for it on the <Link href="/account">account page</Link>. We email you a link, and you confirm with your
-          username and password. Then it happens right away and cannot be undone. It removes your email, username,
-          password, logins and drafts, and the chronicles you run with all their rolls.
+          <strong>What goes, right away:</strong> your email (with one exception below), username, password, logins and drafts, and the chronicles
+          you run with all their rolls. Nobody can bring them back.
         </p>
         <p>
           <strong>What stays:</strong> your characters in someone else’s chronicle, and the copies a Storyteller kept,
-          because they are part of that table’s game. The sheet, with its story, and its rolls no longer say who the
-          player was. The Storyteller can remove them. If a sheet holds something personal that has to go, write to us.
+          because they are part of that table’s game. We remove the link to you, so a sheet and its rolls are only about
+          the character, and the app can no longer tell whose it was. They are deleted with the chronicle, or earlier if the
+          Storyteller removes the character. You can ask for that when you delete your account. The Storyteller decides,
+          and after 30 days without an answer the app removes the character.
+        </p>
+        <p>
+          <strong>If you ask for that,</strong> we keep your email address, with the characters it is about, until we
+          have told you the answer, and for 31 days at most. The Storyteller cannot see it. Until then we could still
+          tell that those characters were yours. The email goes out through Gmail, where a copy stays in our sent mail
+          until we clear it. If you don’t ask, we keep no address.
+        </p>
+        <p>
+          <strong>The risk:</strong> we cannot see whether you wrote something about yourself in a character’s name or
+          story. If you did, ask your Storyteller to send the character back to you before you delete your account, or
+          write to us with its name and chronicle.
         </p>
       </LegalSection>
 
@@ -188,7 +202,8 @@ export default function Page() {
             <a href="https://vercel.com/legal/privacy-policy">Vercel</a>: the website.
           </li>
           <li>
-            <a href="https://policies.google.com/privacy">Google</a>: the Gmail mailbox that gets contact messages.
+            <a href="https://policies.google.com/privacy">Google</a>: the Gmail mailbox that gets contact messages, and sends the answer about a character after you delete your
+            account.
           </li>
           <li>An email service: sends our account emails.</li>
         </ul>
