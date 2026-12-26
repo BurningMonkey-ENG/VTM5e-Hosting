@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-26: A current picture in the README
+
+- **Goal:** show the app in the README as it is now.
+- **What the agent did:** took the picture again from the current code, with a made-up player and character in a local database. It now has the menu, the switch between Play and Spend XP, and the Roll button. The agent also checked the preview picture for shared links and the icons, which were still right.
+- **Instructions that mattered:** the owner saw that the picture still had the old "Free roller" link, and an account called Storyteller next to the logout button.
+- **What went wrong:** nothing updates the picture when the app changes, so it had been out of date since the new menu.
+- **Decisions:** the agent named the account like a player, because the picture shows a player's own sheet.
+- **Pull requests:** [#39](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/39)
+
 ## 2026-12-26: Deleting and archiving a chronicle
 
 - **Goal:** let a Storyteller delete a chronicle without deleting their account, or archive one that is not played.

@@ -58,6 +58,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The picture in the README shows the current menu and character sheet. Nothing changes in the app.
 - The repository has a code map for the AI agents that work on it, and its project rules are grouped by subject. Nothing changes in the app.
 - The sheet lists everything that Blood Potency sets: also bane severity, feeding and which Rouse checks can be rolled again. Blood Surge follows the rulebook, which is 1 die less than the sheet said before.
 - The XP left on an approved character no longer goes down when the Storyteller changes dots by hand.
