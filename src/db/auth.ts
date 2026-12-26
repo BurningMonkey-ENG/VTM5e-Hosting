@@ -114,7 +114,13 @@ export async function requestDeletion(): Promise<void> {
  * Deletes an account for good. It takes the emailed link, the username or email, and the password, all of
  * the same account. It also works on a device that is not logged in.
  */
-export async function deleteAccount(input: { token: string; login: string; password: string }): Promise<void> {
+export async function deleteAccount(input: {
+  token: string;
+  login: string;
+  password: string;
+  /** Ask the Storytellers to remove the characters that stay with them. */
+  askRemoval: boolean;
+}): Promise<void> {
   // Before the link, which works only once: after a typing mistake the person can try again.
   const email = await emailFor(input.login);
   if (!email) throw wrongLogin();
@@ -128,7 +134,7 @@ export async function deleteAccount(input: { token: string; login: string; passw
   if (refused || data.user?.id !== id) throw expired;
 
   const admin = adminDb();
-  if (!check(await admin.rpc("take_deletion_request", { p_user: id }))) throw expired;
+  if (!check(await admin.rpc("take_deletion_request", { p_user: id, p_ask_removal: input.askRemoval }))) throw expired;
   const { error } = await admin.auth.admin.deleteUser(id);
   if (error) throw authError(error);
   // The account is gone by now, so a failure here is for our logs and not for the person.

@@ -11,10 +11,13 @@ import {
   type Traits,
 } from "@/character/sheet";
 import { isId } from "./chronicles";
-import { check, userDb } from "./server";
+import { adminDb, check, userDb } from "./server";
 
 /** The player took the character back, deleted it, or deleted their account. */
 export type PlayerLeft = "taken_back" | "character" | "account";
+
+/** The player asked the Storyteller to remove a character that stayed behind, and the Storyteller may have kept it. */
+export type Removal = "asked" | "kept";
 
 export interface Character {
   id: string;
@@ -22,6 +25,9 @@ export interface Character {
   ownerId: string | null;
   /** Why there is no player. Null while there is one. */
   playerLeft: PlayerLeft | null;
+  removal: Removal | null;
+  /** When the player asked. Null without a request. */
+  removalAskedAt: string | null;
   /** It was approved in a chronicle before, so a Storyteller can have a copy. */
   approvedBefore: boolean;
   chronicleId: string | null;
@@ -67,6 +73,8 @@ export async function getCharacter(id: string): Promise<Character | null> {
     id: row.id,
     ownerId: row.owner_id,
     playerLeft: row.player_left,
+    removal: row.removal,
+    removalAskedAt: row.removal_asked_at,
     approvedBefore: row.approved_in !== null,
     chronicleId: row.chronicle_id,
     tableId: row.table_id,
@@ -118,6 +126,61 @@ export async function releaseCharacter(id: string): Promise<void> {
 /** The Storyteller has read that the player is gone. */
 export async function dismissNotice(id: string): Promise<void> {
   check(await (await userDb()).rpc("dismiss_notice", { p_character: id }));
+}
+
+/** What became of the player's request to remove the copies of their character. Null when nobody has a copy. */
+export async function getRemovalRequest(id: string): Promise<Removal | "none" | null> {
+  const result = await (await userDb()).rpc("removal_request", { p_character: id });
+  return check(result) as typeof result.data;
+}
+
+export async function askRemoval(id: string, ask: boolean): Promise<void> {
+  check(await (await userDb()).rpc("ask_removal", { p_character: id, p_ask: ask }));
+}
+
+/** The Storyteller's answer to a request. To remove the character instead, use `releaseCharacter`. */
+export async function keepCharacter(id: string): Promise<void> {
+  check(await (await userDb()).rpc("keep_character", { p_character: id }));
+}
+
+/** Removes every character whose Storyteller did not answer in 30 days. Not for one person, so it needs `adminDb`. */
+export async function removeUnanswered(): Promise<void> {
+  check(await adminDb().rpc("remove_unanswered"));
+}
+
+/** What to tell someone who deleted their account and asked to remove a character. */
+export interface RemovalAnswer {
+  id: string;
+  email: string;
+  name: string;
+  outcome: "kept" | "removed" | "unanswered";
+}
+
+/** The answers to send now. The same ones come back an hour later, unless `forgetContacts` deletes them. */
+export async function takeRemovalAnswers(): Promise<RemovalAnswer[]> {
+  return check(await adminDb().rpc("take_removal_contacts")) as RemovalAnswer[];
+}
+
+/** Deletes the email addresses of answers that were sent. */
+export async function forgetContacts(ids: string[]): Promise<void> {
+  check(await adminDb().from("removal_contacts").delete().in("id", ids));
+}
+
+/** Says that the app removed a character because the Storyteller did not answer. */
+export interface RemovalNotice {
+  id: string;
+  name: string;
+}
+
+/** This person's unread ones: as the Storyteller of a chronicle, or as the player of a character. */
+export async function listRemovalNotices(of: { chronicle: string } | { character: string }): Promise<RemovalNotice[]> {
+  const db = await userDb();
+  const [column, id] = "chronicle" in of ? ["chronicle_id", of.chronicle] : ["character_id", of.character];
+  return check(await db.from("removal_notices").select("id, name").eq(column, id).order("removed_at"));
+}
+
+export async function dismissRemovalNotice(id: string): Promise<void> {
+  check(await (await userDb()).from("removal_notices").delete().eq("id", id));
 }
 
 /** The Storyteller's notes on a character. Empty for everyone else, and when there are none. */

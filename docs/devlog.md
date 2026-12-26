@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-26: Asking a Storyteller to remove a character
+
+- **Goal:** give players a say about a character that stays with a Storyteller, without taking the choice from the Storyteller.
+- **What the agent did:** added a request to the character's page and to the last step of deleting an account. The Storyteller sees it with two buttons, Keep and Remove, until they answer. The request says when the app will remove the character without an answer. A daily job does that after 30 days, and both the Storyteller and the player get a notice. Someone who deletes their account gets the answer by email. Their address is kept apart from the sheet for that, for 31 days at most. The policy and the data download include the request.
+- **Instructions that mattered:** the Storyteller decides, and nothing is removed by force. The request stays visible until it is answered, and after a month without an answer the app acts.
+- **What went wrong:** nothing recorded.
+- **Decisions:** the owner chose the month and that the Storyteller decides. Without an answer, the character is removed, with a notice before and after. The owner also chose to keep the email for that time. The agent limited that to people who ask, and chose that an answer stands, so nobody can ask for the same copy twice, and that a player can take a request back.
+- **Pull requests:** [#37](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/37)
+
 ## 2026-12-26: Privacy policy within reach on every page
 
 - **Goal:** let people open the privacy policy from any page.

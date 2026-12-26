@@ -163,6 +163,15 @@ export function DeleteAccountForm({ token }: { token: string }) {
         <>
           <Field label="Username or email" name="login" autoComplete="username" defaultValue={values.login} />
           <Field label="Password" name="password" type="password" autoComplete="current-password" />
+          <label className="flex min-h-11 items-center gap-3">
+            <input
+              type="checkbox"
+              name="removal"
+              defaultChecked={values.removal === "on"}
+              className="size-5 shrink-0 accent-blood"
+            />
+            Ask my Storytellers to remove the characters I leave with them
+          </label>
         </>
       )}
     </ActionForm>

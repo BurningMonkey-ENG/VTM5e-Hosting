@@ -48,7 +48,8 @@ export default async function Page() {
         </ul>
         <p>
           In other people’s chronicles, your characters and their rolls stay with the Storyteller, without your name. That
-          also goes for a character that you took out of a chronicle yourself.
+          also goes for a character that you took out of a chronicle yourself. When you confirm, you can ask the
+          Storytellers to remove them.
         </p>
         <RequestDeletionForm />
       </section>

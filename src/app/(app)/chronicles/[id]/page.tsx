@@ -6,6 +6,7 @@ import { dismissNoticeAction } from "@/actions/characters";
 import { removeMemberAction, resetInviteAction } from "@/actions/chronicles";
 import { setApproveSpendsAction } from "@/actions/xp";
 import { PLAYER_LEFT } from "@/character/player-left";
+import { AnswerRemoval, RemovedNotices } from "@/components/character/removal-request";
 import { AwardForm } from "@/components/character/award-form";
 import { InviteLink } from "@/components/chronicle/invite-link";
 import { RollLog } from "@/components/chronicle/roll-log";
@@ -14,6 +15,7 @@ import { TableTabs } from "@/components/chronicle/table-tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ActionForm } from "@/components/ui/forms";
 import { currentUser, requireUser } from "@/db/auth";
+import { listRemovalNotices } from "@/db/characters";
 import { getChronicle, listChronicleCharacters } from "@/db/chronicles";
 import { listRolls } from "@/db/rolls";
 import { countWaitingSpends } from "@/db/xp";
@@ -34,6 +36,7 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
   const [everyone, rolls] = await Promise.all([listChronicleCharacters(id), listRolls(table.id)]);
   const characters = everyone.filter((character) => character.tableId === table.id);
   const storyteller = chronicle.storytellerId === user.id;
+  const removed = storyteller ? await listRemovalNotices({ chronicle: id }) : [];
   const waiting = new Map<string, number>();
   for (const { status, tableId } of storyteller ? everyone : []) {
     if (status === "pending") waiting.set(tableId, (waiting.get(tableId) ?? 0) + 1);
@@ -75,16 +78,22 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
 
         {tables.length > 1 && <TableTabs chronicleId={id} tables={tables} current={table.id} waiting={waiting} />}
 
+        <RemovedNotices notices={removed} />
         {/* From every table, so none is missed. */}
         {everyone
-          .filter((character) => character.notice)
+          .filter((character) => character.notice || character.removal === "asked")
           .map((character) => (
             <section key={character.id} aria-label="Notice" className="grid gap-3 border-2 border-bone p-4">
               <p className="break-words">
                 <strong><bdi>{character.name}</bdi>:</strong> {character.playerLeft && PLAYER_LEFT[character.playerLeft]} You keep
                 the sheet as it last was. Open it to use or remove it.
               </p>
-              <ActionForm action={dismissNoticeAction} submit="Got it" secondary hidden={{ character: character.id }} />
+              {/* A request stays until the Storyteller answers it. */}
+              {character.removal === "asked" && character.removalAskedAt ? (
+                <AnswerRemoval id={character.id} name={character.name} askedAt={character.removalAskedAt} />
+              ) : (
+                <ActionForm action={dismissNoticeAction} submit="Got it" secondary hidden={{ character: character.id }} />
+              )}
             </section>
           ))}
         {chronicle.members.length === 0 && invite}

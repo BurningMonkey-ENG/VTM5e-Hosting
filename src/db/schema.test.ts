@@ -548,6 +548,164 @@ describe("a character that its player takes out of a chronicle", () => {
   });
 });
 
+describe("asking a Storyteller to remove a character", () => {
+  /** Ana's own character, after she took it back. Her Storyteller has a copy. */
+  async function takenBack(): Promise<string> {
+    const id = await approvedCharacter();
+    await as(ANA, "select release_character($1)", [id]);
+    return id;
+  }
+  const ask = (user: string, id: string, yes = true) => as(user, "select ask_removal($1, $2)", [id, yes]);
+  const state = async (user: string, id: string) =>
+    (await as<{ state: string | null }>(user, "select removal_request($1) as state", [id]))[0]!.state;
+  const copies = () => as<{ id: string; removal: string | null }>(ST, "select id, removal from characters where owner_id is null");
+  const removeAfter = async (days: number) => {
+    await db.query("update characters set removal_asked_at = now() - make_interval(days => $1) where removal is not null", [days]);
+    return (await as<{ count: number }>(null, "select remove_unanswered() as count"))[0]!.count;
+  };
+
+  it("asks, takes it back, and leaves the choice to the Storyteller", async () => {
+    const id = await takenBack();
+    expect(await state(ANA, id)).toBe("none");
+    await ask(ANA, id);
+    const [copy] = await copies();
+    expect([await state(ANA, id), copy!.removal]).toEqual(["asked", "asked"]);
+    await as(ST, "select dismiss_notice($1)", [copy!.id]); // Reading it is no answer.
+    expect(await state(ANA, id)).toBe("asked");
+    await ask(ANA, id, false);
+    expect(await state(ANA, id)).toBe("none");
+
+    await ask(ANA, id);
+    await as(ST, "select keep_character($1)", [copy!.id]);
+    expect(await state(ANA, id)).toBe("kept");
+    await ask(ANA, id); // The answer stands.
+    expect(await state(ANA, id)).toBe("kept");
+    expect(await removeAfter(40)).toBe(0);
+    expect(await copies()).toHaveLength(1);
+  });
+
+  it("lets the Storyteller remove it, and leaves the player's own character alone", async () => {
+    const id = await takenBack();
+    await ask(ANA, id);
+    await as(ST, "select release_character($1)", [(await copies())[0]!.id]);
+    expect(await copies()).toEqual([]);
+    expect(await state(ANA, id)).toBe(null);
+    expect(await as(ANA, "select id from characters")).toEqual([{ id }]);
+  });
+
+  it("removes the copy after 30 days without an answer, but not its rolls", async () => {
+    const id = await approvedCharacter();
+    await as(
+      null,
+      `insert into rolls (chronicle_id, character_id, roller_id, character_name, pool, roll)
+       values ($1, $2, $3, 'Mara', '{}', '{}')`,
+      [chronicle, id, ANA],
+    );
+    await as(ANA, "select release_character($1)", [id]);
+    expect(await removeAfter(40)).toBe(0); // Nobody asked.
+    await ask(ANA, id);
+    expect(await removeAfter(29)).toBe(0);
+    expect(await removeAfter(31)).toBe(1);
+    expect(await as(null, "select id from characters")).toEqual([{ id }]);
+    expect(await as(ST, "select character_name as name from rolls")).toEqual([{ name: "Mara" }]);
+
+    // Both hear about it, until they close it.
+    const notices = (user: string) => as(user, "select name, chronicle_id, character_id from removal_notices");
+    expect(await notices(ST)).toEqual([{ name: "Mara", chronicle_id: chronicle, character_id: null }]);
+    expect(await notices(ANA)).toEqual([{ name: "Mara", chronicle_id: null, character_id: id }]);
+    expect(await notices(BEN)).toEqual([]);
+    await as(BEN, "delete from removal_notices");
+    await as(ANA, "delete from removal_notices");
+    expect([await notices(ANA), (await notices(ST)).length]).toEqual([[], 1]);
+    await expect(
+      as(ANA, "insert into removal_notices (user_id, chronicle_id, name) values ($1, $2, 'x')", [ST, chronicle]),
+    ).rejects.toThrow("permission denied");
+  });
+
+  it("keeps the email of a deleted account only until the answer is sent", async () => {
+    await takenBack();
+    const played = await approvedCharacter();
+    const third = await approvedCharacter();
+    await createCharacter(ANA, "Draft");
+    await as(ANA, "select request_deletion()");
+    await as(null, "select take_deletion_request($1, true)", [ANA]);
+    await db.query("delete from auth.users where id = $1", [ANA]);
+    const waiting = () => as(null, "select name, email, outcome from removal_contacts");
+    const mara = { name: "Mara", email: "Ana@example.com", outcome: null };
+    expect(await waiting()).toEqual([mara, mara, mara]);
+    const take = async () =>
+      (await as<{ outcome: string }>(null, "select outcome from take_removal_contacts()")).map((row) => row.outcome).sort();
+    expect(await take()).toEqual([]);
+    for (const user of [ST, BEN, "anon"]) {
+      await expect(as(user, "select * from removal_contacts")).rejects.toThrow("permission denied");
+      await expect(as(user, "select take_removal_contacts()")).rejects.toThrow("permission denied");
+    }
+
+    await as(ST, "select keep_character($1)", [played]);
+    await as(ST, "select release_character($1)", [third]);
+    expect(await removeAfter(31)).toBe(1);
+    expect(await take()).toEqual(["kept", "removed", "unanswered"]);
+    expect(await take()).toEqual([]); // Someone is sending them.
+    await db.query("update removal_contacts set taken_at = now() - interval '2 hours'");
+    expect(await take()).toHaveLength(3);
+    await db.query("update removal_contacts set created_at = now() - interval '32 days'");
+    await take();
+    expect(await waiting()).toEqual([]);
+  });
+
+  it("keeps no email when nobody asked", async () => {
+    await approvedCharacter();
+    await as(ANA, "select request_deletion()");
+    await as(null, "select take_deletion_request($1)", [ANA]);
+    expect((await db.query("select email from private.deletion_requests")).rows).toEqual([{ email: null }]);
+    await db.query("delete from auth.users where id = $1", [ANA]);
+    expect(await as(null, "select * from removal_contacts")).toEqual([]);
+  });
+
+  it("tells only the Storyteller when the account is gone", async () => {
+    await approvedCharacter();
+    await as(ANA, "select request_deletion()");
+    await as(null, "select take_deletion_request($1, true)", [ANA]);
+    await db.query("delete from auth.users where id = $1", [ANA]);
+    expect(await removeAfter(31)).toBe(1);
+    expect(await as(null, "select user_id from removal_notices")).toEqual([{ user_id: ST }]);
+  });
+
+  it("is only for the player who made it, and answering is only for the Storyteller", async () => {
+    const id = await takenBack();
+    await as(BEN, "select join_chronicle($1)", [code]);
+    expect([await state(BEN, id), await state(ST, id)]).toEqual([null, null]);
+    for (const user of [BEN, ST]) await expect(ask(user, id)).rejects.toThrow("not_allowed");
+    await expect(as("anon", "select ask_removal($1, true)", [id])).rejects.toThrow("permission denied");
+    await ask(ANA, id);
+    const [copy] = await copies();
+    for (const user of [ANA, BEN]) {
+      await expect(as(user, "select keep_character($1)", [copy!.id])).rejects.toThrow("not_allowed");
+    }
+    await expect(as(ST, "update characters set removal = null, removal_asked_at = null")).rejects.toThrow("permission denied");
+    await expect(as(ANA, "select remove_unanswered()")).rejects.toThrow("permission denied");
+    const own = await approvedCharacter(); // Still played, so there is nothing to ask for.
+    await expect(ask(ANA, own)).rejects.toThrow("not_allowed");
+  });
+
+  it("goes with the account, for every character that stays, and only when asked for", async () => {
+    await takenBack();
+    await approvedCharacter();
+    await as(ANA, "select request_deletion()");
+    await as(null, "select take_deletion_request($1, true)", [ANA]);
+    await db.query("delete from auth.users where id = $1", [ANA]);
+    expect((await copies()).map((row) => row.removal)).toEqual(["asked", "asked"]);
+
+    await as(BEN, "select join_chronicle($1)", [code]);
+    const bens = await createCharacter(BEN, "Vic");
+    await as(BEN, "select submit_character($1, $2)", [bens, chronicle]);
+    await as(BEN, "select request_deletion()");
+    await as(null, "select take_deletion_request($1)", [BEN]);
+    await db.query("delete from auth.users where id = $1", [BEN]);
+    expect(await as(ST, "select removal from characters where id = $1", [bens])).toEqual([{ removal: null }]);
+  });
+});
+
 describe("deleting an account", () => {
   const remove = (user: string) => db.query("delete from auth.users where id = $1", [user]);
   const addRoll = (character: string, roller: string) =>

@@ -5,13 +5,14 @@ import { notFound } from "next/navigation";
 import { approveAction, deleteAction, releaseAction, submitAction } from "@/actions/characters";
 import { PLAYER_LEFT } from "@/character/player-left";
 import { CharacterSheet } from "@/components/character/character-sheet";
+import { AnswerRemoval, AskRemoval, RemovedNotices } from "@/components/character/removal-request";
 import { StorytellerNotes } from "@/components/character/storyteller-notes";
 import { tablePath } from "@/components/chronicle/table-tabs";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { buttonClass, inputClass } from "@/components/ui/classes";
 import { ActionForm } from "@/components/ui/forms";
 import { currentUser, requireUser } from "@/db/auth";
-import { getCharacter, getStorytellerNote } from "@/db/characters";
+import { getCharacter, getRemovalRequest, getStorytellerNote, listRemovalNotices } from "@/db/characters";
 import { listChronicles } from "@/db/chronicles";
 import { latestRoll } from "@/db/rolls";
 import { getXp } from "@/db/xp";
@@ -36,6 +37,10 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
   const table = chronicle?.tables.find((entry) => entry.id === character.tableId);
   const owner = character.ownerId === user.id;
   const playerLeft = character.playerLeft !== null;
+  // Not only for a draft: it can be approved elsewhere while an earlier Storyteller has a copy.
+  const [removal, removed] = owner
+    ? await Promise.all([getRemovalRequest(id), listRemovalNotices({ character: id })])
+    : [null, []];
   const storyteller = chronicle?.storytellerId === user.id;
   const awarded = (xp?.log ?? []).reduce(
     (sum, entry) => sum + (entry.kind === "award" && entry.status === "applied" ? entry.amount : 0),
@@ -114,7 +119,14 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
       {character.playerLeft && (
         <p className="text-ash">
           {PLAYER_LEFT[character.playerLeft]} You keep this sheet as it last was, and can go on using it or remove it.
+          {character.removal === "kept" && " The player asked you to remove it, and you chose to keep it."}
         </p>
+      )}
+      <RemovedNotices notices={removed} forPlayer />
+      {storyteller && character.removal === "asked" && character.removalAskedAt && (
+        <section aria-label="Request" className="border-2 border-bone p-4">
+          <AnswerRemoval id={id} name={character.name} askedAt={character.removalAskedAt} />
+        </section>
       )}
       {character.status !== "approved" && (
         <p className="text-ash">
@@ -167,6 +179,7 @@ export default async function Page({ params, searchParams }: PageProps<"/charact
               />
             )}
           </div>
+          {removal && <AskRemoval id={id} state={removal} />}
         </section>
       )}
     </div>

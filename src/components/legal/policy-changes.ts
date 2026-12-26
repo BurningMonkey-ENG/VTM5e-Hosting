@@ -23,6 +23,11 @@ export const POLICY_CHANGES: readonly PolicyChange[] = [
     policies: ["privacy"],
     text: "You can now download your data from your account page. The file says which of your characters have Storyteller notes, but not what the notes say.",
   },
+  {
+    date: "26 December 2026",
+    policies: ["privacy"],
+    text: "You can now ask a Storyteller to remove a character that stayed with them. They decide, and after 30 days without an answer the app removes it. If you ask while deleting your account, we keep your email for up to 31 days to tell you the answer.",
+  },
 ];
 
 export const POLICY_VERSION = POLICY_CHANGES.length;
