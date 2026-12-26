@@ -11,7 +11,7 @@ The entries up to 25 December 2026 were written afterwards, from the pull reques
 - **Instructions that mattered:** deleting a chronicle does not delete a player's character sheet. Copies without a player go with the chronicle, as the owner had said before. An archive keeps all the information.
 - **What went wrong:** the policy had promised that sheets go with their chronicle while nothing in the app could delete one. The agent noticed while checking that promise.
 - **Decisions:** the agent asks for the chronicle's name before deleting, because every table's rolls go too. It also chose that an archive is read-only.
-- **Pull requests:** PRLINK
+- **Pull requests:** [#38](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/38)
 
 ## 2026-12-26: Asking a Storyteller to remove a character
 
