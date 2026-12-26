@@ -60,6 +60,7 @@ One line for every source file, apart from tests. Tests sit in the same folder a
 | --- | --- | --- |
 | `src/app/layout.tsx` | Root layout: fonts, page title template, global styles and the cookie notice, which sits above every page. | |
 | `src/app/globals.css` | Colour tokens (night, panel, line, edge, bone, ash, blood), fonts, animations, the `dice-box`/`dice-rows` grid that fits 5 to 8 dice in a row, and room around sticky bars so they do not cover what has the focus. | `contrast.test.ts` reads the colours from here. A sticky bar needs `data-bar`. |
+| `src/app/error.tsx` | What shows when a page crashes, with a button to try again. | |
 | `src/app/not-found.tsx` | The 404 page. Also shown for a character or chronicle the person may not see, so it does not reveal that one exists. | |
 | `src/app/roller/page.tsx` | The public dice tray page at `/roller`. Works without a login or a database. | Outside `(app)`, so it brings its own header and footer. The Dark Pack credits have to stay on it. |
 | `src/app/api/roll/route.ts` | `POST /api/roll`: rolls or changes a roll for the dice tray and practice rolls, and stores nothing. | The browser sends the whole roll back each step, so a result here proves nothing. |
@@ -145,7 +146,8 @@ One line for every source file, apart from tests. Tests sit in the same folder a
 | `src/components/ui/classes.ts` | `buttonClass`, `primaryClass` and `inputClass`, for server and client files. | |
 | `src/components/ui/stepper.tsx` | A number to raise, lower or type over. | |
 | `src/components/ui/site-header.tsx` | The top bar: the menu on wide screens, a button for the side menu on phones. | |
-| `src/components/ui/site-menu.tsx` | Menu links (`SECTIONS`), account link, logout and the phone side menu. | |
+| `src/components/ui/message-page.tsx` | A page with only a message, for "not found" and crashes. Has the legal links but no menu. | |
+| `src/components/ui/site-menu.tsx` | Menu links (`SECTIONS`), privacy link, account link, logout and the phone side menu. | |
 | `src/components/ui/credits.tsx` | The Dark Pack credit line, logo and legal links. | Required on every page by the Dark Pack terms. |
 | `src/components/ui/form-page.tsx` | Narrow page for one form, and `queryValue`, which reads one value from the address. | |
 | `src/components/ui/section-page.tsx` | List page with a form beside it. Used by characters and chronicles. | |

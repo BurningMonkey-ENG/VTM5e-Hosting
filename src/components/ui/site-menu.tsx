@@ -42,6 +42,19 @@ export function AccountLink({ username, onClick }: { username: string; onClick?:
   );
 }
 
+/** Also in the footer, but a long sheet puts that far away. */
+export function PrivacyLink({ onClick }: { onClick?: () => void }) {
+  return (
+    <Link
+      href="/privacy"
+      onClick={onClick}
+      className="inline-flex min-h-11 items-center whitespace-nowrap text-ash underline hover:text-bone"
+    >
+      Privacy policy
+    </Link>
+  );
+}
+
 export function LogOutButton() {
   return (
     <form action={logOutAction}>
@@ -88,7 +101,10 @@ export function SideMenu({ username }: { username: string }) {
           <nav aria-label="Main" className="mt-4 grid" onClick={close}>
             <SiteLinks className="flex min-h-14 items-center border-b-2 border-line px-3 text-xl font-bold hover:bg-panel aria-[current]:bg-bone aria-[current]:text-night" />
           </nav>
-          <div className="mt-auto flex items-center justify-between gap-4 pt-6 pb-2">
+          <div className="mt-auto pt-6">
+            <PrivacyLink onClick={close} />
+          </div>
+          <div className="flex items-center justify-between gap-4 pb-2">
             <AccountLink username={username} onClick={close} />
             <LogOutButton />
           </div>

@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The privacy policy is in the menu, and the "not found" page links to it too. When a page crashes, a page of our own with the same links offers to try again.
 - An approved character has two modes, Play and Spend XP. Play has the trackers and rolls. Spend XP shows what the next dot of each trait costs, and buys it, or a specialty, Discipline, ritual, merit or background.
 - The Storyteller awards XP with a reason, to one character or to a whole table. A log on the sheet keeps every award and spend, and the Storyteller can undo each.
 - A chronicle can make players' XP spends wait until the Storyteller accepts them.

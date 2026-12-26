@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-26: Privacy policy within reach on every page
+
+- **Goal:** let people open the privacy policy from any page.
+- **What the agent did:** checked every page. All had the link at the bottom, apart from "not found" and the page after a crash. Those two now have it, and the menu links to the policy as well.
+- **Instructions that mattered:** the privacy policy should be reachable from any page.
+- **What went wrong:** nothing in the app. A browser test of the "Try again" button clicked the sentence above it, so the button looked broken until the test was fixed.
+- **Decisions:** the agent added the link to the menu, because the bottom of a long character sheet is far away.
+- **Pull requests:** [#37](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/37)
+
 ## 2026-12-25: Email works for deleting an account too
 
 - **Goal:** let people confirm the deletion of their account the same way as they log in.
