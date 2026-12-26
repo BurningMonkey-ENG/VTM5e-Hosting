@@ -8,6 +8,7 @@ import { setApproveSpendsAction } from "@/actions/xp";
 import { PLAYER_LEFT } from "@/character/player-left";
 import { AnswerRemoval, RemovedNotices } from "@/components/character/removal-request";
 import { AwardForm } from "@/components/character/award-form";
+import { ArchiveButton, ArchiveOrDelete } from "@/components/chronicle/archive-chronicle";
 import { InviteLink } from "@/components/chronicle/invite-link";
 import { RollLog } from "@/components/chronicle/roll-log";
 import { ManageTables } from "@/components/chronicle/manage-tables";
@@ -16,7 +17,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { ActionForm } from "@/components/ui/forms";
 import { currentUser, requireUser } from "@/db/auth";
 import { listRemovalNotices } from "@/db/characters";
-import { getChronicle, listChronicleCharacters } from "@/db/chronicles";
+import { getChronicle, isArchived, listChronicleCharacters } from "@/db/chronicles";
 import { listRolls } from "@/db/rolls";
 import { countWaitingSpends } from "@/db/xp";
 import { isolate } from "@/text/plain-text";
@@ -36,6 +37,7 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
   const [everyone, rolls] = await Promise.all([listChronicleCharacters(id), listRolls(table.id)]);
   const characters = everyone.filter((character) => character.tableId === table.id);
   const storyteller = chronicle.storytellerId === user.id;
+  const archived = isArchived(chronicle, table);
   const removed = storyteller ? await listRemovalNotices({ chronicle: id }) : [];
   const waiting = new Map<string, number>();
   for (const { status, tableId } of storyteller ? everyone : []) {
@@ -49,7 +51,7 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
   const unused = tables.length > 1 && chronicle.members.length + characters.length + rolls.length === 0;
   const people = [{ id: chronicle.storytellerId, username: chronicle.storyteller }, ...chronicle.members];
 
-  const invite = chronicle.inviteCode && (
+  const invite = chronicle.inviteCode && !archived && (
     <section className="grid gap-3">
       <h2 className="text-2xl font-bold">Invite players</h2>
       <InviteLink code={chronicle.inviteCode} />
@@ -78,6 +80,23 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
 
         {tables.length > 1 && <TableTabs chronicleId={id} tables={tables} current={table.id} waiting={waiting} />}
 
+        {archived && (
+          <section aria-label="Archived" className="grid gap-3 border-2 border-bone p-4">
+            <p>
+              <strong>This {chronicle.archived ? "chronicle" : "table"} is archived.</strong> You can still read everything,
+              but nobody can join, send characters, roll or use XP here.
+            </p>
+            {storyteller && (
+              <ArchiveButton
+                key={chronicle.archived ? id : table.id}
+                chronicleId={id}
+                {...(!chronicle.archived && { tableId: table.id })}
+                archived
+                submit={chronicle.archived ? "Restore chronicle" : "Restore table"}
+              />
+            )}
+          </section>
+        )}
         <RemovedNotices notices={removed} />
         {/* From every table, so none is missed. */}
         {everyone
@@ -142,7 +161,7 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
           </ul>
         </section>
 
-        {storyteller && (
+        {storyteller && !archived && (
           <section className="grid gap-4">
             <h2 className="text-2xl font-bold">XP</h2>
             {approved.length > 0 ? (
@@ -201,7 +220,8 @@ export default async function Page({ params, searchParams }: PageProps<"/chronic
 
         {chronicle.members.length > 0 && invite}
 
-        {storyteller && <ManageTables key={table.id} chronicleId={id} table={table} unused={unused} />}
+        {storyteller && <ManageTables key={table.id} chronicleId={id} table={table} only={tables.length === 1} unused={unused} />}
+        {storyteller && <ArchiveOrDelete chronicleId={id} name={chronicle.name} archived={chronicle.archived} />}
       </div>
     </div>
   );

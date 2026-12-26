@@ -44,8 +44,8 @@ export default function Page() {
 
       <LegalSection title="At the table">
         <p>
-          The Storyteller decides who is in a chronicle, approves its characters and can delete it by deleting their
-          account. You can leave a chronicle at any time. Rolls from approved characters are saved, and nobody can edit
+          The Storyteller decides who is in a chronicle, approves its characters and can delete it at any
+          time, with its rolls. Your own characters then become drafts. They can also archive it, which keeps it readable. You can leave a chronicle at any time. Rolls from approved characters are saved, and nobody can edit
           them.
         </p>
       </LegalSection>

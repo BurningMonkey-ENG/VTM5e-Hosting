@@ -175,6 +175,62 @@ describe("chronicles", () => {
     await as(ST, "delete from chronicles where id = $1", [chronicle]);
     expect(await as(ANA, "select status from characters")).toEqual([{ status: "draft" }]);
   });
+
+  it("are deleted by their Storyteller only, with everything but the players' own characters", async () => {
+    const id = await approvedCharacter();
+    await as(ST, "select save_storyteller_note($1, 'Owes a boon')", [id]);
+    await db.query(
+      `insert into rolls (chronicle_id, character_id, roller_id, character_name, pool, roll)
+       values ($1, $2, $3, 'Mara', '{}', '{}')`,
+      [chronicle, id, ANA],
+    );
+    await as(ANA, "select release_character($1)", [id]); // The Storyteller has a copy now.
+    for (const user of [ANA, BEN]) {
+      expect(await as(user, "delete from chronicles where id = $1 returning id", [chronicle])).toEqual([]);
+    }
+    expect(await as(null, "select id from characters")).toHaveLength(2);
+    expect(await as(ST, "delete from chronicles where id = $1 returning id", [chronicle])).toEqual([{ id: chronicle }]);
+    expect(await as(null, "select id, owner_id, status from characters")).toEqual([{ id, owner_id: ANA, status: "draft" }]);
+    for (const table of ["rolls", "storyteller_notes", "chronicle_tables", "chronicle_invites", "chronicle_members"]) {
+      expect(await as(null, `select * from ${table}`)).toEqual([]);
+    }
+  });
+});
+
+describe("an archived chronicle or table", () => {
+  const archive = (user: string, from: string, yes = true) =>
+    as(user, `update ${from} set archived_at = ${yes ? "now()" : "null"} returning id`);
+  const addRoll = (id: string) =>
+    as(null, `insert into rolls (chronicle_id, character_id, roller_id, character_name, pool, roll) values ($1, $2, $3, 'Mara', '{}', '{}')`, [chronicle, id, ANA]);
+
+  it.each(["chronicles", "chronicle_tables"])("can be read but not played (%s)", async (from) => {
+    const id = await approvedCharacter();
+    await addRoll(id);
+    const pending = await createCharacter(ANA, "Vic");
+    await as(ANA, "select submit_character($1, $2)", [pending, chronicle]);
+    const draft = await createCharacter(ANA, "Lena");
+    expect(await archive(ANA, from)).toEqual([]);
+    expect(await archive(ST, from)).toHaveLength(1);
+
+    await expect(as(BEN, "select join_chronicle($1)", [code])).rejects.toThrow("archived");
+    await expect(as(ANA, "select submit_character($1, $2)", [draft, chronicle])).rejects.toThrow("archived");
+    await expect(
+      as(ST, "select approve_character($1, (select version from characters where id = $1))", [pending]),
+    ).rejects.toThrow("archived");
+    await expect(addRoll(id)).rejects.toThrow("archived");
+    await expect(as(ST, "select award_xp($1, 5, 'Session 1')", [[id]])).rejects.toThrow("archived");
+    expect(await as(ANA, "select name from chronicles")).toEqual([{ name: "Night" }]);
+    expect(await as(ANA, "select character_name from rolls")).toHaveLength(1);
+
+    expect(await archive(ANA, from, false)).toEqual([]);
+    await archive(ST, from, false);
+    await addRoll(id);
+    await as(ST, "select award_xp($1, 5, 'Session 1')", [[id]]);
+    // Taking a character back still works, and the copy has its XP log.
+    await archive(ST, from);
+    await as(ANA, "select release_character($1)", [id]);
+    expect(await as(ST, "select e.amount from xp_log as e join characters as c on c.id = e.character_id where c.copy_of = $1", [id])).toEqual([{ amount: 5 }]);
+  });
 });
 
 describe("tables", () => {

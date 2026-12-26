@@ -4,6 +4,15 @@ How this project was built, one entry per piece of work, newest first. The code 
 
 The entries up to 25 December 2026 were written afterwards, from the pull requests, the git log and the project's conversations. From then on, each pull request adds its own entry.
 
+## 2026-12-26: Deleting and archiving a chronicle
+
+- **Goal:** let a Storyteller delete a chronicle without deleting their account, or archive one that is not played.
+- **What the agent did:** added a form at the bottom of the chronicle's page. The database already allowed this and turned the players' characters into drafts. A chronicle or a table can also be archived and restored. It stays readable, and the database refuses joining, sending characters, rolls and XP there. The terms now say that a chronicle can be deleted at any time.
+- **Instructions that mattered:** deleting a chronicle does not delete a player's character sheet. Copies without a player go with the chronicle, as the owner had said before. An archive keeps all the information.
+- **What went wrong:** the policy had promised that sheets go with their chronicle while nothing in the app could delete one. The agent noticed while checking that promise.
+- **Decisions:** the agent asks for the chronicle's name before deleting, because every table's rolls go too. It also chose that an archive is read-only.
+- **Pull requests:** [#38](https://github.com/burningmonkey-eng/vtm5e-hosting/pull/38)
+
 ## 2026-12-26: Asking a Storyteller to remove a character
 
 - **Goal:** give players a say about a character that stays with a Storyteller, without taking the choice from the Storyteller.

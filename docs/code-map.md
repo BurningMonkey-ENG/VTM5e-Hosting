@@ -126,7 +126,8 @@ One line for every source file, apart from tests. Tests sit in the same folder a
 | `src/components/chronicle/roll-log.tsx` | The live log of a table's rolls, newest first, with the difficulty form for the Storyteller. Phones show the last 5 until asked for all. | Live updates never carry a hidden difficulty. `newestRoll` keeps the one already known. |
 | `src/components/chronicle/difficulty-form.tsx` | Sets, hides, reveals or removes a difficulty after the roll. | |
 | `src/components/chronicle/table-tabs.tsx` | Tabs between the tables of a chronicle. Also exports `tablePath`, the address of a table. | |
-| `src/components/chronicle/manage-tables.tsx` | Renames, adds and deletes tables. Delete only shows for a table that was never used. | |
+| `src/components/chronicle/manage-tables.tsx` | Renames, archives, adds and deletes tables. Delete only shows for a table that was never used. | |
+| `src/components/chronicle/archive-chronicle.tsx` | Archives or restores a chronicle or table, and deletes a chronicle after the Storyteller types its name. Players keep their own characters. | The database refuses play in an archived table. The pages only hide the forms. |
 | `src/components/chronicle/invite-link.tsx` | Shows an invite link and copies its full address. | |
 | `src/components/chronicle/new-chronicle-form.tsx` | Creates a chronicle with a name and a ruleset. | |
 | `src/components/dice/roll-view.tsx` | Parts shared by the dice tray and the sheet: outcome panel, dice, counts, and the buttons for bonus dice and Willpower. `outcomeText` words a result. | `MAX_REROLLS` repeats `MAX_REROLLED_DICE` in the engine. |
@@ -261,8 +262,8 @@ grep -l "function private.guard_character" supabase/migrations/*.sql | tail -1
 | Table | Holds |
 | --- | --- |
 | `profiles` | Usernames. One for each login |
-| `chronicles` | Name, Storyteller, ruleset, and whether XP spends wait for the Storyteller (`approve_spends`) |
-| `chronicle_tables` | The groups that play in a chronicle. Every chronicle has at least one |
+| `chronicles` | Name, Storyteller, ruleset, and whether XP spends wait for the Storyteller (`approve_spends`), and when it was archived |
+| `chronicle_tables` | The groups that play in a chronicle. Every chronicle has at least one. Can be archived too |
 | `chronicle_members` | Who plays at which table |
 | `chronicle_invites` | The invite code of a table. Apart, because only the Storyteller may read it |
 | `characters` | The sheet (`traits`, `trackers`, `story` as JSON), status, version, what it was last approved with, the XP left at approval (`xp_saved`), and the player's request to remove it (`removal`) |
@@ -289,6 +290,7 @@ A character is `draft`, `pending` or `approved`. It has a chronicle and a table 
 | `private.copy_xp` | Gives that copy the XP and log of the original |
 | `private.original_deleted`, `private.leave_characters` | Keep characters with the Storyteller when the player deletes the character or the account |
 | `private.contact_removed` | Notes the answer for a former player when the Storyteller removes their character |
+| `private.refuse_archived` | Refuses joining, sending, approving, rolling and XP in an archived chronicle or table |
 | `private.release_characters` | Turns characters into drafts when their chronicle is deleted |
 | `private.place_character`, `private.place_roll` | Fill in the table when none is given |
 | `private.check_name`, `private.check_character_text` | Refuse text that is not plain in names and sheets. Text from before the rule may stay |
